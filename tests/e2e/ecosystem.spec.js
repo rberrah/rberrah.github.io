@@ -29,7 +29,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
     '/stats/game/',
     '/multiomics/game/?lang='+lang,
     '/aih/game/?lang='+lang,
-    '/pgx/game/?lang='+lang+'#passport-journey',
+    '/pgx/game/?lang='+lang+'#case-phenotype',
     '/biomarkers/game/?lang='+lang,
     '/pharmacometrie/game/?path=interpretation&lang='+lang,
     '/Omics2PK/game/?lang='+lang
@@ -46,7 +46,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await page.locator('[data-lang="'+(lang==='fr'?'en':'fr')+'"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'en':'fr');
   await expect(page).toHaveURL(/#biology$/);
-  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/game/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
+  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/game/?lang='+(lang==='fr'?'en':'fr')+'#case-phenotype');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 test('retired ecosystem route redirects and no longer appears in PMx sitemap',async({page,request})=>{
