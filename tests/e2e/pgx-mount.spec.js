@@ -144,7 +144,7 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
     const ctx=await browser.newContext();
     try{
       if(mode==='denied')await ctx.addInitScript(()=>{for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{get(){throw new DOMException('Denied','SecurityError')}})});
-      else await ctx.addInitScript(()=>{localStorage.setItem('pharmacometrie-language','invalid');localStorage.setItem('pk-theme','invalid');sessionStorage.setItem('pgx-toy-state','invalid')});
+      else await ctx.addInitScript(()=>{if(!['http:','https:'].includes(location.protocol))return;localStorage.setItem('pharmacometrie-language','invalid');localStorage.setItem('pk-theme','invalid');sessionStorage.setItem('pgx-toy-state','invalid')});
       const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
       await p.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
       await direct(p,base+'?lang=en');await expect(p.locator('html')).toHaveAttribute('lang','en');
