@@ -35,7 +35,7 @@ test('Canonical MultiOmics root mount coexists with portal and PMx', async ({ pa
   await page.locator('.figure-switcher button').nth(2).click();
   await expect(page.getByTestId('multiomics-network-coverage')).toContainText(/variables métabolomiques appariées|metabolomics features mapped/i);
   await page.goto('/multiomics/ecosystem/');
-  await expect(page.getByRole('heading', { name: /Analyser les omiques sans perdre le lien|Analyze omics without losing/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /L’écosystème Explain|The Explain ecosystem/i })).toBeVisible();
 });
 
 test('Canonical /multiomics/ SvelteKit mount hydrates and computes from synthetic demo', async ({ page }) => {
@@ -105,7 +105,7 @@ test('Historical PMx MultiOmics URLs redirect to canonical routes and preserve q
 
 
 test('Canonical MultiOmics navbar is ACTUALLY PMx dropdown UI with mO logo', async ({ page }) => {
-  await page.goto('/multiomics/');
+  await page.goto('/multiomics/?lang=en');
   const header=page.getByTestId('site-header');
   await expect(header.locator('.mark')).toHaveText('mO');
   await expect(header.getByTestId('logo-link')).toHaveAttribute('href', '/multiomics/');
@@ -127,8 +127,8 @@ test('Canonical MultiOmics navbar is ACTUALLY PMx dropdown UI with mO logo', asy
   await expect(header.getByTestId('nav-tool')).toHaveAttribute('href','/multiomics/tool/');
   await expect(header.getByTestId('goal-analyze').locator('.goal-links a')).toHaveCount(1);
   await header.getByTestId('goal-disciplines').locator('summary').click();
-  await expect(header.getByTestId('nav-pmx')).toHaveAttribute('href','https://rberrah.github.io/pharmacometrie/');
-  await expect(header.getByTestId('nav-omics2pk')).toHaveAttribute('href','https://rberrah.github.io/Omics2PK/');
+  const destinations=['https://rberrah.github.io/ecosystem/?lang=en','https://rberrah.github.io/pharmacometrie/?lang=en','https://rberrah.github.io/multiomics/?lang=en','https://rberrah.github.io/stats/','https://rberrah.github.io/Omics2PK/?lang=en'];
+  expect(await header.getByTestId('goal-disciplines').locator('.goal-links a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(destinations);
   await header.getByTestId('goal-resources').locator('summary').click();
   await expect(header.getByTestId('goal-disciplines')).not.toHaveAttribute('open','');
   await expect(header.getByTestId('nav-glossary')).toHaveAttribute('href','/multiomics/glossary/');
@@ -138,9 +138,11 @@ test('Canonical MultiOmics navbar is ACTUALLY PMx dropdown UI with mO logo', asy
   await expect(header.getByTestId('goal-resources')).not.toHaveAttribute('open','');
   await expect(header.getByTestId('goal-resources').locator('summary')).toBeFocused();
 
-  await page.goto('/multiomics/ecosystem/');
-  await expect(page.getByRole('link', { name: /Voir l’écosystème|Open ecosystem/ })).toHaveAttribute('href','https://rberrah.github.io/pharmacometrie/ecosystem/');
-  await expect(page.getByRole('link', { name: /Ouvrir Omics2PK|Open Omics2PK/ })).toHaveAttribute('href','https://rberrah.github.io/Omics2PK/');
+  await page.goto('/multiomics/ecosystem/?lang=fr');
+  expect(await page.getByTestId('ecosystem-links').locator('a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(destinations.map(url=>url.replace('lang=en','lang=fr')));
+  await expect(page.getByRole('link', { name: 'Voir l’écosystème' })).toHaveAttribute('href','https://rberrah.github.io/ecosystem/?lang=fr');
+  await expect(page.getByRole('heading', { name:'Une application des omiques : Omics2PK' })).toBeVisible();
+  await expect(page.getByRole('link', { name:'Cours Omics → PK/PD' })).toHaveAttribute('href','https://rberrah.github.io/pharmacometrie/domaines/?lang=fr');
   await page.goto('/multiomics/resources/');
   const mainSiteLink = page.getByTestId('resource-main-site');
   await expect(mainSiteLink).toHaveAttribute('href','https://rberrah.github.io/');
@@ -203,5 +205,30 @@ test('Assembled learning pages preserve data and language at 320px', async ({pag
   await expect(page.getByRole('heading',{name:'Practice',exact:true})).toBeVisible();
   await page.locator('main details').first().locator('summary').click();
   await expect(page.locator('main details').first()).toContainText('Four, not eight.');
+  expect(errors).toEqual([]);
+});
+
+test('Assembled Mo Game independent interpretation uses real volcano and explicit batch simulation',async({page})=>{
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/multiomics/game/?lang=en');
+  await page.getByRole('button',{name:/^Interpretation/}).click();
+  await expect(page.getByTestId('mission-brief')).toContainText('Read a threshold');
+  await page.getByTestId('public-q-threshold').selectOption({label:'0.01'});
+  await page.getByRole('button',{name:'Fewer discoveries, without refitting'}).click();
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.getByTestId('airway-volcano')).toBeVisible();
+  await page.getByTestId('volcano-effect').selectOption({label:'1'});
+  await page.getByTestId('volcano-q').selectOption({label:'0.01'});
+  await expect(page.getByTestId('volcano-selected')).toHaveText('884');
+  await page.getByRole('button',{name:'In this contrast, estimated expression is higher under dexamethasone'}).click();
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.getByTestId('game-batch-lab')).toBeVisible();
+  await expect(page.getByTestId('batch-difference')).toHaveText('2');
+  await page.getByTestId('cross-batches').check();
+  await expect(page.getByTestId('batch-difference')).toHaveText('0');
+  await page.getByTestId('language-toggle').getByRole('button',{name:'FR',exact:true}).click();
+  await expect(page.getByTestId('cross-batches')).toBeChecked();
+  await expect(page.getByTestId('batch-identifiability')).toContainText('Comparaisons intra-lot possibles');
   expect(errors).toEqual([]);
 });
