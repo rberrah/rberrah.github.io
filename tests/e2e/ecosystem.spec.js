@@ -10,6 +10,19 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.getByTestId('ecosystem-page')).toBeVisible();
   await expect(page.getByTestId('ecosystem-platform-map').locator('article')).toHaveCount(4);
+  const map=page.getByTestId('ecosystem-platform-map');
+  await expect(map.locator('.ex-former-name')).toHaveText('· Stat & Biologie');
+  await expect(map).toContainText(lang==='fr'?'Les cinq espaces pédagogiques et la navigation sont bilingues':'The five learning spaces and navigation are bilingual');
+  await expect(map).toContainText(lang==='fr'?'les cours historiques restent en français':'historical courses remain in French');
+  const games=map.locator('.ex-game-link');
+  await expect(games).toHaveCount(4);
+  expect(await games.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual([
+    '/pharmacometrie/game/?path=interpretation&lang='+lang,
+    '/multiomics/game/?lang='+lang,
+    '/stats/game/',
+    '/Omics2PK/game/?lang='+lang
+  ]);
+
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',publicOrigin+'/ecosystem/');
   await expect(page.getByTestId('ecosystem-page')).not.toContainText(/PhenoPass|NetPK|Pillar [ABCD]|Pilier [ABCD]|thesis programme|programme de thèse/i);
   const menu=page.getByTestId('portal-ecosystem-menu');
