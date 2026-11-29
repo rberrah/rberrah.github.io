@@ -24,7 +24,7 @@ function htmlRoutes(dir='dist') {
 const all=htmlRoutes();
 const excluded=all.filter(r=>r.redirect||/^\/(?:pharmacometrie\/)?game\/|^\/pharmacometrie\/(?:qa|slides|multiomics)\//.test(r.url));
 const pages=all.filter(r=>!excluded.includes(r)).map(r=>({...r,
-  scope:r.url==='/pgx/'?'pgx':r.url.startsWith('/pharmacometrie/')?'pmx':r.url.startsWith('/multiomics/')?'multiomics':'portal'}));
+  scope:r.url.startsWith('/pgx/')?'pgx':r.url.startsWith('/pharmacometrie/')?'pmx':r.url.startsWith('/multiomics/')?'multiomics':'portal'}));
 const chapterRoutes=pages.filter(r=>/^\/pharmacometrie\/chapitres\/[^/]+\/$/.test(r.url));
 const frStrong=/(?<![\p{L}])(?:choisissez|vérifiez|vérifier|clairance|prélèvements?|données|courbes?|équations?|modèles?|élimination|variabilité|ajustements?|paramètres|résidus|poids|temps|pharmacocinétique|étapes?|parcours|mesurées|observées|sélectionnez|réinitialiser)(?![\p{L}])/iu;
 const frGrammar=/(?<![\p{L}])(?:les|des|une|dans|avec|pour|sont|vous|votre|cette|aux|ces|sans|chez|puis|quelle|quel|deux|trois|avant|après)(?![\p{L}])/giu;
@@ -125,7 +125,7 @@ for(const [n,batch] of batches.entries()){
             const response=await page.goto(href,{waitUntil:'load',timeout:20000});
             if(response?.status()!==200){errors.push({route:r.url,lang,http:response?.status()});continue;}
             if(r.scope!=='portal')await page.locator('html[lang="'+lang+'"]').waitFor({timeout:6000}).catch(()=>{});
-            if(r.scope==='pgx')await page.locator('#metrics .metric').first().waitFor({timeout:8000});
+            if(r.scope==='pgx')await page.locator('#mirror-content h1').waitFor({timeout:8000});
             const c=index.find(c=>r.url==='/pharmacometrie/chapitres/'+c.slug+'/');
             if(c){
               const title=lang==='en'?c.translations.en.title:c.title;
@@ -136,9 +136,9 @@ for(const [n,batch] of batches.entries()){
             await record(r,lang,'direct');
             if(r.scope!=='portal'){
               const other=lang==='en'?'fr':'en';
-              const toggle=r.scope==='pgx'?page.locator('#lang'):page.locator('.language-toggle button, [data-testid="language-toggle"] button').filter({hasText:new RegExp('^'+other+'$','i')}).first();
+              const toggle=r.scope==='pgx'?page.locator('[data-mirror-language="'+other+'"]'):page.locator('.language-toggle button, [data-testid="language-toggle"] button').filter({hasText:new RegExp('^'+other+'$','i')}).first();
               if(await toggle.isVisible()){
-                if(r.scope==='pgx')await toggle.selectOption(other);else await toggle.click();
+                await toggle.click();
                 await page.locator('html[lang="'+other+'"]').waitFor({timeout:6000}).catch(()=>{});
                 await record(r,other,'switch-from-'+lang);
               }else errors.push({route:r.url,lang,issue:'language-toggle-not-visible'});
