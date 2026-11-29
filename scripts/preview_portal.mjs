@@ -7,7 +7,7 @@ import { getSiteOrigin, SITE_ORIGIN_TOKEN } from '../site.config.js';
 const port = Number(process.argv[2] || 4181);
 const appOnly = process.argv.includes('--app-only');
 const publicOrigin = getSiteOrigin();
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.xml': 'application/xml',
   '.woff2': 'font/woff2', '.txt': 'text/plain', '.ico': 'image/x-icon', '.webp': 'image/webp' };
 

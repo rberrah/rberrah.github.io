@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, readdir, stat, lstat } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || 'dist');
@@ -37,13 +38,27 @@ async function walk(directory) {
   return files;
 }
 
+// PGx is a curated static mount, not a general exception for .mjs or other files.
+const pgxExpected = JSON.parse(await readFile(new URL('../integration/pgx-static.json', import.meta.url), 'utf8'));
+assert.equal(Object.keys(pgxExpected).length, 26, 'Unexpected PGx inventory size');
+assert.ok(Object.values(pgxExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid PGx SHA256');
+const pgxSeen = new Set();
 const failures = [];
 const files = await walk(root);
 for (const absolute of files) {
   const relative = path.relative(root, absolute).split(path.sep).join('/');
   const extension = path.extname(relative).toLowerCase();
+  const pgx = relative.startsWith('pgx/');
+  const pgxPath = pgx ? relative.slice(4) : '';
+  const reviewedPgx = pgx && Object.hasOwn(pgxExpected, pgxPath);
+  if (pgx) {
+    pgxSeen.add(pgxPath);
+    if (!reviewedPgx) failures.push(`${relative}: unexpected PGx runtime path`);
+    else if (!(await lstat(absolute)).isFile()) failures.push(`${relative}: PGx runtime must be a regular file`);
+    else if (createHash('sha256').update(await readFile(absolute)).digest('hex') !== pgxExpected[pgxPath]) failures.push(`${relative}: PGx runtime hash mismatch`);
+  }
   if ((!extension && !approvedExtensionlessFiles.has(relative)) ||
-      (extension && !allowedExtensions.has(extension)) ||
+      (extension && !allowedExtensions.has(extension) && !(reviewedPgx && extension === '.mjs')) ||
       forbiddenExtension.has(extension)) {
     failures.push(`${relative}: extension is not allowed in the public artifact`);
   }
@@ -51,7 +66,7 @@ for (const absolute of files) {
   if (['.pdf', '.pptx'].includes(extension) && !approvedDocuments.some((pattern) => pattern.test(relative))) {
     failures.push(`${relative}: public document is outside the explicit allowlist`);
   }
-  if (['.html', '.js', '.json', '.md', '.r', '.rmd', '.txt', '.xml', '.css', '.svg'].includes(extension)) {
+  if (['.html', '.js', '.mjs', '.json', '.md', '.r', '.rmd', '.txt', '.xml', '.css', '.svg'].includes(extension)) {
     const content = await readFile(absolute, 'utf8');
     for (const pattern of secretPatterns) if (pattern.test(content)) failures.push(`${relative}: high-confidence secret pattern detected`);
     // Block the retired programme component even when accidentally reintroduced via a stale branch or compiled chunk.
@@ -60,5 +75,6 @@ for (const absolute of files) {
   }
 }
 
+for (const name of Object.keys(pgxExpected)) if (!pgxSeen.has(name)) failures.push(`pgx/${name}: missing reviewed runtime file`);
 assert.equal(failures.length, 0, `Public artifact audit failed:\n${failures.join('\n')}`);
 console.log(`Public artifact audit passed: ${files.length} files, no unexpected archive, private input, protected document or high-confidence secret.`);
