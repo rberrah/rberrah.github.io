@@ -40,7 +40,7 @@ async function walk(directory) {
 
 // PGx is a curated static mount, not a general exception for .mjs or other files.
 const pgxExpected = JSON.parse(await readFile(new URL('../integration/pgx-static.json', import.meta.url), 'utf8'));
-assert.equal(Object.keys(pgxExpected).length, 26, 'Unexpected PGx inventory size');
+assert.equal(Object.keys(pgxExpected).length, 46, 'Unexpected PGx inventory size');
 assert.ok(Object.values(pgxExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid PGx SHA256');
 const pgxSeen = new Set();
 const failures = [];
