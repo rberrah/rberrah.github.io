@@ -14,14 +14,23 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await expect(map.locator('.ex-former-name')).toHaveText('· Stat & Biologie');
   await expect(map).toContainText(lang==='fr'?'Les cinq espaces pédagogiques et la navigation sont bilingues':'The five learning spaces and navigation are bilingual');
   await expect(map).toContainText(lang==='fr'?'les cours historiques restent en français':'historical courses remain in French');
+  expect(await map.locator('[data-family]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.family,[...n.querySelectorAll('[data-platform]')].map(c=>c.dataset.platform)]))).toEqual([['methods',['stats','omics']],['biology',['pgx']],['quantitative',['pmx','omics2pk']]]);
+  await expect(page.getByTestId('ecosystem-families').locator('a')).toHaveCount(3);
+  await page.getByTestId('ecosystem-families').locator('a[href="#biology"]').click();
+  await expect(page).toHaveURL(/#biology$/);
+  for(const theme of ['light','dark','system']){
+    await page.locator('#theme').selectOption(theme);
+    if(theme!=='system')expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe(theme==='light'?'rgb(251, 250, 248)':'rgb(20, 22, 26)');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
   const games=map.locator('.ex-game-link');
   await expect(games).toHaveCount(5);
   expect(await games.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual([
-    '/pharmacometrie/game/?path=interpretation&lang='+lang,
-    '/multiomics/game/?lang='+lang,
     '/stats/game/',
-    '/Omics2PK/game/?lang='+lang,
-    '/pgx/?lang='+lang+'#passport-journey'
+    '/multiomics/game/?lang='+lang,
+    '/pgx/?lang='+lang+'#passport-journey',
+    '/pharmacometrie/game/?path=interpretation&lang='+lang,
+    '/Omics2PK/game/?lang='+lang
   ]);
 
   await expect(page.getByTestId('ecosystem-pgx')).toContainText(lang==='fr'?'édition initiale':'first edition');
@@ -34,6 +43,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await menu.locator('summary').click();
   await page.locator('[data-lang="'+(lang==='fr'?'en':'fr')+'"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'en':'fr');
+  await expect(page).toHaveURL(/#biology$/);
   await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
