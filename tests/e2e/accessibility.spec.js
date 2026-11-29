@@ -90,3 +90,20 @@ test('native range targets on PD and FIH have 24px minimum height',async({page})
     expect((await range.boundingBox())?.height).toBeGreaterThanOrEqual(24);
   }
 });
+
+test('chapter catalogue preserves track accents without low-contrast text in FR/EN and both themes', async ({page})=>{
+  for (const lang of ['fr','en']) {
+    await page.goto('/chapitres/?lang='+lang);
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    for(const theme of ['light','dark']){
+      await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+      const section=page.getByTestId('track-section-valid');
+      await expect(section).toBeVisible();
+      const audit=await new AxeBuilder({page}).include('[data-testid="track-section-valid"]').withRules(['color-contrast']).analyze();
+      expect(audit.violations).toEqual([]);
+      const accents=await section.locator('.badge,.chap').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).borderInlineStartColor));
+      expect(accents.length).toBeGreaterThan(1);
+      expect(new Set(accents).size).toBe(1);
+    }
+  }
+});
