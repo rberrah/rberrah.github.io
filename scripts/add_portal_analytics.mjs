@@ -16,6 +16,7 @@ async function inject(directory) {
     if (directory === target && entry.name === 'pgx') continue;
     // AIH simulations also remain telemetry-free and byte-identical.
     if (directory === target && entry.name === 'aih') continue;
+    if (directory === target && entry.name === 'biomarkers') continue;
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) { await inject(file); continue; }
     if (entry.name !== 'index.html') continue; // No counter on redirects/404s.

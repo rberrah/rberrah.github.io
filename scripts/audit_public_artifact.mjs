@@ -47,6 +47,12 @@ const aihExpected = JSON.parse(await readFile(new URL('../integration/aih-static
 assert.equal(Object.keys(aihExpected).length, 107, 'Unexpected AIH inventory size');
 assert.ok(Object.values(aihExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid AIH SHA256');
 const aihSeen = new Set();
+// Bm is an independent, exact curated mount; no global .mjs exception.
+const bmExpected = JSON.parse(await readFile(new URL('../integration/biomarkers-static.json', import.meta.url), 'utf8'));
+assert.equal(Object.keys(bmExpected).length, 51, 'Unexpected Bm inventory size');
+assert.ok(Object.values(bmExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid Bm SHA256');
+assert.ok(Object.keys(bmExpected).every(name => /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|css|mjs|json)$/.test(name) && !name.split('/').some(part=>/^(?:docs|tests?|scripts|coordination|data|raw|private|node_modules)$/i.test(part))), 'Invalid Bm path');
+const bmSeen = new Set();
 const failures = [];
 const files = await walk(root);
 for (const absolute of files) {
@@ -70,8 +76,17 @@ for (const absolute of files) {
     else if (!(await lstat(absolute)).isFile()) failures.push(`${relative}: AIH runtime must be a regular file`);
     else if (createHash('sha256').update(await readFile(absolute)).digest('hex') !== aihExpected[aihPath]) failures.push(`${relative}: AIH runtime hash mismatch`);
   }
+  const bm = relative.startsWith('biomarkers/');
+  const bmPath = bm ? relative.slice('biomarkers/'.length) : '';
+  const reviewedBm = bm && Object.hasOwn(bmExpected, bmPath);
+  if (bm) {
+    bmSeen.add(bmPath);
+    if (!reviewedBm) failures.push(`${relative}: unexpected Bm runtime path`);
+    else if (!(await lstat(absolute)).isFile()) failures.push(`${relative}: Bm runtime must be a regular file`);
+    else if (createHash('sha256').update(await readFile(absolute)).digest('hex') !== bmExpected[bmPath]) failures.push(`${relative}: Bm runtime hash mismatch`);
+  }
   if ((!extension && !approvedExtensionlessFiles.has(relative)) ||
-      (extension && !allowedExtensions.has(extension) && !((reviewedPgx || reviewedAih) && extension === '.mjs')) ||
+      (extension && !allowedExtensions.has(extension) && !((reviewedPgx || reviewedAih || reviewedBm) && extension === '.mjs')) ||
       forbiddenExtension.has(extension)) {
     failures.push(`${relative}: extension is not allowed in the public artifact`);
   }
@@ -90,5 +105,6 @@ for (const absolute of files) {
 
 for (const name of Object.keys(pgxExpected)) if (!pgxSeen.has(name)) failures.push(`pgx/${name}: missing reviewed runtime file`);
 for (const name of Object.keys(aihExpected)) if (!aihSeen.has(name)) failures.push(`aih/${name}: missing reviewed runtime file`);
+for (const name of Object.keys(bmExpected)) if (!bmSeen.has(name)) failures.push(`biomarkers/${name}: missing reviewed runtime file`);
 assert.equal(failures.length, 0, `Public artifact audit failed:\n${failures.join('\n')}`);
 console.log(`Public artifact audit passed: ${files.length} files, no unexpected archive, private input, protected document or high-confidence secret.`);

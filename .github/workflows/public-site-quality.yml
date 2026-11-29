@@ -6,6 +6,7 @@ on:
       - '.github/workflows/public-site-quality.yml'
       - 'scripts/audit_live_accessibility.mjs'
       - 'scripts/audit_live_pgx.mjs'
+      - 'scripts/audit_live_bm.mjs'
       - 'scripts/audit_live_lighthouse.mjs'
       - 'scripts/check_live_sitemaps.py'
   workflow_dispatch:
@@ -58,6 +59,9 @@ jobs:
       - name: Audit live PGx mirror and compare PMx screenshots
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: node scripts/audit_live_pgx.mjs
+      - name: Audit live Bm mirror and compare PMx screenshots
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: node scripts/audit_live_bm.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
