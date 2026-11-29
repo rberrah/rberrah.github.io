@@ -111,6 +111,7 @@ test('Canonical MultiOmics navbar is ACTUALLY PMx dropdown UI with mO logo', asy
   await expect(header.getByTestId('logo-link')).toHaveAttribute('href', '/multiomics/');
   for(const [id,en,fr] of [
     ['learn','Learn','Apprendre'],
+    ['explore','Explore','Explorer'],
     ['analyze','Analyze','Analyser'],
     ['disciplines','Ecosystem','Écosystème'],
     ['resources','Resources','Ressources']
@@ -121,13 +122,17 @@ test('Canonical MultiOmics navbar is ACTUALLY PMx dropdown UI with mO logo', asy
     await expect(menu).not.toHaveAttribute('open','');
   }
   await header.getByTestId('goal-learn').locator('summary').click();
+  const learnMenu=header.getByTestId('goal-learn');
+  expect(await learnMenu.locator('.goal-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-testid')))).toEqual(['nav-game','nav-learn','nav-practice']);
+  await expect(learnMenu.getByTestId('nav-learn')).toHaveAttribute('href','/multiomics/learn/');
+  await header.getByTestId('goal-explore').locator('summary').click();
+  await expect(header.getByTestId('goal-explore').getByTestId('nav-demo')).toBeVisible();
   await expect(header.getByTestId('nav-demo')).toHaveAttribute('href','/multiomics/demo/');
-  await expect(header.getByTestId('nav-learn')).toHaveAttribute('href','/multiomics/learn/');
   await header.getByTestId('goal-analyze').locator('summary').click();
   await expect(header.getByTestId('nav-tool')).toHaveAttribute('href','/multiomics/tool/');
   await expect(header.getByTestId('goal-analyze').locator('.goal-links a')).toHaveCount(1);
   await header.getByTestId('goal-disciplines').locator('summary').click();
-  const destinations=['https://rberrah.github.io/ecosystem/?lang=en','https://rberrah.github.io/pharmacometrie/?lang=en','https://rberrah.github.io/multiomics/?lang=en','https://rberrah.github.io/stats/','https://rberrah.github.io/Omics2PK/?lang=en'];
+  const destinations=['https://rberrah.github.io/ecosystem/?lang=en','https://rberrah.github.io/pharmacometrie/?lang=en','https://rberrah.github.io/multiomics/?lang=en','https://rberrah.github.io/stats/','https://rberrah.github.io/Omics2PK/?lang=en','https://rberrah.github.io/pgx/?lang=en','https://rberrah.github.io/aih/?lang=en','https://rberrah.github.io/biomarkers/?lang=en'];
   expect(await header.getByTestId('goal-disciplines').locator('.goal-links a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(destinations);
   await header.getByTestId('goal-resources').locator('summary').click();
   await expect(header.getByTestId('goal-disciplines')).not.toHaveAttribute('open','');
@@ -186,9 +191,9 @@ test('Assembled learning pages preserve data and language at 320px', async ({pag
   await page.setViewportSize({width:320,height:720});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  const response=await page.goto('/multiomics/game/?lang=en');
+  const response=await page.goto('/multiomics/practice/?lang=en');
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading',{name:'Mo Game',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Practice',exact:true})).toBeVisible();
   await expect(page.getByTestId('public-study-airway')).toBeVisible();
   await page.getByTestId('public-q-threshold').selectOption({label:'0.01'});
   await expect(page.getByTestId('public-discovery-count')).toContainText('2,940');
@@ -208,10 +213,10 @@ test('Assembled learning pages preserve data and language at 320px', async ({pag
   expect(errors).toEqual([]);
 });
 
-test('Assembled Mo Game independent interpretation uses real volcano and explicit batch simulation',async({page})=>{
+test('Assembled guided interpretation exercise uses real volcano and explicit batch simulation',async({page})=>{
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/multiomics/game/?lang=en');
+  await page.goto('/multiomics/practice/?lang=en');
   await page.getByRole('button',{name:/^Interpretation/}).click();
   await expect(page.getByTestId('mission-brief')).toContainText('Read a threshold');
   await page.getByTestId('public-q-threshold').selectOption({label:'0.01'});
@@ -231,4 +236,76 @@ test('Assembled Mo Game independent interpretation uses real volcano and explici
   await expect(page.getByTestId('cross-batches')).toBeChecked();
   await expect(page.getByTestId('batch-identifiability')).toContainText('Comparaisons intra-lot possibles');
   expect(errors).toEqual([]);
+});
+
+// Native connected-case regressions, mounted at the canonical public URL.
+test('Airway case carries thresholds and blocks invalid QC/model',async({page})=>{
+  await page.goto('/multiomics/game/?lang=en');
+  const next=page.getByTestId('airway-next');
+  await next.click();
+  await expect(next).toBeDisabled();
+  await page.getByTestId('airway-repair').click();
+  await next.click();
+  await page.getByTestId('airway-unpaired').click();
+  await expect(next).toBeDisabled();
+  await page.getByTestId('airway-paired').click();
+  await next.click();
+  await page.getByTestId('volcano-q').selectOption({label:'0.01'});
+  await page.getByTestId('volcano-effect').selectOption({label:'1'});
+  await expect(page.getByTestId('volcano-selected')).toHaveText('884');
+  await next.click();
+  await expect(page.getByTestId('airway-stage')).toHaveText('Sensitivity and limitations');
+  await next.click();
+  await expect(page.getByTestId('airway-report-count')).toHaveText('884');
+  await page.reload();
+  await expect(page.getByTestId('airway-report-count')).toHaveText('884');
+  await page.getByTestId('language-toggle').getByRole('button',{name:'FR',exact:true}).click();
+  await expect(page.getByTestId('airway-report-count')).toHaveText('884');
+  await page.getByRole('button',{name:'Recommencer',exact:true}).click();
+  await expect(page.getByTestId('airway-stage')).toHaveText('Question et plan');
+});
+test('Airway interpretation is independently accessible and mobile',async({page})=>{
+  await page.setViewportSize({width:320,height:720});
+  await page.goto('/multiomics/game/?lang=en');
+  await page.getByRole('button',{name:'Interpret results',exact:true}).click();
+  await expect(page.getByTestId('airway-stage')).toHaveText('Analysis and results');
+  await page.getByTestId('volcano-effect').selectOption({label:'2'});
+  await page.getByTestId('airway-next').click();
+  await page.getByTestId('airway-next').click();
+  await expect(page.getByTestId('airway-report-count')).toHaveText('258');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('Nutrimouse connects measured pairs, frozen fit and held-out report',async({page})=>{
+ await page.goto('/multiomics/game/?lang=en');
+ await page.getByRole('button',{name:'Full Nutrimouse study'}).click();
+ const next=page.getByTestId('nutri-next');
+ await next.click();await expect(next).toBeDisabled();
+ await page.locator('[data-testid="nutrimouse-case"] input[type="checkbox"]').check();
+ await next.click();await page.getByTestId('nutri-leak').click();await expect(next).toBeDisabled();
+ await page.getByTestId('nutri-split').click();await next.click();await expect(page.getByTestId('nutri-stage')).toHaveText('Fit on training');
+ await next.click();await expect(page.getByTestId('nutri-baseline')).toHaveText('0.497');await expect(page.getByTestId('nutri-model')).toHaveText('0.56');await expect(page.getByTestId('nutri-rmse-baseline')).toHaveText('0.907');await expect(page.getByTestId('nutri-rmse-model')).toHaveText('0.785');
+ await next.click();await expect(page.getByTestId('nutri-delta')).toHaveText('0.063');
+ await page.getByTestId('language-toggle').getByRole('button',{name:'FR',exact:true}).click();
+ await expect(page.getByTestId('nutri-stage')).toHaveText('Rapport scientifique');
+ await page.reload();await page.getByRole('button',{name:'Étude Nutrimouse complète'}).click();await expect(page.getByTestId('nutri-stage')).toHaveText('Rapport scientifique');
+});
+
+for(const lang of ['fr','en'])test('Shared learning decisions and mirror navigation '+lang,async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/multiomics/practice/?lang='+lang+'#transversal');
+ const learn=page.getByTestId('goal-learn');await learn.locator('summary').click();
+ expect(await learn.locator('.goal-links a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-testid')))).toEqual(['nav-game','nav-learn','nav-practice']);
+ await page.getByTestId('goal-explore').locator('summary').click();await expect(page.getByTestId('nav-demo')).toBeVisible();
+ await page.getByTestId('goal-disciplines').locator('summary').click();await expect(page.getByTestId('nav-pgx')).toHaveAttribute('href','https://rberrah.github.io/pgx/?lang='+lang);
+ await expect(page.getByTestId('nav-aih')).toHaveAttribute('href','https://rberrah.github.io/aih/?lang='+lang);
+ await expect(page.getByTestId('nav-bm')).toHaveAttribute('href','https://rberrah.github.io/biomarkers/?lang='+lang);
+ await page.keyboard.press('Escape');
+ const block=page.getByTestId('transversal-interpretation');await expect(block).toBeVisible();
+ for(const [id,index] of [['unit',1],['confounding',2],['validation',0]])await page.getByTestId('transversal-'+id).locator('input').nth(Number(index)).check();
+ await expect(page.getByTestId('transversal-progress')).toContainText('3/3');
+ await page.getByTestId('language-toggle').getByRole('button',{name:lang==='fr'?'EN':'FR',exact:true}).click();
+ await expect(page.getByTestId('transversal-progress')).toContainText('3/3');
+ await expect(block.locator('h2')).toContainText(lang==='fr'?'From omics to PK':'Des omiques à la PK');
+ await block.getByRole('button',{name:/Restart|Recommencer/}).click();await expect(page.getByTestId('transversal-progress')).toContainText('0/3');
+ await page.setViewportSize({width:320,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

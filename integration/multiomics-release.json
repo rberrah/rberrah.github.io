@@ -1,7 +1,7 @@
 {
   "schema": "multiomics-site-source.v1",
   "repository": "rberrah/MultiOmics",
-  "sha": "2ca2b5b972d3dafb094e15cb9b1d9a8e346878d7",
+  "sha": "8b8b0376f4ac785994e98cad84d19a6a3f8db9ce",
   "basePath": "",
   "legacyBasePath": "/pharmacometrie",
   "canonicalPath": "/multiomics/",
@@ -17,5 +17,62 @@
     "Research v1 freeze gate",
     "MultiOmics survival native-R qualification",
     "MultiOmics 1.1 release integrity"
-  ]
+  ],
+  "workflowEvidence": {
+    "MultiOmics standalone software qualification": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Public Airway native-R replay and R Markdown": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Multi-omics real public Nutrimouse DIABLO biological validation": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Multi-omics real Nutrimouse MOFA2 factor and experimental-effect audit": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Frozen R reference — calibration and negative-control qualification": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "MultiOmics fixed-URL integration artifact": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Omics2PK consumer contract - native MultiOmics synthetic ZIP": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Independent external GEO GSE22871 source qualification": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "Research v1 freeze gate": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "MultiOmics survival native-R qualification": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    },
+    "MultiOmics 1.1 release integrity": {
+      "sha": "9a60d91abcfd562b293d2f84acd0a57e0836e2c0",
+      "tree": "1569ae23ef279fdacae5b6c71851c4f30f8c4412",
+      "event": "pull_request"
+    }
+  }
 }
