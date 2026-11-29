@@ -104,7 +104,7 @@ for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/'])f
 }
 test('Bm native reload, same-tab state, independent reset and CSV',async({page})=>{
   test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.setViewportSize({width:1440,height:900});await ready(page,'game/','fr');
+  await page.setViewportSize({width:1440,height:900});await ready(page,'exercices/','fr');
   await page.locator('#assay-reset').click();await page.locator('#assay-qc').selectOption('B3');await page.locator('#assay-limit').fill('5.5');
   await page.locator('[data-assay-q="0"] [data-assay-answer="true"]').click();
   await page.locator('#start').click();await page.locator('#threshold').fill('0.4');await page.locator('#check').click();await page.locator('#dca-offset').fill('1.5');
@@ -119,6 +119,47 @@ test('Bm native reload, same-tab state, independent reset and CSV',async({page})
   }
   await ready(page,'outils/matrice/','en');await page.locator('#bm-count-tp').fill('14');await page.reload();await expect(page.locator('#bm-count-tp')).toHaveValue('90');
   await ready(page,'exercices/','en');await page.locator('#bm-ex-reset').click();await page.locator('[name=bm-ex-answer][value="1"]').check();await page.reload();await expect(page.locator('#bm-ex-progress')).toContainText('1/8');
-  await ready(page,'game/','en');await page.locator('#assay-reset').click();await expect(page.locator('#assay-progress')).toContainText('0/5');
+  await ready(page,'exercices/','en');await page.locator('#assay-reset').click();await expect(page.locator('#assay-progress')).toContainText('0/5');
   await ready(page,'exercices/','en');await expect(page.locator('#bm-ex-progress')).toContainText('1/8');expect(errors).toEqual([]);
+});
+
+for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, independent review and state '+width, async({page})=>{
+ test.setTimeout(90000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:900});await ready(page,'game/','fr');
+ const c=page.locator('#assay-case'),r=page.locator('#assay-review'),next=c.locator('[data-case-nav="1"]'),prev=c.locator('[data-case-nav="-1"]');
+ await c.locator('[data-case-reset]').click();await r.locator('[data-case-reset]').click();
+ await expect(c.locator('.bm-case-progress')).toContainText('1/6');
+ await c.locator('[data-case-field="factor"]').selectOption('8');
+ await c.locator('[data-case-field="context"]').selectOption('interference');
+ await next.click();await c.locator('[data-case-field="design"]').selectOption('correlation');
+ await expect(next).toBeDisabled();await c.locator('[data-case-field="design"]').selectOption('complete');await next.click();
+ await expect(c.locator('.bm-case-progress')).toContainText('3/6');await next.click();
+ await expect(c.locator('.bm-case-progress')).toContainText('4/6');
+ const f=c.locator('[data-case-calculation]');await f.locator('input[name=bias]').fill('1');await f.locator('button[type=submit]').click();
+ await expect(next).toBeDisabled();await expect(f.locator('[data-case-feedback]')).toContainText('Vérifiez');
+ await f.locator('input[name=bias]').fill('0,07');await f.locator('button[type=submit]').click();await expect(next).toBeEnabled();await next.click();
+ await expect(c.locator('.bm-case-progress')).toContainText('5/6');await expect(c.locator('svg')).toHaveCount(1);await next.click();
+ await expect(c.locator('.bm-case-progress')).toContainText('6/6');
+ await expect(c).toContainText('Candidats répondant aux critères chiffrés : Ouvert');
+ await c.locator('[data-case-field="conclusion"]').selectOption('unconditional');await expect(c).toContainText('Conclusion excessive');
+ await c.locator('[data-case-field="conclusion"]').selectOption('conditional');await expect(c).toContainText('Conclusion cohérente');
+ await r.locator('[data-case-field="bias"]').selectOption('3');await expect(r).toContainText('Candidats répondant aux critères chiffrés : Aucun');
+ await expect(c).toContainText('±6 % · ×8');
+ if(width<=1100)await page.locator('[data-mirror-action=menu]').click();
+ await page.locator('[data-mirror-language=en]').click();
+ if(width<=1100)await page.keyboard.press('Escape');
+ await setTheme(page,'dark',width);await page.reload();
+ await expect(c.locator('.bm-case-progress')).toContainText('Step 6/6');
+ await expect(c).toContainText('Candidates meeting numerical requirements: Open');
+ await expect(r.locator('[data-case-field="bias"]')).toHaveValue('3');
+ await expect(page.locator('.mirror-theme')).toHaveAttribute('data-theme-mode','dark');
+ await expect(page.locator('#assay-case [data-case-field="conclusion"]')).toHaveValue('conditional');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await c.locator('[data-case-reset]').click();await expect(c.locator('.bm-case-progress')).toContainText('Step 1/6');
+ await expect(r.locator('[data-case-field="bias"]')).toHaveValue('3');
+ await next.click();await next.click();await next.click();await c.locator('[data-case-worked]').click();await next.click();
+ await expect(c.locator('.bm-case-progress')).toContainText('Step 5/6');
+ await ready(page,'game/','en','synthetic-missions');await expect(page).toHaveURL(base+'exercices/?lang=en#synthetic-missions');await expect(page.locator('#synthetic-missions')).toBeVisible();
+ expect(errors).toEqual([]);
 });

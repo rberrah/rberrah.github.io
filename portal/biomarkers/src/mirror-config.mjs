@@ -44,6 +44,20 @@ export const config={
       "fr": "PGx Explain",
       "en": "PGx Explain",
       "localized": true
+    },
+    {
+      "key": "aih",
+      "url": "https://rberrah.github.io/aih/",
+      "fr": "AIH Explain",
+      "en": "AIH Explain",
+      "localized": true
+    },
+    {
+      "key": "bm",
+      "url": "https://rberrah.github.io/biomarkers/",
+      "fr": "Bm Explain",
+      "en": "Bm Explain",
+      "localized": true
     }
   ],
   "eyebrow": [
@@ -67,24 +81,24 @@ export const config={
     "Understand biomarkers, their measurement, validation and utility through courses, interactive cases and statistical tools."
   ],
   "disclaimer": [
-    "Édition initiale en préparation : deux missions simulées et une étude analytique sur résultats agrégés. Quatre études réelles restent reportées. Usage pédagogique uniquement.",
-    "Initial edition in preparation: two simulated missions and one analytical study using aggregate results. Four real-data studies remain deferred. Educational use only."
+    "Édition pédagogique : un parcours analytique fondé sur des résultats agrégés publiés et des exercices simulés indépendants. Usage pédagogique uniquement.",
+    "Educational edition: an analytical journey based on published aggregate results and independent simulated exercises. Educational use only."
   ],
   "news": {
     "date": "2026-11-29",
     "title": [
-      "Préparation de la première édition avec un parcours de validation analytique",
-      "Preparing the first edition with an analytical validation journey"
+      "Nouveau parcours : construire un dossier de validation analytique",
+      "New journey: build an analytical validation assessment"
     ]
   },
   "game": {
     "title": [
-      "Trois parcours interactifs sur les biomarqueurs",
-      "Three interactive biomarker journeys"
+      "Un dossier de validation analytique",
+      "An analytical validation assessment"
     ],
     "description": [
-      "Manipulez des seuils, des résultats agrégés de créatinine et des courbes de décision. Interprétez les résultats et leurs limites.",
-      "Explore cutoffs, aggregate creatinine results and decision curves. Interpret the results and their limitations."
+      "Construisez un dossier de validation de la créatinine à partir de résultats publiés, puis justifiez votre conclusion.",
+      "Build an analytical validation assessment from published creatinine results, then justify your conclusion."
     ]
   },
   "tracks": [

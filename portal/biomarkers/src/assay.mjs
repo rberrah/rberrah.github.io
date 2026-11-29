@@ -26,3 +26,13 @@ export function largestTested(rows,method){
  if(!['matched','open'].includes(method))throw new RangeError('Invalid method');
  let result=null;for(const r of rows){if(!r[method==='matched'?'passMatched':'passOpen'])break;result=r.id}return result;
 }
+
+// Fixed published measurements; operational requirements are explicitly fictional.
+export const caseDefaults=Object.freeze({cv:'3.2',bias:'6',factor:'4',context:'routine',method:'both',design:'complete'});
+export const caseOptions=Object.freeze({cv:['1','2','3.2'],bias:['3','6','9'],factor:['1','2','4','8','10'],context:['routine','interference'],method:['both','matched','open'],design:['complete','correlation']});
+export function assessCase(options={}){
+ const p={...caseDefaults,...options};for(const [k,v] of Object.entries(caseOptions))if(!v.includes(p[k]))throw new RangeError('Invalid case option '+k);
+ const d=evaluate(+p.bias), methods=['matched','open'].map(method=>{const cvs=qc.map(r=>({id:r.id,mean:r[method][0],within:r[method][1],total:r[method][2],pass:r[method][2]<+p.cv}));const key=method==='matched'?'passMatched':'passOpen',eqaPassed=d.eqa.filter(r=>r[key]).length,max=largestTested(d.dilution,method);const fit=cvs.every(r=>r.pass)&&eqaPassed===d.eqa.length&&max!==null&&max>=+p.factor;return {method,cvs,eqaPassed,max,fit,scope:p.context==='interference'?(method==='matched'?'interference-observed':'interference-check-needed'):'local-validation-needed'};});
+ const selected=methods.filter(m=>p.method==='both'||m.method===p.method),eligible=selected.filter(m=>m.fit&&p.design==='complete').map(m=>m.method);
+ return {p,methods,eqa:d.eqa,dilution:d.dilution,designOK:p.design==='complete',selected,eligible,scopeEligible:eligible.filter(m=>p.context!=='interference'||m!=='matched')};
+}
