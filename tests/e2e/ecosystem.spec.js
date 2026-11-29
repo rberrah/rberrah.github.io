@@ -9,7 +9,23 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await page.goto(origin+'/ecosystem/?lang='+lang);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.getByTestId('ecosystem-page')).toBeVisible();
-  await expect(page.getByTestId('ecosystem-platform-map').locator('article')).toHaveCount(4);
+  await expect(page.getByTestId('ecosystem-platform-map').locator('article')).toHaveCount(5);
+  const map=page.getByTestId('ecosystem-platform-map');
+  await expect(map.locator('.ex-former-name')).toHaveText('· Stat & Biologie');
+  await expect(map).toContainText(lang==='fr'?'Les cinq espaces pédagogiques et la navigation sont bilingues':'The five learning spaces and navigation are bilingual');
+  await expect(map).toContainText(lang==='fr'?'les cours historiques restent en français':'historical courses remain in French');
+  const games=map.locator('.ex-game-link');
+  await expect(games).toHaveCount(5);
+  expect(await games.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual([
+    '/pharmacometrie/game/?path=interpretation&lang='+lang,
+    '/multiomics/game/?lang='+lang,
+    '/stats/game/',
+    '/Omics2PK/game/?lang='+lang,
+    '/pgx/?lang='+lang+'#passport-journey'
+  ]);
+
+  await expect(page.getByTestId('ecosystem-pgx')).toContainText(lang==='fr'?'édition initiale':'first edition');
+  await expect(page.getByTestId('ecosystem-pgx').locator('a.primary')).toHaveAttribute('href','/pgx/?lang='+lang);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',publicOrigin+'/ecosystem/');
   await expect(page.getByTestId('ecosystem-page')).not.toContainText(/PhenoPass|NetPK|Pillar [ABCD]|Pilier [ABCD]|thesis programme|programme de thèse/i);
   const menu=page.getByTestId('portal-ecosystem-menu');
@@ -18,6 +34,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await menu.locator('summary').click();
   await page.locator('[data-lang="'+(lang==='fr'?'en':'fr')+'"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'en':'fr');
+  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 test('retired ecosystem route redirects and no longer appears in PMx sitemap',async({page,request})=>{
