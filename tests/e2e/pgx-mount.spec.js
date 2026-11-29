@@ -61,11 +61,21 @@ for (const width of [320,390,1440]) for (const lang of ['fr','en']) {
 }
 test('PGx deep links and storage failure remain safe',async({browser,page})=>{
   test.setTimeout(90000);
+  const directErrors=[];
+  page.on('pageerror',e=>directErrors.push(e.message));
   for(const lang of ['fr','en'])for(const anchor of ['game','learn','practice','tools','explore','chapter-index','tdm-game','passport-journey']){
-    expect((await page.goto(base+'?lang='+lang+'#'+anchor)).status()).toBe(200);
+    // A fragment-only navigation returns null in Playwright. Start from a
+    // blank document to verify genuine direct entry and a new HTTP response.
+    await page.goto('about:blank');
+    const destination=base+'?lang='+lang+'#'+anchor;
+    const response=await page.goto(destination);
+    expect(response, destination).not.toBeNull();
+    expect(response.status(), destination).toBe(200);
     await ready(page);await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    await expect(page).toHaveURL(destination);
     await expect(page.locator('#'+anchor)).toBeVisible();
   }
+  expect(directErrors).toEqual([]);
   for(const mode of ['denied','corrupt']){
     const ctx=await browser.newContext();
     try{
