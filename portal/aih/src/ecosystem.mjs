@@ -1,0 +1,46 @@
+// Generated from vendor/explain-core/ecosystem.json; no runtime network dependency.
+export const ECOSYSTEM=[
+  {
+    "key": "overview",
+    "url": "https://rberrah.github.io/ecosystem/",
+    "fr": "Vue d’ensemble de l’écosystème",
+    "en": "Ecosystem overview",
+    "localized": true
+  },
+  {
+    "key": "pmx",
+    "url": "https://rberrah.github.io/pharmacometrie/",
+    "fr": "PMx Explain",
+    "en": "PMx Explain",
+    "localized": true
+  },
+  {
+    "key": "omics",
+    "url": "https://rberrah.github.io/multiomics/",
+    "fr": "Omics Explain",
+    "en": "Omics Explain",
+    "localized": true
+  },
+  {
+    "key": "stats",
+    "url": "https://rberrah.github.io/stats/",
+    "fr": "Stat & Biologie",
+    "en": "Stat & Biologie",
+    "localized": false
+  },
+  {
+    "key": "omics2pk",
+    "url": "https://rberrah.github.io/Omics2PK/",
+    "fr": "Omics2PK",
+    "en": "Omics2PK",
+    "localized": true
+  },
+  {
+    "key": "pgx",
+    "url": "https://rberrah.github.io/pgx/",
+    "fr": "PGx Explain",
+    "en": "PGx Explain",
+    "localized": true
+  }
+];
+export function ecosystemLinks(lang){return ECOSYSTEM.map(entry=>({key:entry.key,label:entry[lang==='fr'?'fr':'en'],url:entry.url+(entry.localized?'?lang='+(lang==='fr'?'fr':'en'):'')}));}

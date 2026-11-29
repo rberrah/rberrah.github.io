@@ -1,0 +1,7 @@
+AIH Explain — educational first edition
+
+The two reused PMx Explain numerical components (src/pmx-svm.mjs and src/pmx-attention.mjs) originate from the public PMx Explain repository at revision 11cc3028c6c030ea4b99cb9403901b532ba18d09.
+Required Notice: Copyright (c) 2026 Racym Berrah — https://github.com/rberrah/rberrah.github.io
+PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0
+
+The notice and license above concern the reused PMx components; they do not declare a new license for unrelated files. MLU-Explain and NabLab are external learning references, not bundled content. Data in AIH examples are generated simulations, not clinical records.

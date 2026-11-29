@@ -43,6 +43,10 @@ const pgxExpected = JSON.parse(await readFile(new URL('../integration/pgx-static
 assert.equal(Object.keys(pgxExpected).length, 46, 'Unexpected PGx inventory size');
 assert.ok(Object.values(pgxExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid PGx SHA256');
 const pgxSeen = new Set();
+const aihExpected = JSON.parse(await readFile(new URL('../integration/aih-static.json', import.meta.url), 'utf8'));
+assert.equal(Object.keys(aihExpected).length, 107, 'Unexpected AIH inventory size');
+assert.ok(Object.values(aihExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid AIH SHA256');
+const aihSeen = new Set();
 const failures = [];
 const files = await walk(root);
 for (const absolute of files) {
@@ -57,8 +61,17 @@ for (const absolute of files) {
     else if (!(await lstat(absolute)).isFile()) failures.push(`${relative}: PGx runtime must be a regular file`);
     else if (createHash('sha256').update(await readFile(absolute)).digest('hex') !== pgxExpected[pgxPath]) failures.push(`${relative}: PGx runtime hash mismatch`);
   }
+  const aih = relative.startsWith('aih/');
+  const aihPath = aih ? relative.slice(4) : '';
+  const reviewedAih = aih && Object.hasOwn(aihExpected, aihPath);
+  if (aih) {
+    aihSeen.add(aihPath);
+    if (!reviewedAih) failures.push(`${relative}: unexpected AIH runtime path`);
+    else if (!(await lstat(absolute)).isFile()) failures.push(`${relative}: AIH runtime must be a regular file`);
+    else if (createHash('sha256').update(await readFile(absolute)).digest('hex') !== aihExpected[aihPath]) failures.push(`${relative}: AIH runtime hash mismatch`);
+  }
   if ((!extension && !approvedExtensionlessFiles.has(relative)) ||
-      (extension && !allowedExtensions.has(extension) && !(reviewedPgx && extension === '.mjs')) ||
+      (extension && !allowedExtensions.has(extension) && !((reviewedPgx || reviewedAih) && extension === '.mjs')) ||
       forbiddenExtension.has(extension)) {
     failures.push(`${relative}: extension is not allowed in the public artifact`);
   }
@@ -76,5 +89,6 @@ for (const absolute of files) {
 }
 
 for (const name of Object.keys(pgxExpected)) if (!pgxSeen.has(name)) failures.push(`pgx/${name}: missing reviewed runtime file`);
+for (const name of Object.keys(aihExpected)) if (!aihSeen.has(name)) failures.push(`aih/${name}: missing reviewed runtime file`);
 assert.equal(failures.length, 0, `Public artifact audit failed:\n${failures.join('\n')}`);
 console.log(`Public artifact audit passed: ${files.length} files, no unexpected archive, private input, protected document or high-confidence secret.`);
