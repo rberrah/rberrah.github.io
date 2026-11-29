@@ -1,0 +1,89 @@
+/* Explain-Core visual tokens v0. Scope deliberately limited to .explain-shell.
+   Adopt incrementally; preserve host site's layout, routes and scientific plots. */
+.explain-shell {
+  --ex-surface: #ffffff;
+  --ex-subtle: #f3f7f7;
+  --ex-ink: #172629;
+  --ex-muted: #52666b;
+  --ex-border: #70868a;
+  --ex-accent: #14665f;
+  --ex-focus: #285e94;
+  --ex-success: #14665f;
+  --ex-error: #9b4533;
+  --ex-radius: 8px;
+  --ex-gap: 1rem;
+  --ex-target: 44px;
+  --ex-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+  color: var(--ex-ink);
+  background: var(--ex-surface);
+  font-family: var(--ex-font);
+  line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .explain-shell {
+  --ex-surface: #141b1c;
+  --ex-subtle: #1c2728;
+  --ex-ink: #eef4f2;
+  --ex-muted: #a8bcb7;
+  --ex-border: #6b868a;
+  --ex-accent: #8bd7c4;
+  --ex-focus: #9bbfec;
+  --ex-success: #8bd7c4;
+  --ex-error: #e8a390;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .explain-shell {
+  --ex-surface: #141b1c;
+  --ex-subtle: #1c2728;
+  --ex-ink: #eef4f2;
+  --ex-muted: #a8bcb7;
+  --ex-border: #6b868a;
+  --ex-accent: #8bd7c4;
+  --ex-focus: #9bbfec;
+  --ex-success: #8bd7c4;
+  --ex-error: #e8a390;
+  color-scheme: dark;
+}
+.explain-shell :where(.ex-card,.ex-panel,.ex-spaces) { box-sizing: border-box; min-width: 0; }
+.explain-shell .ex-spaces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr));
+  gap: var(--ex-gap);
+}
+.explain-shell :where(.ex-card,.ex-panel) {
+  padding: clamp(.85rem,2vw,1.3rem);
+  border: 1px solid var(--ex-border);
+  border-radius: var(--ex-radius);
+  background: var(--ex-surface);
+  overflow-wrap: anywhere;
+}
+.explain-shell .ex-card {display:flex;flex-direction:column;gap:.45rem;}
+.explain-shell .ex-card :where(h2,h3,p) {margin:0;}
+.explain-shell .ex-card .ex-action {margin-top:auto;}
+.explain-shell .ex-muted { color: var(--ex-muted); }
+.explain-shell .ex-feedback { border-inline-start: 3px solid var(--ex-border); padding: .6rem .8rem; }
+.explain-shell .ex-feedback[data-state="correct"] {border-color:var(--ex-success);}
+.explain-shell .ex-feedback[data-state="retry"] {border-color:var(--ex-error);}
+.explain-shell .ex-action {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  min-height:var(--ex-target); padding:.55rem .85rem;
+  border:1px solid var(--ex-accent); border-radius:var(--ex-radius);
+  color:var(--ex-accent); background:var(--ex-surface);
+  font:inherit; font-weight:600; text-align:center; text-decoration:none;
+  cursor:pointer; overflow-wrap:anywhere;
+}
+.explain-shell .ex-action:hover {background:var(--ex-subtle);text-decoration:underline;}
+.explain-shell .ex-action:disabled {cursor:not-allowed;}
+.explain-shell :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid var(--ex-focus);
+  outline-offset: 3px;
+}
+.explain-shell .ex-figure {margin:0;min-width:0;}
+.explain-shell .ex-figure svg {display:block;width:100%;height:auto;}
+.explain-shell .ex-figure figcaption {color:var(--ex-muted);font-size:.875rem;}
+.explain-shell .ex-scroll {max-width:100%;overflow:auto;}
+@media (prefers-reduced-motion: reduce) {
+  .explain-shell :where(.ex-card,.ex-action,.ex-feedback) {animation:none;transition:none;scroll-behavior:auto;}
+}
