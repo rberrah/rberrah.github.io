@@ -1,0 +1,31 @@
+/* Only bridge discipline components; shared mirror shell is vendored unchanged. */
+body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-surface);--ink:var(--ex-ink);--muted:var(--ex-secondary);--line:var(--ex-border);--accent:var(--ex-accent);background:var(--ex-page)}
+#bm-header{display:contents}
+.explain-shell .mirror-header{align-items:center;flex-wrap:nowrap;gap:1rem}
+.explain-shell #mirror-nav{flex-wrap:nowrap}
+.explain-shell .mirror-header :is(svg),.mirror-objectives svg,.mirror-track svg{width:16px;height:16px;flex-shrink:0;color:currentColor}
+.explain-shell .mirror-goal{padding:0;border:0;border-radius:0}
+.explain-shell .mirror-goal summary{display:flex;padding:10px}
+.explain-shell .mirror-goal-links a{padding:.5rem .75rem;max-width:100%;overflow-wrap:anywhere}
+.explain-shell .mirror-goal-links{max-width:calc(100vw - 2rem)}
+.explain-shell .mirror-goal:nth-last-of-type(-n+2) .mirror-goal-links{left:auto;right:0}
+.explain-shell .mirror-preferences button{padding:0;border:0}
+.explain-shell .mirror-theme{border:1px solid var(--ex-decorative-border)}
+.explain-shell .mirror-main{width:100%;max-width:var(--ex-maxw);margin:0 auto}
+.explain-shell .mirror-main>section:not([class^="mirror-"]){border-color:var(--ex-hairline);border-radius:var(--ex-radius-lg)}
+.explain-shell .mirror-hero,.explain-shell .mirror-map{background:transparent;border:0;margin:0;padding-inline:0}
+.explain-shell .mirror-objectives{background:transparent;border-inline:0;border-radius:0}
+.explain-shell .mirror-hero h1{font-size:clamp(2.4rem,4.4vw + 1.5rem,3.9rem);font-weight:900}
+.explain-shell .mirror-layer{padding:1.5rem;background:var(--ex-subtle);border-color:var(--ex-hairline);border-radius:10px}
+.explain-shell .mirror-feature{margin:0 0 3.5rem;border-radius:12px;border-left:4px solid var(--ex-accent);padding:2.5rem}
+.explain-shell .mirror-main :is(.metric,.ex-card){border-color:var(--ex-hairline);border-radius:var(--ex-radius)}
+.explain-shell .mirror-main :is(input,select,button){max-width:100%}
+.explain-shell .mirror-main :is(p,li){max-width:var(--ex-measure)}
+.explain-shell .bm-lesson{max-width:var(--ex-measure);margin-inline:auto}
+.explain-shell .bm-footer{border-top:1px solid var(--ex-hairline);background:var(--ex-subtle);padding:2rem 1rem;text-align:center;color:var(--ex-secondary);font-size:.8125rem}
+.explain-shell .bm-footer p{margin:.25rem auto;max-width:68ch}
+.explain-shell [id]{scroll-margin-top:85px}
+@media(max-width:1100px){.explain-shell .mirror-header{align-items:center}.explain-shell .mirror-goal-links{max-width:100%}}
+@media(max-width:760px){.explain-shell .mirror-feature{padding:1.25rem}.explain-shell .mirror-main{padding:1.5rem 1rem 5rem}}
+/* The generic heading scale has greater specificity than the compact Core news title. */
+.explain-shell[data-ex-visual="pmx"] .mirror-news h2{font-size:1rem;line-height:1.35;margin:.65rem 0}

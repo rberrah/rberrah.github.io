@@ -1,0 +1,28 @@
+// He et al., J Clin Lab Anal 2022, DOI 10.1002/jcla.24206, tables 1, 2, 5.
+export const qc=[
+ {id:'PC1',n:15,matched:[90.4,.95,1.20],open:[112.07,.76,1.19]},
+ {id:'PC2',n:15,matched:[357.87,.76,1.00],open:[404.87,.40,.62]},
+ {id:'B2',n:15,matched:[174.8,.57,1.15],open:[177.2,.80,.87]},
+ {id:'B3',n:15,matched:[816.47,.56,1.16],open:[825.2,.31,.29]}
+];
+export const eqa=[[125,125,124],[407,407.3,409],[330,330,330.3],[604,603.7,609],[235,234.7,236.3]];
+export const dilution=[[1,8185.7,8185.7,8755,8755],[2,4092.8,4332.7,4377.5,4368],[4,2046.4,2119.3,2188.8,2090.3],[8,1023.2,1138.3,1094.4,1107],[10,818.6,892.5,875.5,871]];
+export const reported={comparison:{n:34,slope:.984,intercept:-.541,slopeCI:[.977,.996],interceptCI:[-1.967,.580],bias:-1.842,loa:[-5.178,1.494]},lower:[2.06,2.46],dobutamine:{dose:8,matchedLow:-20.6,matchedMedium:-15}};
+export function bias(target,value){
+ if(!Number.isFinite(target)||target<=0||!Number.isFinite(value)||value<0)throw new RangeError('Invalid concentration');
+ return 100*(value-target)/target;
+}
+export function accepts(b,limit){
+ if(!Number.isFinite(b)||!Number.isFinite(limit)||limit<0)throw new RangeError('Invalid bias limit');
+ return Math.abs(b)<=limit+1e-12;
+}
+export function evaluate(limit=6){
+ if(!Number.isFinite(limit)||limit<0||limit>100)throw new RangeError('Invalid tolerance');
+ const row=(id,matched,open)=>({id,matched,open,passMatched:accepts(matched,limit),passOpen:accepts(open,limit)});
+ return {eqa:eqa.map(([t,m,o])=>row(t,bias(t,m),bias(t,o))),dilution:dilution.map(([d,tm,m,to,o])=>row(d,bias(tm,m),bias(to,o)))};
+}
+// Largest contiguous tested dilution meeting tolerance, not extrapolated to intermediate/untested factors.
+export function largestTested(rows,method){
+ if(!['matched','open'].includes(method))throw new RangeError('Invalid method');
+ let result=null;for(const r of rows){if(!r[method==='matched'?'passMatched':'passOpen'])break;result=r.id}return result;
+}
