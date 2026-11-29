@@ -1,0 +1,25 @@
+/* AIH content adapter. Shell and editorial tokens are verbatim Core. */
+body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-surface);--ink:var(--ex-ink);--muted:var(--ex-secondary);--line:var(--ex-border);--accent:var(--ex-accent);--soft:var(--ex-subtle);--danger:var(--ex-error)}
+.explain-shell .card,.explain-shell .metric{border-radius:var(--ex-radius);min-width:0;overflow-wrap:anywhere;border-color:var(--ex-hairline)}
+.explain-shell .card{padding:clamp(1rem,2vw,1.5rem)}
+.explain-shell .grid{gap:var(--ex-gap)}
+.explain-shell :is(button,select,input[type=range]){min-height:var(--ex-target);max-width:100%}
+.explain-shell .scroll{max-width:100%;overflow:auto}
+.explain-shell .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
+.explain-shell .chart{max-width:100%}
+.explain-shell .feedback{overflow-wrap:anywhere}
+.explain-shell .lead{max-width:var(--ex-measure)}
+.explain-shell .mirror-header{flex-wrap:nowrap}
+.explain-shell #mirror-nav{flex:0 1 auto;flex-wrap:nowrap}
+.explain-shell #shell-header{position:sticky;top:0;z-index:50}
+.explain-shell .mirror-main{scroll-margin-top:100px}
+.explain-shell .mirror-main [id]{scroll-margin-top:100px}
+.explain-shell .mirror-logo{flex-shrink:0}
+.explain-shell .mirror-header button{padding:0}
+.explain-shell .mirror-hero h1{font-size:clamp(2.4rem,4.4vw + 1.5rem,3.9rem);font-weight:900}
+@media(max-width:1100px){.explain-shell #mirror-nav{flex-basis:auto}}
+
+.explain-shell .mirror-main footer{padding:1rem}
+.explain-shell .mirror-header .mirror-goal summary:focus-visible{outline:3px solid var(--ex-focus);outline-offset:3px}
+.explain-shell .mirror-header .mirror-goal:has(a[aria-current=page]) summary{color:var(--ex-accent)}
+.explain-shell .mirror-header .mirror-language button[aria-pressed=true]:hover{background:var(--ex-ink);color:var(--ex-page)}
