@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/public-site-quality.yml'
       - 'scripts/audit_live_accessibility.mjs'
+      - 'scripts/audit_live_pgx.mjs'
       - 'scripts/audit_live_lighthouse.mjs'
       - 'scripts/check_live_sitemaps.py'
   workflow_dispatch:
@@ -54,6 +55,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Scan the live site (WCAG automated A/AA)
         run: node scripts/audit_live_accessibility.mjs
+      - name: Audit live PGx mirror and compare PMx screenshots
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: node scripts/audit_live_pgx.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
