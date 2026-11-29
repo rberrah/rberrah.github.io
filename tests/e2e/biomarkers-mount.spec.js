@@ -1,0 +1,124 @@
+// @ts-nocheck
+// Private handoff proposal for the coordinator's existing assembled portal suite.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const origin = process.env.PORTAL_E2E_URL || 'http://127.0.0.1:4181';
+const base = origin + '/biomarkers/';
+const inventory = JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
+const registry = JSON.parse(readFileSync('portal/biomarkers/vendor/explain-core/ecosystem.json','utf8'));
+const paths = Object.keys(inventory).filter(p=>p.endsWith('index.html')).map(p=>p.slice(0,-'index.html'.length));
+const ready = async(page,route,lang,hash='')=>{
+  // A fragment-only navigation can return null; ensure a fresh document.
+  await page.goto('about:blank');
+  const response=await page.goto(base+route+'?lang='+lang+(hash?'#'+hash:''));
+  expect(response).not.toBeNull();expect(response.status()).toBe(200);
+  await expect(page.locator('.mirror-header')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(page.locator('[data-mirror-language='+lang+']')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('main h1')).toHaveCount(1);
+};
+const setTheme=async(page,mode,width)=>{
+  if(width<=1100)await page.locator('[data-mirror-action=menu]').click();
+  const t=page.locator('.mirror-theme');
+  for(let i=0;i<3 && await t.getAttribute('data-theme-mode')!==mode;i++)await t.click();
+  await expect(t).toHaveAttribute('data-theme-mode',mode);
+  if(width<=1100)await page.keyboard.press('Escape');
+};
+test('Bm exact runtime, directory responses and exclusions',async({request})=>{
+  test.setTimeout(90000);
+  expect(Object.keys(inventory)).toHaveLength(51);expect(paths).toHaveLength(20);
+  for(const [file,hash] of Object.entries(inventory)){
+    const r=await request.get(base+file);
+    expect(r.status(),file).toBe(200);
+    expect(createHash('sha256').update(await r.body()).digest('hex'),file).toBe(hash);
+    const type=file.endsWith('.mjs')?/javascript/:file.endsWith('.json')?/application\/json/:file.endsWith('.css')?/text\/css/:/text\/html/;
+    expect(r.headers()['content-type'],file).toMatch(type);
+  }
+  for(const route of paths)for(const lang of ['fr','en']){
+    const r=await request.get(base+route+'?lang='+lang);
+    expect(r.status(),route).toBe(200);
+    expect(createHash('sha256').update(await r.body()).digest('hex'),route).toBe(inventory[route+'index.html']);
+  }
+  for(const f of ['docs/MIRROR-MIGRATION.md','tests/mirror_served.py','data/pbc.csv','coordination/Bm.md','src/asah-data.mjs','src/hba-data.mjs'])expect((await request.get(base+f)).status(),f).toBe(404);
+});
+test('Bm every route, actual DOM and legacy anchor inventory',async({page})=>{
+  test.setTimeout(120000);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const observed={};
+  for(const route of paths){
+    for(const [lang,width] of [['fr',1440],['en',390]]){
+      await page.setViewportSize({width,height:900});await ready(page,route,lang);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route).toBe(true);
+      await expect(page.locator('[data-portal-analytics]')).toHaveCount(0);
+      expect(await page.evaluate(()=>[...document.querySelectorAll('[data-fr][data-en]')].every(e=>e.textContent===e.dataset[document.documentElement.lang])),route).toBe(true);
+      const dom=await page.evaluate(()=>({ids:[...document.querySelectorAll('[id]')].map(e=>e.id),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href'))}));
+      expect(new Set(dom.ids).size,route).toBe(dom.ids.length);
+      observed[lang+':'+route]=dom;
+    }
+  }
+  for(const [key,dom] of Object.entries(observed)){
+    const [lang,route]=key.split(':');
+    for(const href of dom.links){
+      if(href.startsWith('#'))expect(dom.ids,route+' '+href).toContain(href.slice(1));
+      else if(href.startsWith('/biomarkers/')){
+        const u=new URL(href,origin),dest=u.pathname.slice('/biomarkers/'.length);
+        expect(observed[lang+':'+dest],href).toBeDefined();
+        if(u.hash)expect(observed[lang+':'+dest].ids,href).toContain(u.hash.slice(1));
+      }
+    }
+  }
+  const ids=[...new Set(Object.values(observed).flatMap(d=>d.ids))];
+  const mapping=await page.evaluate(async(ids)=>{
+    const {anchors,routeFor}=await import('/biomarkers/src/mirror-routes.mjs');
+    return {...anchors,...Object.fromEntries(ids.filter(id=>!Object.hasOwn(anchors,id)&&routeFor(id)!==null).map(id=>[id,routeFor(id)]))};
+  },ids);
+  expect(Object.keys(mapping).length).toBeGreaterThanOrEqual(201);
+  for(const [id,route] of Object.entries(mapping))for(const lang of ['fr','en'])expect(observed[lang+':'+route].ids,id).toContain(id);
+  for(const [anchor,route] of [['assay-interpret','game/'],['context-use','chapitres/m02/'],['metric-tool','outils/matrice/'],['decision','laboratoires/'],['learn-M01','chapitres/']]){
+    await page.goto('about:blank');await page.goto(base+'?lang=en#'+anchor);
+    await expect(page).toHaveURL(base+route+'?lang=en#'+anchor);await expect(page.locator('#'+anchor)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/'])for(const lang of ['fr','en'])for(const width of [320,390,1440]){
+  test('Bm Mirror '+(route||'home')+' '+lang+' '+width,async({page})=>{
+    test.setTimeout(60000);
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width,height:900});await ready(page,route,lang);
+    for(const [mode,os] of [['light','light'],['dark','dark'],['system','light'],['system','dark']]){
+      await page.emulateMedia({colorScheme:os});await setTheme(page,mode,width);
+      const dark=mode==='dark'||mode==='system'&&os==='dark';
+      expect(await page.evaluate(()=>['--ex-page','--ex-ink','--ex-accent'].map(k=>getComputedStyle(document.body).getPropertyValue(k).trim()))).toEqual(dark?['#14161a','#e8e6e1','#e8845c']:['#fbfaf8','#14171a','#a4441f']);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      if(width<=1100)await page.locator('[data-mirror-action=menu]').click();
+      const summary=page.locator('[data-mirror-group=connections] summary');await summary.focus();await page.keyboard.press('Enter');
+      const menu=page.locator('[data-mirror-group=connections] .mirror-goal-links');
+      await expect(menu).toBeVisible();await expect(menu.locator('a')).toHaveCount(registry.length);
+      for(const item of registry)await expect(menu.locator('[data-mirror-link='+item.key+']')).toHaveAttribute('href',item.url+(item.localized?'?lang='+lang:''));
+      await page.keyboard.press('Tab');expect(await menu.locator('a').first().evaluate(e=>document.activeElement===e)).toBe(true);
+      await page.keyboard.press('Escape');await expect(menu).not.toBeVisible();
+      if(width<=1100)await page.keyboard.press('Escape');
+    }
+    expect(errors).toEqual([]);
+  });
+}
+test('Bm native reload, same-tab state, independent reset and CSV',async({page})=>{
+  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width:1440,height:900});await ready(page,'game/','fr');
+  await page.locator('#assay-reset').click();await page.locator('#assay-qc').selectOption('B3');await page.locator('#assay-limit').fill('5.5');
+  await page.locator('[data-assay-q="0"] [data-assay-answer="true"]').click();
+  await page.locator('#start').click();await page.locator('#threshold').fill('0.4');await page.locator('#check').click();await page.locator('#dca-offset').fill('1.5');
+  await page.locator('[data-mirror-language=en]').click();await setTheme(page,'dark',1440);await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang','en');await expect(page.locator('.mirror-theme')).toHaveAttribute('data-theme-mode','dark');
+  await expect(page.locator('#assay-progress')).toContainText('1/5');await expect(page.locator('#assay-qc')).toHaveValue('B3');await expect(page.locator('#assay-limit')).toHaveValue('5.5');
+  await ready(page,'outils/roc/','en');await expect(page.locator('#threshold')).toHaveValue('0.4');
+  await ready(page,'outils/decision/','en');await expect(page.locator('#dca-offset')).toHaveValue('1.5');
+  for(const [route,selector,name,rows] of [['outils/roc/','#export','bm-synthetic-seed42.csv',1001],['outils/decision/','#dca-export','bm-decision-theoretical.csv',57]]){
+    await ready(page,route,'en');const d=page.waitForEvent('download');await page.locator(selector).click();const download=await d;
+    expect(download.suggestedFilename()).toBe(name);expect(readFileSync(await download.path(),'utf8').trimEnd().split(/\r?\n/)).toHaveLength(rows);
+  }
+  await ready(page,'outils/matrice/','en');await page.locator('#bm-count-tp').fill('14');await page.reload();await expect(page.locator('#bm-count-tp')).toHaveValue('90');
+  await ready(page,'exercices/','en');await page.locator('#bm-ex-reset').click();await page.locator('[name=bm-ex-answer][value="1"]').check();await page.reload();await expect(page.locator('#bm-ex-progress')).toContainText('1/8');
+  await ready(page,'game/','en');await page.locator('#assay-reset').click();await expect(page.locator('#assay-progress')).toContainText('0/5');
+  await ready(page,'exercices/','en');await expect(page.locator('#bm-ex-progress')).toContainText('1/8');expect(errors).toEqual([]);
+});

@@ -1,0 +1,4 @@
+
+.bm-learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}.bm-learning-actions{display:flex;flex-wrap:wrap;gap:.5rem}.bm-learning-actions a{display:inline-flex;align-items:center;min-height:44px}.bm-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.bm-count-grid input{width:100%;min-height:44px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;font:inherit;padding:.45rem}.bm-ex-option{display:flex;gap:.5rem;align-items:center;min-height:44px}.bm-ex-option input{flex:none}.bm-ex-option{overflow-wrap:anywhere}#practice-lab fieldset{min-width:0}#practice-lab select{max-width:100%}
+/* Selected answer remains visible independently of color and locale. */
+:is([data-pbc-question],[data-dyn-q],[data-assay-q],[data-hba-q],.asah-question) button[aria-pressed=true]{border:2px solid var(--ex-focus);font-weight:600;box-shadow:inset 0 0 0 1px var(--ex-focus)}
