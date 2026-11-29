@@ -10,15 +10,17 @@ const output='quality-audit/aih-visual';
 await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/aih-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
-assert.equal(routes.length,59);
-assert.equal(Object.keys(manifest).length,107);
+assert.equal(routes.length,61);
+assert.equal(Object.keys(manifest).length,110);
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],
  ['chapitres/clinical-calibration/','chapitres/clairance-volume-demi-vie/'],
  ['game/','game/'],
  ['laboratoires/','laboratoires/'],
- ['game/interpretation/','game/']
+ ['game/interpretation/','game/'],
+ ['game/comparison/','game/'],
+ ['game/development/','game/']
 ];
 const assets=[],errors=[],states=[],comparisons=[];
 for(const [path,hash] of Object.entries(manifest)){
@@ -33,7 +35,27 @@ for(const [path,hash] of Object.entries(manifest)){
 }
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
+for(const route of ['game/interpretation/','game/comparison/','game/development/'])for(const lang of ['fr','en'])cases.push({route,lang,width:390,theme:lang==='fr'?'light':'dark',stage:'final'});
 const browser=await chromium.launch({headless:true});
+async function followFinal(page,route){
+ const click=id=>page.locator('#'+id).click(), select=(id,v)=>page.locator('#'+id).selectOption(v);
+ if(route==='game/comparison/'){
+  await click('ens-next');
+  await select('ens-family','oracle');
+  await select('ens-family','logistic-interaction');
+  await click('ens-next');await select('ens-choice','logistic-interaction');await click('ens-lock');
+  assert(await page.locator('#ens-result').isVisible(),'Comparison final report not revealed');
+  assert.equal(await page.locator('#ens-choice').isVisible(),false,'Comparison protocol remains editable');
+ }else if(route==='game/interpretation/'){
+  await click('ij-next');await click('ij-next');await select('ij-method','full');await click('ij-next');
+  assert(await page.locator('#interpret-game table').count()>=3,'Interpretation final tables missing');
+  assert.equal(await page.locator('#ij-method').count(),0,'Interpretation protocol remains editable');
+ }else if(route==='game/development/'){
+  await click('dg-next');await click('dg-leak');await click('dg-next');await click('dg-next');await click('dg-next');
+  assert.equal(await page.locator('#development-game svg').count(),2,'Development final plots missing');
+  assert.equal(await page.locator('#dg-family').count(),0,'Development protocol remains editable');
+ }else throw Error('Unknown journey '+route);
+}
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
  const external=new Set(),pageErrors=[];
@@ -48,6 +70,7 @@ const pick=async (site,c,scan,filename)=>{
   const h=page.locator(site==='aih'?'#main-content h1:visible':'h1:visible').first();
   await h.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(lang=>document.documentElement.lang===lang,c.lang);
+  if(site==='aih'&&c.stage==='final')await followFinal(page,c.route);
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
   const data=await page.evaluate(site=>{
    const style=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {background:s.backgroundColor,color:s.color,font:s.fontFamily,fontSize:s.fontSize,lineHeight:s.lineHeight,borderRadius:s.borderRadius,width:Math.round(r.width),height:Math.round(r.height)}};
@@ -71,18 +94,18 @@ const pick=async (site,c,scan,filename)=>{
 };
 try{
  for(const c of cases){
-  try{const id=(c.route||'home').replaceAll('/','-').replace(/-$/,'')+'-'+c.lang+'-'+c.width+'-'+c.theme;
+  try{const id=(c.route||'home').replaceAll('/','-').replace(/-$/,'')+'-'+c.lang+'-'+c.width+'-'+c.theme+(c.stage?'-'+c.stage:'');
    const pair=pairs.find(x=>x[0]===c.route);
-   const screenshot=!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
-   const aih=await pick('aih',c,true,screenshot?'aih-'+id:null);states.push(aih);
+   const screenshot=!c.stage&&!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
+   const aih=await pick('aih',c,true,screenshot||c.stage==='final'?'aih-'+id:null);states.push(aih);
    if(screenshot){const pmx=await pick('pmx',{...c,route:pair[1]},false,'pmx-'+id);
     comparisons.push({aih:aih.screenshot,pmx:pmx.screenshot,route:c.route,reference:pair[1],lang:c.lang,width:c.width,theme:c.theme,aihComputed:aih.computed,pmxComputed:pmx.computed,backgroundMatch:aih.computed.body.background===pmx.computed.body.background,textColorMatch:aih.computed.body.color===pmx.computed.body.color});
    }
-   console.log('AIH_AUDIT_STATE '+JSON.stringify({route:c.route,lang:c.lang,width:c.width,theme:c.theme,violations:aih.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}));
+   console.log('AIH_AUDIT_STATE '+JSON.stringify({route:c.route,lang:c.lang,width:c.width,theme:c.theme,stage:c.stage||'initial',violations:aih.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length}))}));
   }catch(error){errors.push({...c,error:String(error)})}
  }
 }finally{await browser.close()}
-const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for all 59 independent routes, legacy bookmarks and session storage.']};
+const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. The assembled AIH Playwright gate covers all 61 routes and every journey step; six live final states additionally test the deployed interactive flows.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('AIH_AUDIT_SUMMARY '+JSON.stringify(summary));
 if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length)process.exitCode=1;

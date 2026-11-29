@@ -63,8 +63,10 @@ jobs:
       - name: Audit live Bm mirror and compare PMx screenshots
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: node scripts/audit_live_bm.mjs
-      - name: Audit live AIH mirror (pre-merge gate and post-deployment)
-        if: ${{ !cancelled() }}
+      # The proposed manifest belongs to the assembled-candidate test on a PR.
+      # Do not compare unpublished candidate hashes to the old live deployment.
+      - name: Audit live AIH mirror after deployment
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: node scripts/audit_live_aih.mjs
       - uses: actions/upload-artifact@v7
         if: always()
