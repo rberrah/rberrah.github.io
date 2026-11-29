@@ -81,7 +81,7 @@ test('Bm every route, actual DOM and legacy anchor inventory',async({page})=>{
   }
   expect(errors).toEqual([]);
 });
-for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/'])for(const lang of ['fr','en'])for(const width of [320,390,1440]){
+for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/','chapitres/m01/','chapitres/m03/','outils/accord/','outils/roc/'])for(const lang of ['fr','en'])for(const width of [320,390,1440]){
   test('Bm Mirror '+(route||'home')+' '+lang+' '+width,async({page})=>{
     test.setTimeout(60000);
     const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width,height:900});await ready(page,route,lang);
