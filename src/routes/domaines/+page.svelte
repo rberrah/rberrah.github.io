@@ -1,5 +1,6 @@
 <script>
   // @ts-nocheck
+  import TransversalInterpretation from '#lib/components/shared/TransversalInterpretation.svelte';
   import { resolve } from '$app/paths';
   const base = resolve('/').replace(/\/$/, '');
   import { SITE_ORIGIN } from '#lib/site.js';
@@ -127,6 +128,8 @@
       </article>
     {/each}
   </section>
+
+  <TransversalInterpretation lang={$language} />
 
   <section class="calculator" id="simulateur" aria-labelledby="calculator-title" data-testid="cross-domain-exposure-demo">
     <div class="heading">

@@ -278,3 +278,15 @@ test('Learning: denied storage reads and dark keyboard navigation', async ({ pag
   await page.screenshot({ path: testInfo.outputPath('exercise-dark.png') });
   expect(errors).toEqual([]);
 });
+
+for(const lang of ['fr','en'])test('Shared omics to PK interpretation decisions '+lang,async({page})=>{
+ await page.goto('/domaines/?lang='+lang);
+ const block=page.getByTestId('transversal-interpretation');await expect(block).toBeVisible();
+ for(const [id,index] of [['unit',1],['confounding',2],['validation',0]])await page.getByTestId('transversal-'+id).locator('input').nth(Number(index)).check();
+ await expect(page.getByTestId('transversal-progress')).toContainText('3/3');
+ await page.locator('.language-toggle button').filter({hasText:lang==='fr'?/^EN$/:/^FR$/}).click();
+ await expect(page.getByTestId('transversal-progress')).toContainText('3/3');
+ await expect(block.locator('h2')).toContainText(lang==='fr'?'From omics to PK':'Des omiques à la PK');
+ await block.getByRole('button',{name:/Restart|Recommencer/}).click();await expect(page.getByTestId('transversal-progress')).toContainText('0/3');
+ await page.setViewportSize({width:320,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

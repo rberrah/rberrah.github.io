@@ -378,7 +378,8 @@ for(const width of [320,1440]) test('home ecosystem disclosure at '+width, async
     ['PMx Explain','/pharmacometrie/?lang=en'],
     ['Omics Explain','/multiomics/?lang=en'],
     ['Stat & Biologie','/stats/'],
-    ['Omics2PK','https://rberrah.github.io/Omics2PK/?lang=en']
+    ['Omics2PK','https://rberrah.github.io/Omics2PK/?lang=en'],
+    ['PGx Explain','/pgx/?lang=en']
   ]) await expect(menu.getByRole('link',{name:new RegExp('^'+name)})).toHaveAttribute('href',href);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
   await expect(menu.getByRole('link',{name:/^MIPD Engine/})).toHaveCount(0);
