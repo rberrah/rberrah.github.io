@@ -1,0 +1,131 @@
+/* Opt-in PMx editorial adapter, load AFTER pinned visual.css.
+   Source: PMx theme.css at 551f86ed3137e984fa237193bf683f58bcffb86e, blob ae4a7073cab5efca5799bcf63f90432ec107f59c.
+   Original shared adapter, not wholesale PMx stylesheet. Keep scientific plots local.
+   --ex-border is the contrast-safe control boundary (PMx muted text);
+   --ex-hairline and --ex-decorative-border are decorative only. */
+.explain-shell[data-ex-visual="pmx"] {
+  --ex-page: #fbfaf8;
+  --ex-subtle: #f1eee9;
+  --ex-surface: #ffffff;
+  --ex-ink: #14171a;
+  --ex-secondary: #4b5157;
+  --ex-muted: #666d73;
+  --ex-accent: #a4441f;
+  --ex-accent-vivid: #b85c38;
+  --ex-hairline: #ddd7cd;
+  --ex-decorative-border: #b8b0a6;
+  --ex-border: #666d73;
+  --ex-focus: #a4441f;
+  --ex-success: #1c4523;
+  --ex-success-bg: #e4efe6;
+  --ex-error: #6c1e16;
+  --ex-error-bg: #fbe7e3;
+  --ex-font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ex-heading-font: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --ex-mono-font: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --ex-radius: 5px;
+  --ex-radius-lg: 10px;
+  --ex-maxw: 1280px;
+  --ex-measure: 68ch;
+  --ex-body-size: 1.0625rem;
+  --ex-body-leading: 1.7;
+  --ex-h1-size: clamp(2rem, 2.8vw + 1.4rem, 2.9rem);
+  --ex-h2-size: clamp(1.6rem, 1.6vw + 1.25rem, 2.1rem);
+  --ex-h3-size: clamp(1.3rem, 0.8vw + 1.15rem, 1.6rem);
+  --ex-gap: 1rem;
+  --ex-target: 44px;
+  color-scheme: light;
+  background: var(--ex-page);
+  color: var(--ex-ink);
+  font-family: var(--ex-font);
+  font-size: var(--ex-body-size);
+  line-height: var(--ex-body-leading);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .explain-shell[data-ex-visual="pmx"] {
+    --ex-page: #14161a;
+    --ex-subtle: #1c1f24;
+    --ex-surface: #1a1d22;
+    --ex-ink: #e8e6e1;
+    --ex-secondary: #a8adb3;
+    --ex-muted: #878d94;
+    --ex-accent: #e8845c;
+    --ex-accent-vivid: #f09a75;
+    --ex-hairline: #262a30;
+    --ex-decorative-border: #4a5058;
+    --ex-border: #878d94;
+    --ex-focus: #e8845c;
+    --ex-success: #a9d9b6;
+    --ex-success-bg: #14301c;
+    --ex-error: #f0b4ab;
+    --ex-error-bg: #3a1a16;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .explain-shell[data-ex-visual="pmx"] {
+  --ex-page: #14161a;
+  --ex-subtle: #1c1f24;
+  --ex-surface: #1a1d22;
+  --ex-ink: #e8e6e1;
+  --ex-secondary: #a8adb3;
+  --ex-muted: #878d94;
+  --ex-accent: #e8845c;
+  --ex-accent-vivid: #f09a75;
+  --ex-hairline: #262a30;
+  --ex-decorative-border: #4a5058;
+  --ex-border: #878d94;
+  --ex-focus: #e8845c;
+  --ex-success: #a9d9b6;
+  --ex-success-bg: #14301c;
+  --ex-error: #f0b4ab;
+  --ex-error-bg: #3a1a16;
+  color-scheme: dark;
+}
+.explain-shell[data-ex-visual="pmx"] :where(h1,h2,h3,h4) {
+  font-family: var(--ex-heading-font);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.012em;
+  color: var(--ex-ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.explain-shell[data-ex-visual="pmx"] :where(h1) { font-size: var(--ex-h1-size); }
+.explain-shell[data-ex-visual="pmx"] :where(h2) { font-size: var(--ex-h2-size); }
+.explain-shell[data-ex-visual="pmx"] :where(h3) { font-size: var(--ex-h3-size); }
+.explain-shell[data-ex-visual="pmx"] :where(code,kbd,.ex-eyebrow) { font-family: var(--ex-mono-font); }
+.explain-shell[data-ex-visual="pmx"] :where(.ex-card,.ex-panel) {
+  background: var(--ex-surface);
+  border-color: var(--ex-hairline);
+  border-radius: var(--ex-radius);
+}
+.explain-shell[data-ex-visual="pmx"] :where(.ex-action) {
+  min-height: var(--ex-target);
+  border-color: var(--ex-border);
+  border-radius: var(--ex-radius);
+  color: var(--ex-ink);
+}
+.explain-shell[data-ex-visual="pmx"] .ex-action[data-primary="true"] {
+  background: var(--ex-ink);
+  color: var(--ex-page);
+  border-color: var(--ex-ink);
+}
+.explain-shell[data-ex-visual="pmx"] .ex-action[data-primary="true"]:hover {
+  background: var(--ex-accent);
+  color: var(--ex-page);
+  border-color: var(--ex-accent);
+}
+.explain-shell[data-ex-visual="pmx"] :where(.ex-feedback[data-state="correct"]) {
+  background: var(--ex-success-bg);
+  color: var(--ex-success);
+  border-color: var(--ex-success);
+}
+.explain-shell[data-ex-visual="pmx"] :where(.ex-feedback[data-state="retry"]) {
+  background: var(--ex-error-bg);
+  color: var(--ex-error);
+  border-color: var(--ex-error);
+}
+.explain-shell[data-ex-visual="pmx"] :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline: 3px solid var(--ex-focus);
+  outline-offset: 3px;
+}
