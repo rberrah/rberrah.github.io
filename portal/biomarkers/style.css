@@ -1,0 +1,41 @@
+:root{color-scheme:light;--bg:#f4f7f8;--panel:#fff;--ink:#172b38;--muted:#48616b;--line:#c8d6dc;--a:#08766e;--b:#a54c20;--accent:#075e69} :root[data-theme=dark]{color-scheme:dark;--bg:#101c23;--panel:#182a34;--ink:#e7f2f5;--muted:#adc3ce;--line:#49616d;--a:#6ad9c9;--b:#f7ae7a;--accent:#89e1df}@media(prefers-color-scheme:dark){:root[data-theme=system]{color-scheme:dark;--bg:#101c23;--panel:#182a34;--ink:#e7f2f5;--muted:#adc3ce;--line:#49616d;--a:#6ad9c9;--b:#f7ae7a;--accent:#89e1df}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}header{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;padding:1rem max(1rem,calc((100% - 1120px)/2));background:var(--panel);border-bottom:1px solid var(--line)}nav,.prefs{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}a{color:var(--accent);text-underline-offset:.2em}button,select,.action{font:inherit;border:1px solid var(--line);border-radius:8px;padding:.45rem .8rem;background:var(--panel);color:var(--ink);cursor:pointer}button:hover,.action:hover{border-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}main{max-width:1120px;margin:auto;padding:1rem}section{margin:1rem 0;padding:clamp(1rem,3vw,2rem);background:var(--panel);border:1px solid var(--line);border-radius:14px;scroll-margin-top:1rem}.hero{padding-block:3rem}.eyebrow{font-size:.77rem;letter-spacing:.13em;font-weight:700;color:var(--muted)}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.08;max-width:850px;margin:.5rem 0}h2{font-size:1.65rem;line-height:1.2}.notice{border-left:3px solid var(--accent);padding:.5rem .8rem;background:var(--bg)}.workspace{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,3fr);gap:1.2rem}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}figure{margin:0;min-width:0}svg{width:100%;height:auto;display:block;color:var(--ink)}svg text{fill:currentColor;font:12px system-ui}figcaption{font-size:.85rem;color:var(--muted)}label.range{display:block;margin:.5rem 0}input[type=range]{width:100%;accent-color:var(--accent)}output{font-weight:700;float:right}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin:1.2rem 0}.metric{border:1px solid var(--line);border-radius:8px;padding:.7rem}.metric strong{display:block;font-size:1.4rem}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{padding:.5rem;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}details{margin:.6rem 0;padding:.6rem;border:1px solid var(--line);border-radius:8px}summary{cursor:pointer}.formula{font-family:monospace;overflow-wrap:anywhere}.controls button{margin:.2rem 0} @media(max-width:800px){.workspace,.plots{grid-template-columns:1fr}}@media(max-width:400px){nav{gap:.5rem}main{padding:.5rem}section{padding:1rem}.metrics{grid-template-columns:1fr 1fr}}
+
+/* Bm adapter: shared shell tokens, local scientific plot palette retained. */
+body.explain-shell {--bg:var(--ex-subtle);--panel:var(--ex-surface);--ink:var(--ex-ink);--muted:var(--ex-muted);--line:var(--ex-border);--accent:var(--ex-accent);background:var(--bg);color:var(--ink)}
+.explain-shell :is(button,select,.action,header nav a,.module-links a){min-height:var(--ex-target)}
+.explain-shell input[type=range]{display:block;min-height:var(--ex-target);margin:0}
+.explain-shell header nav a,.explain-shell .module-links a{display:inline-flex;align-items:center;padding:.3rem .6rem}
+.explain-shell :focus-visible{outline-color:var(--ex-focus)}
+.explain-shell .home-spaces{margin-top:1.5rem}
+.explain-shell .home-spaces h3{font-size:1.1rem}
+.explain-shell .module-links{display:flex;flex-wrap:wrap;gap:.25rem .5rem}
+.explain-shell .module-links a{border:1px solid var(--line);border-radius:var(--ex-radius);max-width:100%;overflow-wrap:anywhere}
+.explain-shell .skip-link{position:absolute;left:1rem;top:1rem;transform:translateY(-200%);z-index:10;background:var(--panel);padding:.6rem}
+.explain-shell .skip-link:focus{transform:none}
+
+#study .ex-panel { margin-block: 1rem; min-width: 0; }
+.asah-question { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--ex-border); border-radius: .5rem; }
+.asah-question button { max-width: 100%; white-space: normal; text-align: left; margin: .2rem; }
+#study nav { flex-wrap: wrap; }
+
+#pbc-study .ex-panel,#dynamic-study .ex-panel{margin-block:1rem;min-width:0;max-width:100%;overflow-wrap:anywhere} #pbc-study fieldset button,#dynamic-study fieldset button{max-width:100%;white-space:normal;text-align:left;margin:.2rem} #dynamic-study select{max-width:100%}
+
+#assay-study .ex-panel{margin-block:1rem;min-width:0;max-width:100%;overflow-wrap:anywhere} #assay-study fieldset button{max-width:100%;white-space:normal;text-align:left;margin:.2rem}
+
+#hba-study .ex-panel{margin-block:1rem;min-width:0;max-width:100%;overflow-wrap:anywhere} #hba-study fieldset button,#hba-study select{max-width:100%;white-space:normal;text-align:left;margin:.2rem}
+
+/* Header adapter, uses shared tokens; no modification to vendor CSS. */
+.explain-shell header{gap:.65rem 1rem}
+.explain-shell .bm-brand{font-size:1.15rem;font-weight:750;white-space:nowrap;display:inline-flex;align-items:center;min-height:var(--ex-target);text-decoration:none}
+.explain-shell .bm-ecosystem{position:relative;margin:0;padding:0;border:0;max-width:100%}
+.explain-shell .bm-ecosystem summary{box-sizing:border-box;min-height:var(--ex-target);padding:.55rem .85rem;border:1px solid var(--ex-border);border-radius:var(--ex-radius);color:var(--ex-accent);background:var(--ex-surface);font-weight:600;cursor:pointer}
+.explain-shell .bm-ecosystem nav{position:absolute;inset-inline-end:0;top:calc(100% + .35rem);z-index:5;display:grid;min-width:16rem;max-width:calc(100vw - 2rem);gap:.15rem;padding:.5rem;background:var(--ex-surface);border:1px solid var(--ex-border);border-radius:var(--ex-radius);box-shadow:0 .4rem 1rem #0002}
+.explain-shell .bm-ecosystem:not([open]) nav{display:none}
+.explain-shell .bm-ecosystem nav a{white-space:normal;overflow-wrap:anywhere;min-height:var(--ex-target)}
+.explain-shell .prefs{margin-inline-start:auto}
+.explain-shell nav[aria-label] a,.explain-shell .bm-learning-actions a{min-height:var(--ex-target);display:inline-flex;align-items:center}
+.explain-shell :is(input,select,button){max-width:100%}
+.explain-shell :is(section,.metric,details){border-radius:var(--ex-radius)}
+.explain-shell .ex-panel table{font-variant-numeric:tabular-nums}
+.explain-shell summary{min-height:var(--ex-target);display:list-item;padding-block:.45rem}
+@media(max-width:800px){.explain-shell header{align-items:flex-start}.explain-shell #main-nav{flex:1 1 100%;gap:.25rem}.explain-shell .bm-ecosystem{flex:1 1 100%}.explain-shell .bm-ecosystem nav{position:static;min-width:0;max-width:100%;margin-top:.35rem;box-shadow:none}.explain-shell .prefs{margin-inline-start:0;gap:.45rem}}
