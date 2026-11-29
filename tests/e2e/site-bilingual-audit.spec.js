@@ -136,7 +136,7 @@ for(const [n,batch] of batches.entries()){
             await record(r,lang,'direct');
             if(r.scope!=='portal'){
               const other=lang==='en'?'fr':'en';
-              const toggle=r.scope==='pgx'?page.locator('#lang'):page.locator('.language-toggle button, [data-testid="language-toggle"] button').filter({hasText:new RegExp('^'+other+'
+              const toggle=r.scope==='pgx'?page.locator('#lang'):page.locator('.language-toggle button, [data-testid="language-toggle"] button').filter({hasText:new RegExp('^'+other+'$','i')}).first();
               if(await toggle.isVisible()){
                 if(r.scope==='pgx')await toggle.selectOption(other);else await toggle.click();
                 await page.locator('html[lang="'+other+'"]').waitFor({timeout:6000}).catch(()=>{});
