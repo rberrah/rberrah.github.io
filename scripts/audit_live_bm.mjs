@@ -11,7 +11,7 @@ await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/biomarkers-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
 assert.equal(routes.length,20);
-assert.equal(Object.keys(manifest).length,51);
+assert.equal(Object.keys(manifest).length,59);
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],

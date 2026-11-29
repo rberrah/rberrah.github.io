@@ -24,4 +24,4 @@ function setTheme(next){theme=resolveTheme(next);document.documentElement.datase
 document.documentElement.dataset.theme=theme;translate();
 new MutationObserver(localizeLinks).observe(main,{childList:true,subtree:true});
 // Compatibility with pre-mirror links to known sections of the former home page.
-if(active==='home'&&location.hash){const id=location.hash.slice(1),path=routeFor(id);if(path!==null&&path!=='')location.replace(config.base+path+'?lang='+lang+'#'+id)}
+if((active==='home'||active==='game')&&location.hash){const id=location.hash.slice(1),path=routeFor(id);if(path!==null&&path!==document.body.dataset.path&&!document.getElementById(id))location.replace(config.base+path+'?lang='+lang+'#'+id)}
