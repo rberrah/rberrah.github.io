@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {getSiteOrigin} from '../../site.config.js';
 const origin=process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181';
 const publicOrigin=getSiteOrigin();
-const destinations=['/ecosystem/','/pharmacometrie/','/multiomics/','/stats/','/Omics2PK/'];
+const destinations=['/ecosystem/','/pharmacometrie/','/multiomics/','/stats/','/Omics2PK/','/pgx/'];
 for(const lang of ['fr','en'])for(const width of [320,1440])test('central educational ecosystem '+lang+' '+width,async({page})=>{
   await page.setViewportSize({width,height:800});
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
@@ -28,7 +28,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   expect(await games.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual([
     '/stats/game/',
     '/multiomics/game/?lang='+lang,
-    '/pgx/?lang='+lang+'#passport-journey',
+    '/pgx/game/?lang='+lang+'#passport-journey',
     '/pharmacometrie/game/?path=interpretation&lang='+lang,
     '/Omics2PK/game/?lang='+lang
   ]);
@@ -44,7 +44,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await page.locator('[data-lang="'+(lang==='fr'?'en':'fr')+'"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'en':'fr');
   await expect(page).toHaveURL(/#biology$/);
-  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
+  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/game/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 test('retired ecosystem route redirects and no longer appears in PMx sitemap',async({page,request})=>{
