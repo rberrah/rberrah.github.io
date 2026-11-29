@@ -41,6 +41,20 @@ export const ECOSYSTEM=[
     "fr": "PGx Explain",
     "en": "PGx Explain",
     "localized": true
+  },
+  {
+    "key": "aih",
+    "url": "https://rberrah.github.io/aih/",
+    "fr": "AIH Explain",
+    "en": "AIH Explain",
+    "localized": true
+  },
+  {
+    "key": "bm",
+    "url": "https://rberrah.github.io/biomarkers/",
+    "fr": "Bm Explain",
+    "en": "Bm Explain",
+    "localized": true
   }
 ];
 export function ecosystemLinks(lang){return ECOSYSTEM.map(entry=>({key:entry.key,label:entry[lang==='fr'?'fr':'en'],url:entry.url+(entry.localized?'?lang='+(lang==='fr'?'fr':'en'):'')}));}
