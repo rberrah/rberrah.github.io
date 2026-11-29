@@ -8,6 +8,7 @@ on:
       - 'scripts/audit_live_pgx.mjs'
       - 'scripts/audit_live_bm.mjs'
       - 'scripts/audit_live_aih.mjs'
+      - 'scripts/audit_live_ecosystem.mjs'
       - 'scripts/audit_live_lighthouse.mjs'
       - 'scripts/check_live_sitemaps.py'
   workflow_dispatch:
@@ -66,6 +67,9 @@ jobs:
       - name: Audit live AIH mirror (pre-merge gate and post-deployment)
         if: ${{ !cancelled() }}
         run: node scripts/audit_live_aih.mjs
+      - name: Verify live ecosystem navigation and report consumer drift
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: node scripts/audit_live_ecosystem.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:

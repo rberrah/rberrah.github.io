@@ -39,7 +39,7 @@ test.beforeEach(async({page})=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
 });
 test('PGx mirror: exact static responses, MIME and excluded paths',async({request})=>{
-  expect(Object.keys(inventory)).toHaveLength(46);
+  expect(Object.keys(inventory)).toHaveLength(50);
   expect(routes).toHaveLength(17);
   for(const [file,hash] of Object.entries(inventory)){
     const response=await request.get(base+file);
@@ -48,7 +48,7 @@ test('PGx mirror: exact static responses, MIME and excluded paths',async({reques
     const type=file.endsWith('.mjs')?/javascript/:file.endsWith('.json')?/application\/json/:file.endsWith('.css')?/text\/css/:/text\/html/;
     expect(response.headers()['content-type'],file).toMatch(type);
   }
-  for(const name of ['docs/FIRST-EDITION.md','tests/browser.py','scripts/export-edition.py','candidate-manifest.json','pgx-v0.2-mirror-candidate.zip'])
+  for(const name of ['docs/FIRST-EDITION.md','tests/browser.py','scripts/export-edition.py','candidate-manifest.json','pgx-v0.3-game-candidate.zip'])
     expect((await request.get(base+name)).status(),name).toBe(404);
 });
 for(const route of routes) test('PGx mirror route: '+(route||'home')+' FR/EN, three widths, both themes',async({page})=>{
@@ -101,7 +101,7 @@ for(const route of routes) test('PGx mirror route: '+(route||'home')+' FR/EN, th
       await page.locator('#chapter-search').fill('');
       await expect(page.locator('#mirror-courses .mirror-card')).toHaveCount(9);
     }else if(route.startsWith('chapitres/')){
-      await expect(page.locator('.mirror-course-actions a')).toHaveCount(3);
+      await expect(page.locator('.mirror-course-actions a')).toHaveCount(3);await expect(page.locator('.mirror-course-actions a').first()).toHaveAttribute('href',/#case-/);
     }
     const other=lang==='fr'?'en':'fr';await setLang(page,other);
     await page.reload();await ready(page);
@@ -114,7 +114,7 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
   test.setTimeout(120000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const lang of ['fr','en'])for(const [old,path,anchor] of [
-    ['passport-journey','game/','passport-journey'],
+    ['passport-journey','exercices/','passport-journey'],
     ['assay-course','chapitres/methodes-controle-qualite/','assay-course'],
     ['seq-module','laboratoires/','seq-module'],['chapter-index','chapitres/','']
   ]){
@@ -123,7 +123,7 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
     await ready(page);await expect(page.locator('html')).toHaveAttribute('lang',lang);
     if(anchor)await expect(page.locator('#'+anchor)).toBeVisible();
   }
-  for(const [path,anchor] of [['game/','passport-journey'],['exercices/','passport-practice'],['laboratoires/','seq-module']]){
+  for(const [path,anchor] of [['exercices/','passport-journey'],['exercices/','passport-practice'],['laboratoires/','seq-module']]){
     await direct(page,base+path+'?lang=en');
     expect(await page.locator('.mirror-activity-catalog .mirror-card').count()).toBeGreaterThanOrEqual(10);
     await page.evaluate(a=>location.hash=a,anchor);
@@ -152,4 +152,92 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
     }finally{await ctx.close();}
   }
   expect(errors).toEqual([]);
+});
+
+test('PGx guided exercises: 20 decisions, resume, free mode, old links, locale and no overflow',async({page})=>{
+ test.setTimeout(180000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:390,height:900});await direct(page,base+'exercices/?lang='+lang);
+  await expect(page.locator('.pgx-journey-card')).toHaveCount(6);
+  for(const [id,answers] of Object.entries({variant:[1,2,0],enzyme:[1,0,2],conversion:[1,2,0],geneva:[1,2,0,0],inverse:[1,2,0],results:[1,2,0,1]})){
+   await page.locator('.pgx-journey-card[href="#journey-'+id+'"]').click();
+   await expect(page.locator('#pgx-stage')).toBeVisible();
+   await page.locator('#pgx-reset').click();
+   await expect(page.locator('[data-step="1"]')).toBeDisabled();
+   await page.locator('#pgx-free').check();await expect(page.locator('[data-step="2"]')).toBeEnabled();await page.locator('#pgx-free').uncheck();
+   for(let i=0;i<answers.length;i++){
+    await expect(page.locator('[data-step="'+i+'"]')).toHaveAttribute('aria-current','step');
+    await page.locator('input[name="pgx-answer"][value="'+((answers[i]+1)%3)+'"]').check();
+    await page.locator('#pgx-check').click();await expect(page.locator('#pgx-next')).toBeDisabled();
+    if(id==='enzyme'&&i===0)await page.locator('#pgxv-activity').fill('0');
+    if(id==='enzyme'&&i===1){await page.locator('#pgxv-activity').fill('25');await page.locator('#pgxv-fm').fill('20');await page.locator('#pgxv-fm').fill('80');await expect(page.locator('.pgx-experiment-record')).toHaveAttribute('data-complete','true');await expect(page.locator('.pgx-experiment-record p')).toHaveCount(2)}
+    if(id==='geneva'&&i===1)await page.locator('#pgxv-time').selectOption('2');
+    if(id==='geneva'&&i===3){await page.locator('#pgxv-protocol').selectOption('gloor-2025');await page.locator('#pgxv-time').selectOption('2');await page.locator('#pgxv-refmatch').check();await expect(page.locator('.pgx-reference-track')).toBeVisible()}
+    if(id==='inverse'&&i===1){await page.locator('#pgxv-lo').fill('0');await page.locator('#pgxv-lo').fill('100')}
+    await page.locator('input[name="pgx-answer"][value="'+answers[i]+'"]').check();await page.locator('#pgx-check').click();
+    await expect(page.locator('#pgx-next')).toBeEnabled();
+    await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value',String(i+1));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+    await page.locator('#pgx-next').click();
+   }
+   await expect(page.locator('#pgx-guided-practice .pgx-game-banner')).toBeVisible();
+   await page.locator('#pgx-guided-practice a[href="#pgx-guided-practice"]').click();
+   await expect(page.locator('.pgx-journey-card')).toHaveCount(6);
+  }
+  await page.reload();await expect(page.locator('#pgx-guided-practice progress')).toHaveAttribute('value','20');
+ }
+ await direct(page,base+'exercices/?lang=en#journey-enzyme');await page.locator('#pgx-reset').click();await page.locator('#pgxv-activity').fill('50');
+ await setLang(page,'fr');await expect(page.locator('#pgxv-activity')).toHaveValue('50');
+ await page.locator('input[name="pgx-answer"][value="1"]').check();await page.locator('#pgx-check').click();await expect(page.locator('#pgx-next')).toBeDisabled();await page.locator('#pgxv-activity').fill('0');await page.locator('#pgx-check').click();await page.reload();
+ await expect(page.locator('[data-step="1"]')).toHaveAttribute('aria-current','step');
+ await page.goto(base+'game/?lang=en#passport-journey');await expect(page).toHaveURL(base+'exercices/?lang=en#passport-journey');await expect(page.locator('#passport-journey')).toBeVisible();await expect(page.locator('#pgx-guided-practice')).toBeHidden();
+ expect(errors).toEqual([]);
+});
+test('PGx workshops: verified allele math, modifiers, Geneva safeguards, P-gp AUC and inverse hypotheses',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:390,height:900});await direct(page,base+'outils/?lang='+lang);
+  await page.locator('[data-tool="allele"]').click();await page.locator('#pgxv-a').selectOption('*1');await page.locator('#pgxv-b').selectOption('*10');
+  await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'1,25':'1.25');
+  await page.locator('#pgxv-b').selectOption('*5');await page.locator('#pgxv-cb').selectOption('2');
+  await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'non prise en charge':'Unsupported');
+  await page.locator('#pgxv-cb').selectOption('1');await page.locator('#pgxv-b').selectOption('*41');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'1,25':'1.25');
+  await page.locator('[data-tool="modifiers"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await expect(page.locator('#pgxv-output')).toContainText('paroxetine');
+  await page.locator('[data-tool="ratio"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-time').selectOption('3');
+  await page.locator('#pgxv-parent').fill('4');await page.locator('#pgxv-met').fill('2');
+  await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'0,5':'0.5');
+  await page.locator('#pgxv-time').selectOption('2');await expect(page.locator('#pgxv-output .pgx-warning')).toBeVisible();await page.locator('#pgxv-protocol').selectOption('gloor-2025');await page.locator('#pgxv-refmatch').check();await expect(page.locator('.pgx-reference-track')).toBeVisible();
+  await page.locator('#pgxp-c2').fill('1');await page.locator('#pgxp-c3').fill('2');await page.locator('#pgxp-c6').fill('4');await expect(page.locator('#pgxp-output')).toContainText(lang==='fr'?'10,5':'10.5');
+  expect(await page.evaluate(()=>{let a=[...document.querySelectorAll('[id]')].map(e=>e.id);return a.length-new Set(a).size})).toBe(0);
+  await page.locator('[data-tool="inverse"]').click();await page.locator('#pgxv-kind').selectOption('cl');await page.locator('#pgxv-lo').fill('0');const n=await page.locator('.pgx-interval-track .compatible').count();await page.locator('#pgxv-lo').fill('100');expect(await page.locator('.pgx-interval-track .compatible').count()).toBeLessThanOrEqual(n);
+  await page.locator('#pgxv-kind').selectOption('activity');await expect(page.locator('#pgxv-activityObs')).toBeVisible();await expect(page.locator('#pgxv-obs')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ }
+ expect(errors).toEqual([]);
+});
+
+test('PGx connected phenotype: alternative QC, model recovery, downstream analysis, report and resume',async({page})=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width:390,height:900});await direct(page,base+'game/?lang=fr#case-phenotype');
+ await page.locator('#case-reset').click();await page.locator('#case-next').click();
+ await page.locator('#case-qc').selectOption('pool');await expect(page.locator('#case-next')).toBeDisabled();
+ await page.locator('#case-qc').selectOption('ratio-only');await page.locator('#case-next').click();
+ await page.locator('#case-fm').selectOption('0.4');await expect(page.locator('#case-next')).toBeDisabled();
+ await page.locator('#case-fm').selectOption('0.8');await page.locator('#case-recovery').selectOption('0.9');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('4,2');
+ await page.locator('[data-case-step="1"]').click();await page.locator('#case-qc').selectOption('visit');await expect(page.locator('[data-case-step="3"]')).toBeDisabled();
+ await page.locator('#case-next').click();await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('4 L/h');
+ await page.locator('#case-next').click();await page.locator('#case-altFm').selectOption('0.4');await expect(page.locator('#case-evidence')).toContainText('Incompatible');
+ await setLang(page,'en');await expect(page.locator('#case-altFm')).toHaveValue('0.4');
+ await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('9.2 L/h');await expect(page.locator('#case-evidence')).toContainText('specified before viewing day 28');await page.locator('#case-next').click();await page.locator('#case-next').click();await expect(page.locator('#case-status')).toContainText('Report complete');
+ await page.reload();await expect(page.locator('#case-status')).toContainText('Report complete');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ await page.locator('#case-reset').click();await page.locator('#case-method').selectOption('ratio');for(let i=0;i<7;i++)await page.locator('#case-next').click();
+ await expect(page.locator('#case-status')).toContainText('Report complete');await expect(page.locator('#case-evidence')).not.toContainText('Mean exposed CL');
+});
+test('PGx connected PREPARE: aggregate population and estimand carry forward; design gate and report',async({page})=>{
+ await direct(page,base+'game/?lang=en#case-prepare');await page.locator('#case-reset').click();await page.locator('#case-next').click();
+ await page.locator('#case-pop').selectOption('all');await page.locator('#case-next').click();await page.locator('#case-effect').selectOption('rr');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('628 / 2923');await expect(page.locator('#case-evidence')).toContainText('Risk ratio');
+ await page.locator('#case-next').click();await page.locator('#case-design').selectOption('independent');await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-design').selectOption('cluster');await page.locator('#case-missing').selectOption('pgx');await expect(page.locator('#case-evidence')).toContainText('995 / 3290');await page.locator('#case-next').click();
+ await page.locator('#case-baseline').selectOption('0.35');await page.locator('#case-next').click();await page.locator('#case-next').click();await expect(page.locator('#case-status')).toContainText('Report complete');await expect(page.locator('#case-evidence')).toContainText('35 %');await expect(page.locator('#case-evidence')).toContainText('995 / 3290');
+ await page.locator('[data-case-step="1"]').click();await page.locator('#case-pop').selectOption('actionable');await expect(page.locator('[data-case-step="6"]')).toBeDisabled();await page.locator('#case-next').click();await page.locator('#case-effect').selectOption('rd');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('152 / 725');await expect(page.locator('#case-evidence')).toContainText('-6.77');
 });
