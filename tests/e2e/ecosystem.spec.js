@@ -2,19 +2,19 @@ import {test,expect} from '@playwright/test';
 import {getSiteOrigin} from '../../site.config.js';
 const origin=process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181';
 const publicOrigin=getSiteOrigin();
-const destinations=['/ecosystem/','/pharmacometrie/','/multiomics/','/stats/','/Omics2PK/'];
+const destinations=['/ecosystem/','/pharmacometrie/','/multiomics/','/stats/','/Omics2PK/','/pgx/','/aih/','/biomarkers/'];
 for(const lang of ['fr','en'])for(const width of [320,1440])test('central educational ecosystem '+lang+' '+width,async({page})=>{
   await page.setViewportSize({width,height:800});
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   await page.goto(origin+'/ecosystem/?lang='+lang);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.getByTestId('ecosystem-page')).toBeVisible();
-  await expect(page.getByTestId('ecosystem-platform-map').locator('article')).toHaveCount(5);
+  await expect(page.getByTestId('ecosystem-platform-map').locator('article')).toHaveCount(7);
   const map=page.getByTestId('ecosystem-platform-map');
   await expect(map.locator('.ex-former-name')).toHaveText('· Stat & Biologie');
   await expect(map).toContainText(lang==='fr'?'Les cinq espaces pédagogiques et la navigation sont bilingues':'The five learning spaces and navigation are bilingual');
   await expect(map).toContainText(lang==='fr'?'les cours historiques restent en français':'historical courses remain in French');
-  expect(await map.locator('[data-family]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.family,[...n.querySelectorAll('[data-platform]')].map(c=>c.dataset.platform)]))).toEqual([['methods',['stats','omics']],['biology',['pgx']],['quantitative',['pmx','omics2pk']]]);
+  expect(await map.locator('[data-family]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.family,[...n.querySelectorAll('[data-platform]')].map(c=>c.dataset.platform)]))).toEqual([['methods',['stats','omics','aih']],['biology',['pgx','bm']],['quantitative',['pmx','omics2pk']]]);
   await expect(page.getByTestId('ecosystem-families').locator('a')).toHaveCount(3);
   await page.getByTestId('ecosystem-families').locator('a[href="#biology"]').click();
   await expect(page).toHaveURL(/#biology$/);
@@ -24,11 +24,13 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
   const games=map.locator('.ex-game-link');
-  await expect(games).toHaveCount(5);
+  await expect(games).toHaveCount(7);
   expect(await games.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual([
     '/stats/game/',
     '/multiomics/game/?lang='+lang,
-    '/pgx/?lang='+lang+'#passport-journey',
+    '/aih/game/?lang='+lang,
+    '/pgx/game/?lang='+lang+'#passport-journey',
+    '/biomarkers/game/?lang='+lang,
     '/pharmacometrie/game/?path=interpretation&lang='+lang,
     '/Omics2PK/game/?lang='+lang
   ]);
@@ -44,7 +46,7 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
   await page.locator('[data-lang="'+(lang==='fr'?'en':'fr')+'"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'en':'fr');
   await expect(page).toHaveURL(/#biology$/);
-  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
+  await expect(page.getByTestId('ecosystem-pgx').locator('.ex-game-link')).toHaveAttribute('href','/pgx/game/?lang='+(lang==='fr'?'en':'fr')+'#passport-journey');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 test('retired ecosystem route redirects and no longer appears in PMx sitemap',async({page,request})=>{
