@@ -44,8 +44,10 @@ assert.equal(Object.keys(pgxExpected).length, 46, 'Unexpected PGx inventory size
 assert.ok(Object.values(pgxExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid PGx SHA256');
 const pgxSeen = new Set();
 const aihExpected = JSON.parse(await readFile(new URL('../integration/aih-static.json', import.meta.url), 'utf8'));
-assert.equal(Object.keys(aihExpected).length, 107, 'Unexpected AIH inventory size');
+assert.equal(Object.keys(aihExpected).length, 110, 'Unexpected AIH inventory size');
 assert.ok(Object.values(aihExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid AIH SHA256');
+assert.ok(Object.keys(aihExpected).every(name => /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|css|mjs|json|txt)$/.test(name) && !name.split('/').some(part=>/^(?:docs|tests?|scripts|coordination|data|raw|private|node_modules)$/i.test(part))), 'Invalid AIH path');
+assert.equal(Object.keys(aihExpected).filter(name=>name.endsWith('index.html')).length,61,'Unexpected AIH route count');
 const aihSeen = new Set();
 // Bm is an independent, exact curated mount; no global .mjs exception.
 const bmExpected = JSON.parse(await readFile(new URL('../integration/biomarkers-static.json', import.meta.url), 'utf8'));

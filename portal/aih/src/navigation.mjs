@@ -14,7 +14,7 @@ export function explicitLanguageUrl(href,lang){
 // Native disclosure groups: same independent destinations, no mandatory sequence.
 export function objectiveMenu(lang,page){
  const fr=lang==='fr',t=(a,b)=>fr?a:b;
- const link=(id,label)=>'<li><a href="#'+id+'" '+(page===id||page==='game-interpret'&&id==='game'?'aria-current="page"':'')+'>'+label+'</a></li>';
+ const link=(id,label)=>'<li><a href="#'+id+'" '+(page===id||['game-interpret','game-comparison','game-development'].includes(page)&&id==='game'?'aria-current="page"':'')+'>'+label+'</a></li>';
  const group=(id,label,items)=>'<details id="'+id+'"><summary>'+label+'</summary><ul>'+items.join('')+'</ul></details>';
  return group('learn-menu',t('Apprendre','Learn'),[link('game','Game'),link('learn',t('Cours','Learn')),link('practice',t('Exercices','Practice'))])+group('explore-menu',t('Explorer','Explore'),[link('explore',t('Illustrations','Explore'))])+group('tools-menu',t('Outils','Tools'),[link('tools',t('Évaluateurs et simulations','Evaluators and simulations'))]);
 }
