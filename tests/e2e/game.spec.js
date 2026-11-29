@@ -849,6 +849,7 @@ const bilingualPaths=[
  ['campaign','academy','quest-list',9,'academy-hint'],
  ['advanced','advanced','advanced-list',9,'advanced-hint'],
  ['population','population','population-steps',7,'population-hint'],
+ ['interpretation','population','population-steps',3,'population-hint'],
  ['pmetrics','pmetrics','pmetrics-steps',5,'pmetrics-hint'],
  ['mipd','mipd','mipd-steps',7,'mipd-hint']
 ];
@@ -904,7 +905,7 @@ function languageLeaks(rows,lang){
 }
 
 for(const initial of ['fr','en']){
- test('P0 exhaustive bilingual screen audit: all 37 missions and free workshop ('+initial+')',async({page},testInfo)=>{
+ test('P0 exhaustive bilingual screen audit: all 40 missions and free workshop ('+initial+')',async({page},testInfo)=>{
   test.setTimeout(180000);
   const errors=[],findings=[],coverage=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -974,4 +975,46 @@ test('game back link preserves current language', async ({page}) => {
     await back.click();
     await expect(page).toHaveURL(origin+'/pharmacometrie/?lang='+other);
   }
+});
+
+test('direct interpretation journey reuses diagnostics with independent progress',async({page})=>{
+  await page.goto(origin+'/pharmacometrie/game/?lang=en&path=interpretation');
+  await expect(page.locator('#mode-interpretation')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#population-path-title')).toHaveText('Interpret results');
+  await expect(page.locator('#population-progress')).toHaveText('0 / 3');
+  await expect(page.locator('#population-steps button')).toHaveCount(3);
+  await expect(page.locator('#pop-diagnostic-model')).toBeVisible();
+  await page.locator('#population-workspace details').evaluateAll(nodes=>nodes.forEach(d=>d.open=true));
+  for(const [k,value] of Object.entries({gof:'trends',residual:'patterns',iiv:'careful',ruv:'form',vpc:'bands',stability:'uncertainty'}))
+    await page.locator('input[name="pop-diagnostic-'+k+'"][value="'+value+'"]').check();
+  await page.locator('#population-validate').click();
+  await expect(page.locator('#population-progress')).toHaveText('1 / 3');
+  await page.locator('#population-next').click();
+  await page.locator('input[name="pop-choice"][value="equivocal"]').check();
+  await page.locator('#population-validate').click();
+  await page.locator('#population-next').click();
+  await page.locator('input[name="pop-conclusion"][value="conditional"]').check();
+  await page.locator('#population-validate').click();
+  await expect(page.locator('#population-progress')).toHaveText('3 / 3');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pmx-game-interpretation-v1')))).toEqual([3,4,6]);
+  await page.locator('#mode-population').click();
+  await expect(page.locator('#population-progress')).toHaveText('0 / 7');
+  await expect(page.locator('#population-steps button')).toHaveCount(7);
+  await page.locator('#mode-interpretation').click();
+  await expect(page.locator('#population-progress')).toHaveText('3 / 3');
+  await page.locator('#game-lang-fr').click();
+  await expect(page.locator('#population-path-title')).toHaveText('Interpréter les résultats');
+  // Verify real same-origin storage across a direct reload, not a memory fixture.
+  await page.goto(origin+'/pharmacometrie/game/?lang=fr&path=interpretation');
+  await expect(page.locator('#mode-interpretation')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#population-progress')).toHaveText('3 / 3');
+  await page.reload();
+  await expect(page.locator('#population-progress')).toHaveText('3 / 3');
+  // Seed the separate full-journey record to prove reset isolation.
+  await page.evaluate(()=>localStorage.setItem('pmx-game-population-v4',JSON.stringify([0])));
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#population-reset').click();
+  await expect(page.locator('#population-progress')).toHaveText('0 / 3');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pmx-game-interpretation-v1')))).toEqual([]);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pmx-game-population-v4')))).toEqual([0]);
 });
