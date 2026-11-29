@@ -12,7 +12,8 @@ async function inject(directory) {
     if (entry.name === 'pharmacometrie') continue;
     // PMx Game remains telemetry-free even after official publication under PMx Explain.
     // PGx remains telemetry-free and byte-identical.
-    if (directory === target && ['game', 'pgx'].includes(entry.name)) continue;
+    if (directory === target && entry.name === 'game') continue;
+    if (directory === target && entry.name === 'pgx') continue;
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) { await inject(file); continue; }
     if (entry.name !== 'index.html') continue; // No counter on redirects/404s.
