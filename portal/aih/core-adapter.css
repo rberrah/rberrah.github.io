@@ -85,3 +85,6 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 
 /* Catalogue return link: exact target of the published mobile WCAG 2.2 audit. */
 #main-content > p > a[href^="/aih/chapitres/?lang="]{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .25rem;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+
+/* Focused route title must clear the sticky shell, including headings without IDs. */
+.explain-shell .mirror-main h1{scroll-margin-top:160px}

@@ -246,7 +246,9 @@ test('AIH remaining guided journeys retain scientific choices and final locks',a
 for(const width of [320,390])test('AIH course return target mobile '+width,async({page},testInfo)=>{
  test.setTimeout(180000);await page.setViewportSize({width,height:900});
  for(const id of ['regression-lab','neural-module','ensemble-module','calibration-audit'])for(const lang of ['fr','en'])for(const theme of ['light','dark']){
-  const route='chapitres/'+id+'/';await direct(page,route,lang);await setTheme(page,theme);
+  const route='chapitres/'+id+'/';await direct(page,route,lang);
+  await expect.poll(()=>page.evaluate(()=>{const h=document.querySelector('main h1'),header=document.querySelector('#shell-header');return !!h&&!!header&&h.getBoundingClientRect().top>=header.getBoundingClientRect().bottom-1;}),{message:'Course heading clears sticky shell'}).toBe(true);
+  await setTheme(page,theme);
   const link=page.locator('main > p > a[href="/aih/chapitres/?lang='+lang+'"]');
   await expect(link).toHaveCount(1);await expect(link).toBeVisible();
   const bounds=await link.boundingBox();expect(bounds?.height,id+' '+lang+' '+theme).toBeGreaterThanOrEqual(44);
