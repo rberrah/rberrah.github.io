@@ -241,3 +241,36 @@ test('PGx connected PREPARE: aggregate population and estimand carry forward; de
  await page.locator('#case-baseline').selectOption('0.35');await page.locator('#case-next').click();await page.locator('#case-next').click();await expect(page.locator('#case-status')).toContainText('Report complete');await expect(page.locator('#case-evidence')).toContainText('35 %');await expect(page.locator('#case-evidence')).toContainText('995 / 3290');
  await page.locator('[data-case-step="1"]').click();await page.locator('#case-pop').selectOption('actionable');await expect(page.locator('[data-case-step="6"]')).toBeDisabled();await page.locator('#case-next').click();await page.locator('#case-effect').selectOption('rd');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('152 / 725');await expect(page.locator('#case-evidence')).toContainText('-6.77');
 });
+
+test('PGx curriculum: six-level mechanism, matched activity counterexamples and quantitative exercise',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:390,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);
+  await expect(page.locator('.pgx-course-plan')).toBeVisible();await expect(page.locator('#omics-pgx-course .pgx-chain-node')).toHaveCount(6);
+  await direct(page,base+'laboratoires/?lang='+lang+'#omics-pgx-lab');
+  await expect(page.locator('#omx-chain-output .pgx-chain-node')).toHaveCount(6);
+  for(const k of ['expression','abundance','catalytic','inhibition','discordance']){
+   await page.locator('#omx-preset').selectOption(k);await expect(page.locator('#omx-result')).toContainText('6 L/h');await expect(page.locator('#omx-result')).toContainText(lang==='fr'?'1,67':'1.67');
+  }
+  await page.locator('#omx-preset').selectOption('reference');await expect(page.locator('#omx-result')).toContainText('10 L/h');
+  await direct(page,base+'exercices/?lang='+lang+'#omics-pgx-practice');
+  await page.locator('#omx-exercise-auc').fill('1.2');await page.locator('#omx-exercise-mechanism').selectOption('context');await page.locator('#omx-exercise-check').click();await expect(page.locator('#omx-exercise-feedback')).toHaveAttribute('data-state','retry');
+  await page.locator('#omx-exercise-auc').fill(lang==='fr'?'1,67':'1.67');await page.locator('#omx-exercise-mechanism').selectOption('ambiguous');await page.locator('#omx-exercise-check').click();await expect(page.locator('#omx-exercise-feedback')).toHaveAttribute('data-state','correct');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ }
+});
+
+// Curriculum: actual in-course and illustration interaction, FR and EN.
+test('PGx curriculum: induction and functional phenotype examples',async({page})=>{
+ await direct(page,base+'laboratoires/?lang=fr#induction-module');await expect(page.locator('#ind-milestones')).toContainText('renouvellement');await page.locator('#ind-fold').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#ind-milestones')).not.toBeEmpty();
+ await direct(page,base+'laboratoires/?lang=fr#phenotype-module');await page.locator('#phen-example-a').click();await page.locator('#phen-probe').check();await expect(page.locator('#phen-observed')).toContainText('1,667');await page.locator('#phen-example-b').click();await expect(page.locator('#phen-observed')).toContainText('1,25');await setLang(page,'en');await expect(page.locator('#phen-observed')).toContainText('1.25');
+});
+
+test('PGx curriculum: chromosome copies, parent-metabolite and renal mechanisms',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:390,height:900});await direct(page,base+'chapitres/genetique-transmission/?lang='+lang);
+  await page.locator('#inh-chrom-first').click();await expect(page.locator('#inh-chrom-result')).toContainText('AS = 1 + 0 = 1');await page.locator('#inh-chrom-second').click();await expect(page.locator('#inh-chrom-result')).toContainText('AS = 2 + 0 = 2');
+  await direct(page,base+'chapitres/pharmacogenes-transporteurs/?lang='+lang);await expect(page.locator('#enzyme-exposure-figure')).toBeVisible();await page.locator('#enzyme-fraction').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#enzyme-exposure-figure')).toContainText('0/0');
+  await page.locator('#tis-course-mechanism').selectOption('uptake');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'0,69':'0.69');await page.locator('#tis-course-mechanism').selectOption('efflux');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'2,41':'2.41');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ }
+});
