@@ -26,3 +26,28 @@ export function regressionExperiment({seed=REGRESSION_SEED,n=16,noise=.5,degree=
  const curve=Array.from({length:201},(_,i)=>{const x=-1+i/100;return {x,y:predict(x),truth:truth(x)};});
  return {train,test,w,curve,trainRMSE:regRMSE(train,predict),testRMSE:regRMSE(test,predict),baselineRMSE:regRMSE(test,()=>mean),norm:Math.hypot(...w.slice(1))};
 }
+
+// The same ridge objective solved by ridgeFit, exposed for gradient teaching.
+// J(w) = mean squared error / 2 + lambda * sum(w_j^2, j>0)/2.
+export function ridgeObjective(rows,w,lambda=0){
+ if(!rows.length||w.length<2||!Number.isFinite(lambda)||lambda<0)throw RangeError('Invalid objective');
+ const g=w.map(()=>0);let loss=0;
+ for(const row of rows){const a=regBasis(row.x,w.length-1),e=regPredict(w,row.x)-row.y;loss+=e*e/(2*rows.length);for(let j=0;j<w.length;j++)g[j]+=e*a[j]/rows.length;}
+ for(let j=1;j<w.length;j++){loss+=lambda*w[j]**2/2;g[j]+=lambda*w[j];}
+ return {loss,g};
+}
+export function ridgeGradientTrace(rows,{lambda=0,rate=.2,steps=25,start=[-1,0]}={}){
+ if(!Number.isInteger(steps)||steps<0||steps>500||!Number.isFinite(rate)||rate<=0||rate>3||start.length!==2||!start.every(Number.isFinite))throw RangeError('Invalid trace settings');
+ let w=start.slice(),history=[];
+ for(let k=0;k<=steps;k++){const {loss,g}=ridgeObjective(rows,w,lambda);if(!Number.isFinite(loss)||Math.abs(loss)>1e10)return {history,diverged:true};history.push({k,w:w.slice(),loss,g});w=w.map((v,j)=>v-rate*g[j]);}
+ return {history,diverged:false};
+}
+
+// Hessian of the two-coefficient objective: independent of y and beta.
+export function ridgeCurvature(rows,lambda=0,rate=.2){
+ if(!rows.length||rows.some(r=>!Number.isFinite(r.x))||!Number.isFinite(lambda)||lambda<0||!Number.isFinite(rate)||rate<=0)throw RangeError('Invalid curvature settings');
+ const mx=rows.reduce((s,r)=>s+r.x,0)/rows.length,mxx=rows.reduce((s,r)=>s+r.x*r.x,0)/rows.length+lambda;
+ const gap=Math.hypot(1-mxx,2*mx),large=(1+mxx+gap)/2,small=(1+mxx-gap)/2;
+ const eigen=[small,large],factors=eigen.map(v=>1-rate*v),rho=Math.max(...factors.map(Math.abs));
+ return {matrix:[[1,mx],[mx,mxx]],eigen,condition:small>1e-14?large/small:null,critical:2/large,factors,rho,stable:small>1e-14&&rate<2/large};
+}

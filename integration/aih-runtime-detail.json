@@ -1,0 +1,597 @@
+{
+  "actualites/index.html": {
+    "git": "feeb92e167828dd0202a14e8b263f8798b6ed082",
+    "sha256": "11f90e7fcf0da92c1f42e4423299e2bfe15f341a86b474a99c0c8d4a490e36a5",
+    "size": 1386
+  },
+  "chapitres/calibration-audit/index.html": {
+    "git": "48f73022071d2fc4875f1e26dffa30e7c44a353a",
+    "sha256": "285950263de8391b60787881d4c59cbc118f228834adc486eed1ccabb27fa7f2",
+    "size": 1454
+  },
+  "chapitres/causal-module/index.html": {
+    "git": "4b347075076260e904ea0fe0f1e06b2a8e6ae0b5",
+    "sha256": "71ef7349a0b216ab3e026344932d4322dd541ad411270c459249d5df2ba9aa58",
+    "size": 1438
+  },
+  "chapitres/causal-paths/index.html": {
+    "git": "a155c15cf1adeadcf21ee0dcf45a06fada475e41",
+    "sha256": "84081e2efee5e35186561d9e6fc3e5b2315a0eaa744e10342109d47fb9f179ca",
+    "size": 1434
+  },
+  "chapitres/clinical-calibration/index.html": {
+    "git": "8baccc587f5ed6082a4f6ca4630e4d5c94f5b1e1",
+    "sha256": "45a05670f37b656fa99140a205f26855b7febfda2f4ec1c7e4f9cf732b5cab8a",
+    "size": 1466
+  },
+  "chapitres/clinical-fit/index.html": {
+    "git": "143a49de361bd56299a09fed7325298248e4ce00",
+    "sha256": "9a35e8aa5a1dc6c509e046709bff48759610f5b844dd24749425df9c94212dbb",
+    "size": 1434
+  },
+  "chapitres/clinical-generalization/index.html": {
+    "git": "cc23617953d89c72ba4611f0156283a3ab05b862",
+    "sha256": "f09d3d64ea4966a24a2f0e52aab3c1c3dda3e790f99b9fef4292eca52c2087b8",
+    "size": 1478
+  },
+  "chapitres/clinical-roc/index.html": {
+    "git": "f18dbb4f1e60a5d55509c5efc9dad4dae9119dc3",
+    "sha256": "b092370d437604a5f6e8ccbc0c03f2ea3ababfbb580a721de3692d470eb3d333",
+    "size": 1434
+  },
+  "chapitres/clinical-split/index.html": {
+    "git": "ca39e99b1cce20029ba940b64f6eba60ff5241e4",
+    "sha256": "3864268b3c2078892cc7fb9ac910c2bfc0d2e658cf9358260e2b026501ece650",
+    "size": 1442
+  },
+  "chapitres/clinical-target/index.html": {
+    "git": "839de2751cf3d6c7c94db4a3c254132e759841da",
+    "sha256": "14e134b2d8d03bff19467c35ccce73bab2b3c9e2d83fa75e93690c05dd6e8f0e",
+    "size": 1446
+  },
+  "chapitres/ensemble-module/index.html": {
+    "git": "8f8ca3317033bad2d3d82bb44b1f3b52fecf97a9",
+    "sha256": "51329fd4b4fbad788364c07756971f858852516c7798592715a5af9bf317e41c",
+    "size": 1446
+  },
+  "chapitres/importance-module/index.html": {
+    "git": "30e70a4bd225c4e5ef3f957f538702f374aba6bc",
+    "sha256": "b265010f1b7965eee7b1c7fcae398c802f28ac466e39e5554c4b7f63ed3a3723",
+    "size": 1454
+  },
+  "chapitres/index.html": {
+    "git": "b4bf6c54aa552a49b4d6eeb38d8168256ce4bc3e",
+    "sha256": "7658020a8fcea478d8960b541073850c62e91fffc1082c13ae2cec31e3b62640",
+    "size": 1382
+  },
+  "chapitres/interpretation-course/index.html": {
+    "git": "69c18156326332b6c36cc6b7f1311896301a0e29",
+    "sha256": "06923d3361ee33f2312c5b2030e3a63f0e95f3e46ff4ae8a6ef948a1f93d96f0",
+    "size": 1470
+  },
+  "chapitres/neural-module/index.html": {
+    "git": "4bba0c201616333632bedb64f4e16b3a646a7e24",
+    "sha256": "91c022371833eadc54c335c5997d1b2134d14fb307666cc44a3e220e50449199",
+    "size": 1438
+  },
+  "chapitres/pmx-bridges/index.html": {
+    "git": "3bf40c1b1ebfcae305eed60c21446b6ebad19e4b",
+    "sha256": "d3ad616bb293868475a0413d04cfdc7c3a5257333c6b6ee99a9ffca5e3e106aa",
+    "size": 1430
+  },
+  "chapitres/regression-lab/index.html": {
+    "git": "300b93d0c550255ca9f5164555d9eb71e9e1d3fc",
+    "sha256": "91824296c1e24261cf37aa7d74e80b40230d5bd07f76f66e4fa2ef86254ca04d",
+    "size": 1442
+  },
+  "chapitres/rmt-module/index.html": {
+    "git": "37feae4f01db7eaff31e4251ff4d6d29d8548e15",
+    "sha256": "5f1617ccef86e3369cab81cf2b5c3d945b6fc8087dc41673c9935bbf3d8aca70",
+    "size": 1426
+  },
+  "chapitres/selection-module/index.html": {
+    "git": "b58aab69f6dd41e7e477f254ad69a4f1f1eeced6",
+    "sha256": "5e0d9317f2e57803e6814ad6ef08cd254716a8a05f833e8e2b2c5f916628ee44",
+    "size": 1450
+  },
+  "chapitres/split-audit/index.html": {
+    "git": "f3fffea8de9a40eb2216c6280a742891454f8672",
+    "sha256": "159677147330922f082ee89dd8b6cbfc3f650208af2c3721b1549f37e97c5e57",
+    "size": 1430
+  },
+  "chapitres/symbolic-module/index.html": {
+    "git": "1323f1a8ff51ca43eeb8796cb66db177cedf39dd",
+    "sha256": "a39a1844cc7fceb7ab7f99a041b52d94dc354deba0732d7f0005c8e9751d88ce",
+    "size": 1446
+  },
+  "chapitres/unsupervised-module/index.html": {
+    "git": "b98569bb4143acbf1b684f46bc231a750dcaa320",
+    "sha256": "8ee532a9efb4500897ad14070e092ef27daf433b3f303363fdd8ec059df4e37b",
+    "size": 1462
+  },
+  "chapitres/validation-module/index.html": {
+    "git": "55fd87ddb91f551e0c2caadd8ef94385d630c2de",
+    "sha256": "9d8c83d91c9e980dd77d8248befac2e6920973a29691f4ba25a5e72f2f91eda9",
+    "size": 1454
+  },
+  "core-adapter.css": {
+    "git": "5ff946abf4f97294f134e8d7667d97d121e1d058",
+    "sha256": "35b079a08c68de14435b1e07dc7389eadd8fc7ccaa8f13802ea1c6102e9b0161",
+    "size": 7485
+  },
+  "exercices/index.html": {
+    "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
+    "sha256": "6efdd7b1648cc4ecd3b339b0520c35f353c233c42bb834432b748a01917778a3",
+    "size": 1382
+  },
+  "game/comparison/index.html": {
+    "git": "b0e5716b34ba7ba58d0ba27a69739e273f0a06ab",
+    "sha256": "e662048ccbe7659c2bfdc4f42dc327adc1d81adb223351ef633563155ab90b00",
+    "size": 1406
+  },
+  "game/development/index.html": {
+    "git": "9233964f66dfffc98915af18b330075f93fbb915",
+    "sha256": "78cf4ef68418ed8b4c7c61218367f09df67a9b684fb69c0c25c08f2af132bf5f",
+    "size": 1410
+  },
+  "game/index.html": {
+    "git": "5af016233e6b6e3a952f904810acb467782c7ea8",
+    "sha256": "19dcbb5e1d495886af6e5b24c0956893478015a3bdc477c4740d629df70f19e8",
+    "size": 1362
+  },
+  "game/interpretation/index.html": {
+    "git": "55c716c440412a223a9ea4ea59cbac7def100521",
+    "sha256": "072aa88cd2375a16fd41b732ea83a9db1f223410a85c6ab753eb611905c92529",
+    "size": 1422
+  },
+  "index.html": {
+    "git": "aa67362a1bcd2a40404238db3eac77bd8c707a43",
+    "sha256": "800388df9701a6abd6ffd818b174ff9c9a3c18d36808976a49f9138e241c002a",
+    "size": 1324
+  },
+  "laboratoires/calibration-audit/index.html": {
+    "git": "6c265d1ec13f7d5106cc1ae8765bf2b330259f85",
+    "sha256": "7e409d8bf43df3cf4e0f1fc9a6d0bd313c5505d7031fbbc41cbc8110793a8b1d",
+    "size": 1466
+  },
+  "laboratoires/causal-module/index.html": {
+    "git": "dc3ed32af5c080d573af823cabfdd17d37829329",
+    "sha256": "e15072234fcf5e0dd8c087622b38a1eca7f0a07ed94661858114c38d8851ab65",
+    "size": 1450
+  },
+  "laboratoires/causal-paths/index.html": {
+    "git": "fa6ad367502c3db14170b1dba70ccef5a1368dea",
+    "sha256": "5a8a509bc170b1e441198043bf8c573653bd3bcbb8b9b2d94fae512e0849598b",
+    "size": 1446
+  },
+  "laboratoires/clinical-prediction/index.html": {
+    "git": "f81f6ae5edd984c23e4170e67ae7b2f82df7c02d",
+    "sha256": "8823e295265689b272af3e2495e0b160538c53d9f233d2a611131ddd6d6cf1f2",
+    "size": 1474
+  },
+  "laboratoires/ensemble-module/index.html": {
+    "git": "0b2e7f37af9276de24dd88f767f643f3ab49b00d",
+    "sha256": "1f611bbb75ed53f83c45a8b8ea32699c46ee6bab038b9f00f4af9f03f08a99e2",
+    "size": 1458
+  },
+  "laboratoires/importance-module/index.html": {
+    "git": "665a4dd96123829661322f09e959d92c41c59527",
+    "sha256": "bed38754ed21995d4e5a4f8205107dd5fca9da515bc2d5cdac3423705915e6d7",
+    "size": 1466
+  },
+  "laboratoires/index.html": {
+    "git": "e27f126ebce3c5b3e6be6367c9cfadfc77cd00d7",
+    "sha256": "1b6faa6c526ce57c927df2274be61035b191ed3c12573b14fbe7286cb41774b3",
+    "size": 1394
+  },
+  "laboratoires/neural-module/index.html": {
+    "git": "8505f9693f9383ddbb8f176b618f76d0ebe34765",
+    "sha256": "0c7d4f893036a0cde0846ebf9fe53c64b2a36eeb1e6bcbd84f292f78ffc1af80",
+    "size": 1450
+  },
+  "laboratoires/pmx-bridges/index.html": {
+    "git": "c1762032735e9a6d83a3d93570b7ce66cddc186f",
+    "sha256": "7748879ed39abe3f0b942cfe9cb8f87fde6ea7236fddbe2afb81b324196363b7",
+    "size": 1442
+  },
+  "laboratoires/regression-lab/index.html": {
+    "git": "b5e7285e62eb14fddbe0edf2efd85b7ad95e8446",
+    "sha256": "719fd5cfa25675e86000449491fa85fc5a47b73b9b422cc322784406969ef8c1",
+    "size": 1454
+  },
+  "laboratoires/repeated-lab/index.html": {
+    "git": "f734b4a500af420652c14dcfe9cb537a8d9bb2ab",
+    "sha256": "a6e4798f1941d7b3e94ef9447647b6423367c6bd22777394d8b7988a39d19fb5",
+    "size": 1446
+  },
+  "laboratoires/rmt-module/index.html": {
+    "git": "788abdf9ee62074e1f3cd1acf32f8bf793b685dd",
+    "sha256": "588528b5e9dcb5b493c291f19fec6ccefd9114912ab44af2299bd48a56e9d27d",
+    "size": 1438
+  },
+  "laboratoires/selection-module/index.html": {
+    "git": "382575379fd1592958cddddeb0ddf7521862720f",
+    "sha256": "e553b6f05b9454019e5360c7fa509f3098831df365948f72ef9be2eed5a78550",
+    "size": 1462
+  },
+  "laboratoires/split-audit/index.html": {
+    "git": "533bd8694907b88cc2b30bf2c8b7ff2589caf80e",
+    "sha256": "39274155732f7dc47bfe568207d3f9bf1b5b6361ee45aca4f432f6dbe4f374fb",
+    "size": 1442
+  },
+  "laboratoires/symbolic-module/index.html": {
+    "git": "224dff1eb48ae19cdb33bb3d6f7d40b0aa60a615",
+    "sha256": "d529f6ab799126660eb6f1a6e7d8161f264f8864786889109a9a5e3460fa2cf1",
+    "size": 1458
+  },
+  "laboratoires/unsupervised-module/index.html": {
+    "git": "f4ae0fd31610fab506eb0ea6fa89de141f3e8540",
+    "sha256": "cb6e2bf9bdbca19422664bfffd91a213407ee134434c7b3967197ccefe978343",
+    "size": 1474
+  },
+  "laboratoires/validation-module/index.html": {
+    "git": "8166a1b369431df6e998f4df1f75538ff2d8f5d1",
+    "sha256": "dcc304845d25fa51134babaa703820619015489e52be05ffc71fe275745c1995",
+    "size": 1466
+  },
+  "NOTICE.txt": {
+    "git": "7bea1e0889a195506e2cffab15f9eaf5cdfd9d91",
+    "sha256": "89888f9f65686bcb289ca58380fa874dfe4237d752d8cf8acb08422ebeeeffed",
+    "size": 1255
+  },
+  "outils/calibration-audit/index.html": {
+    "git": "2f41d4a83556f73289b57a919d65ba33c251053a",
+    "sha256": "f5c4f7d6499d70ee0f0711269cf70b6d0b70f5cd7308ae9e596d453cf4d0c320",
+    "size": 1442
+  },
+  "outils/causal-module/index.html": {
+    "git": "0d646c52f2e1fd643b366666ac33c03781313d3a",
+    "sha256": "d107598325fa256dd1467505a42a48f1f16b53f1cd420f5bcc80e346583f3cb0",
+    "size": 1426
+  },
+  "outils/causal-paths/index.html": {
+    "git": "281c69317ece10394d438f00825f3b1daa328df2",
+    "sha256": "d8eb54d7291156fdbb7af1480e98a411a3cae07eae420bfa48bf4524c8feadf7",
+    "size": 1422
+  },
+  "outils/clinical-prediction/index.html": {
+    "git": "87a8259481d2a7fd6c4548195281550d5f392e61",
+    "sha256": "64f22ce577224309b567687242e89ecb66bf1317052f855e99e63b298b2d42ca",
+    "size": 1450
+  },
+  "outils/ensemble-module/index.html": {
+    "git": "f568c862b763b916af2e857e1f304ccac190126a",
+    "sha256": "b36bc8a341ab28142dd03693cdaa3270e47415b974ad78f64ab456749cbca499",
+    "size": 1434
+  },
+  "outils/importance-module/index.html": {
+    "git": "4175f4e812f7775ae65b0c4ecdea4bc6fba77d15",
+    "sha256": "e5ab15e088b20a4fce70c1c5a37814e65e1a4440471feb5098b19fdbd4a9f398",
+    "size": 1442
+  },
+  "outils/index.html": {
+    "git": "1d3919a152b65079fa5cf5d4b989306def5ed235",
+    "sha256": "c4e40e6272110ff16f251a78d93e8222a93558c3494dd6d0f20dd9212a105c99",
+    "size": 1370
+  },
+  "outils/neural-module/index.html": {
+    "git": "b8252aa588517e7c1ef62b86f755f5e8c92c83f5",
+    "sha256": "037afff9b815179e6cd69af5e4b3a5c9490fea49ab6e93974a966edafe9fe6d4",
+    "size": 1426
+  },
+  "outils/pmx-bridges/index.html": {
+    "git": "ac174614c2c7b4fcb0f44348765d59329efe4af9",
+    "sha256": "116ad44ea7a37ee099dbdc23103a2de280010936e0fbb8ab4e66b335e262546d",
+    "size": 1418
+  },
+  "outils/rmt-module/index.html": {
+    "git": "0987789922a2ad9648151e07542c9271b831df92",
+    "sha256": "309b075dfc64a485e713303ca89a8ae64633aca18fa0dfbe91e73d19d9afefaf",
+    "size": 1414
+  },
+  "outils/selection-module/index.html": {
+    "git": "76bcf53d6522b81c9cbe5b2a7096de29f171c5e4",
+    "sha256": "95dff614b496c4ec44900b3ef1c139c8b76c6940e4f6ea2a461beec456d073e6",
+    "size": 1438
+  },
+  "outils/split-audit/index.html": {
+    "git": "edb9f3d6809a4550b0432b06f4172818e5910c89",
+    "sha256": "2348ae660efb70dcb0bbbbf7a6fc632ef18a4ea68509a4d4181e1264010fb1bf",
+    "size": 1418
+  },
+  "outils/symbolic-module/index.html": {
+    "git": "649817ec4ae435d629435a26d0298bfa6ac65318",
+    "sha256": "df82734d35d3afa6827a4a071c807cd4835e8db1d5f36fe0a198f23875707c1b",
+    "size": 1434
+  },
+  "outils/unsupervised-module/index.html": {
+    "git": "642d37b5e0db79987a04305458b56e36f5d2409e",
+    "sha256": "6f3b8d0919b7d85725ff5396ec1c6326b14164192a2248be36077bc2e2faf277",
+    "size": 1450
+  },
+  "references/index.html": {
+    "git": "b5024e2e90f5c421a3e2f81f522c1aad6c9ceedf",
+    "sha256": "031d9e56707e1bbe76da0097ea1b847c22e308b4c003278acd7f5d3d7f3e119f",
+    "size": 1386
+  },
+  "src/app.mjs": {
+    "git": "a0efdeac2cdfed0e24322c51fe37bf320fa1f5c4",
+    "sha256": "b708db32e047d8bdd391969953dffa9dd69c1b4b00eba9b0b99ff5b262fb737a",
+    "size": 46510
+  },
+  "src/boost-workshop.mjs": {
+    "git": "0bf6cf38c13d43d4f34a675e3694ceb956e85813",
+    "sha256": "64563ca1c8b3b6422aa2dc6651cdad539556f38bf7fe0776ebe1cecc945cd76e",
+    "size": 5875
+  },
+  "src/calibration-ui.mjs": {
+    "git": "414bd315afeeaa2bbce8d934df53fafa5efb54ac",
+    "sha256": "f759c5fb0f5bf2461d360783a8672afec7903ae760bac1e3308b97a9b179f842",
+    "size": 8487
+  },
+  "src/calibration-workshop.mjs": {
+    "git": "6b94cacb803f344926e510280133749724a2e183",
+    "sha256": "d5122ddc77d23fbc7895e7368404aef20b6c3d86e8fcd548e420d743f78d3cd5",
+    "size": 17248
+  },
+  "src/calibration.mjs": {
+    "git": "8fc77e29d7f9faa470b2f0388c097a0de76360ef",
+    "sha256": "1ffb1cf8b846e20fe0d6daf99df70d639ebf832172ed4da8f3fca4507988849b",
+    "size": 5456
+  },
+  "src/causal-paths-ui.mjs": {
+    "git": "31572a45ad1579240ce3c90f70d802f3085de3c7",
+    "sha256": "d6acc9b05be098d2b74b754c04f54e9ae2ebae35989447f9a6e7d6287b95a225",
+    "size": 9501
+  },
+  "src/causal-paths.mjs": {
+    "git": "904e5f9c91468350ea80d7b10227090c276ade8d",
+    "sha256": "d7f6fffbc8139d6510e2e725689033ff4e52bdef74eb70ae56a4688042cdf567",
+    "size": 1372
+  },
+  "src/causal-ui.mjs": {
+    "git": "0ad5520094a10a7c49474bd6c30180f651530a32",
+    "sha256": "844e12c8603fb53991f991dcbfa6656af5c56cadcb78f08b24bc48d8f2c7f6a2",
+    "size": 9803
+  },
+  "src/causal.mjs": {
+    "git": "c163a8a04156af76c67f5c55fb31f6ecddc89b37",
+    "sha256": "25b470254be857b7f6d47dda27b8f42b6c5e598d36f549b30033b06a940b52d3",
+    "size": 2062
+  },
+  "src/development-game.mjs": {
+    "git": "3a312f90305bf7ebbdad2c0ce404e047a7d6a63d",
+    "sha256": "7f1ea6e77cb26bfb0aa9b1cc3272d1e2fd639211c81715a7265649b0b0ab6176",
+    "size": 18944
+  },
+  "src/ecosystem.mjs": {
+    "git": "b1a0206f2e539423b40e4ff39a1d76aaeec05e2b",
+    "sha256": "71664d30fb8d482f6dadead8790f724fda049ce330b358843f913ff150328051",
+    "size": 1541
+  },
+  "src/edition.mjs": {
+    "git": "5a9cd63a7ca84555386be8e7958958e582e0172d",
+    "sha256": "851b27e87eeab30a2a91fdab9b7db38673d9e858a19e35f68343bfc7b666d5f6",
+    "size": 4475
+  },
+  "src/ensemble-ui.mjs": {
+    "git": "5ee40a11e9d3181404fbeb9024bd3fcfaba2fd6b",
+    "sha256": "a8abe591234a6cb6dd18d3c31136093874cf3645fdbfa62b4f5351390a4afb0b",
+    "size": 19502
+  },
+  "src/ensemble.mjs": {
+    "git": "bc0499ca1310581b63c7e0b1f255cfe652a88f7f",
+    "sha256": "3a369aa6ab6fcf3ace35a1540d64fbf16401d795c51d13dea8120db8554e6689",
+    "size": 7164
+  },
+  "src/foundations.mjs": {
+    "git": "8c78a475a0ebf95201945e0b15e520c118a32df9",
+    "sha256": "c0753b0bb73e58c81ee2ff70f01cc982bba896d8d70dd25efcaae2728c1e9e27",
+    "size": 17769
+  },
+  "src/importance-ui.mjs": {
+    "git": "5b16887f562eca5e1d490df33832a2722feade91",
+    "sha256": "a0cfd8511ae5e2500c10a652b0235ff7e9f289badeb7bc9ad0052783fb1c75d5",
+    "size": 8586
+  },
+  "src/importance.mjs": {
+    "git": "6370018e372881b9ab9e97a0bb9fd80af032d018",
+    "sha256": "2a66653222809b7883e977fa3fa8821728a5bd4e8661275b4d3f30d35fe4ca37",
+    "size": 2469
+  },
+  "src/journeys.mjs": {
+    "git": "4d3d8d63754683b8176215a35d38a04f309e1844",
+    "sha256": "fad654dfa366af39bc4a39d3c0d0ebef67af244601d209b795fc8ec15233ea28",
+    "size": 21582
+  },
+  "src/mirror-aih.mjs": {
+    "git": "31e5a558b25ad9a306aa9dc7ddf26f7eb95d740c",
+    "sha256": "a11fd83477a7a41f55f5d0527da214df56aecd9edde16b36071fbe7ac5f5ed1e",
+    "size": 13582
+  },
+  "src/model.mjs": {
+    "git": "5e45758d6d7feacdf36f8dfb428d20b8aa708d25",
+    "sha256": "3e91a556e52616559991f20c8306bb63ebeb37059c75a165e5818804d11e1bf5",
+    "size": 3426
+  },
+  "src/navigation.mjs": {
+    "git": "235e946273963ba71d6520231629fcbcb63d2c8e",
+    "sha256": "4f50ec77da5d632edc9a103e09054666c145019b27f2d45d254604487502435b",
+    "size": 3097
+  },
+  "src/neural-ui.mjs": {
+    "git": "702950428c0103f0d5973fe12b239c5ef82cf991",
+    "sha256": "3e801f586f3a1e5a081aaba201a4b67cf381179d2b412e6ae76ed8a21b392970",
+    "size": 19655
+  },
+  "src/neural.mjs": {
+    "git": "6bfda4c9f64dfed5335c1baa1e1e2ef314230766",
+    "sha256": "589589e7647184d1816fa5d785b4fcf97f7d02a787a4695c0b40d0632c89f4b5",
+    "size": 4229
+  },
+  "src/optimization-ui.mjs": {
+    "git": "804cb13deca185c10d7424171d5e7628e693b54c",
+    "sha256": "0a4fc6d589bdd53d82dd2eeb6adb00e6340e546437fdf76fdc2feb0e5c762fbf",
+    "size": 15465
+  },
+  "src/pmx-attention.mjs": {
+    "git": "23f5fe4a6c3611815caa3eb97612d67070590513",
+    "sha256": "20829a51f068355ddf05c539ccddcf5cc529e8c47c9f3f1f9fc4c7eed8634852",
+    "size": 939
+  },
+  "src/pmx-bridges-ui.mjs": {
+    "git": "e87362ed1acd406fd547113dd07475d4a29c1c10",
+    "sha256": "e6efae3ddabbc1b5982cd856675abfe85f44215262529dab97e597b805b68c96",
+    "size": 8671
+  },
+  "src/pmx-bridges.mjs": {
+    "git": "f7fe6800f97bfd781b5beae6f503a8de22ce355a",
+    "sha256": "5cdb6a2fa81543ddfd73aeb8f55f4a5dc7126234dd0c79e8367f5c6740cc2523",
+    "size": 1871
+  },
+  "src/pmx-svm.mjs": {
+    "git": "1d8d088c3ab69e75b1b86dfa32f71d2babaf24f0",
+    "sha256": "70a3666d7401e2337ecf265a5520750868611e90528df7c747f5432a941d482e",
+    "size": 1071
+  },
+  "src/prediction-audit.mjs": {
+    "git": "587e2ce61566facc4412f836a7a058bbaed6ce9e",
+    "sha256": "89c9246640ffe9f82eebfcbcbb1817a46082542fdd27feb94480fec5f0d875c2",
+    "size": 10795
+  },
+  "src/regression-ui.mjs": {
+    "git": "0810993fa12c6499acaf12dd08b56b693a68547f",
+    "sha256": "40a18d2121b8fc784510f782badf95c8fd946fbbe707faa0cc2cbd0d2d1f55c0",
+    "size": 6200
+  },
+  "src/regression.mjs": {
+    "git": "66f625306f09de69407d0dd8d527e57818053a8c",
+    "sha256": "39a2181e6dee3194a0c4b9527283ac32a462253f70862b34a243e1fd88da48c9",
+    "size": 4425
+  },
+  "src/repeated-ui.mjs": {
+    "git": "473a1d0e2d917a88003fda883c0bce7cd7a941e2",
+    "sha256": "c411cd48a268a7c74a3cc2efe0433b622261eb4534e5d5d3fdb44f0084fbe0a0",
+    "size": 4279
+  },
+  "src/repeated.mjs": {
+    "git": "3de4d1168a7ad3f7d601ab67fe42a4e9eb34e410",
+    "sha256": "54c81fbaabca992e77e69c4409b739582a1288adbf0e2782d524acb6f8dcd5a4",
+    "size": 1585
+  },
+  "src/rmt-ui.mjs": {
+    "git": "e01086e563d7e40e8d2c9d940f6f8cd57bd33a77",
+    "sha256": "a36e971610ec81ea29f751382831ee03ed923915933b5fe4011fb78ffbc439b8",
+    "size": 7872
+  },
+  "src/rmt.mjs": {
+    "git": "fa295ef789f4cffde779f1e247f349d81f17700d",
+    "sha256": "b829219c734f5b496e564d1a95f081bd3d9ba48086b95440b82245762d166cc3",
+    "size": 3179
+  },
+  "src/selection-ui.mjs": {
+    "git": "8025b95be2534956b4a0056b6a01ebf9cc1d3c71",
+    "sha256": "0475714b9c66b604eec7cdc3d3243bd6411277c1a3805e036acdbd992d39255c",
+    "size": 9514
+  },
+  "src/selection.mjs": {
+    "git": "013885bd91357de2b33dcf1545e9a2331aef83b2",
+    "sha256": "4828a2eefdb358969006d58a0a568c91f207191c4c38b93a88c1764906ad0096",
+    "size": 1308
+  },
+  "src/split-audit-ui.mjs": {
+    "git": "6e9e5645649db306f5bbe35975252a95caf7757f",
+    "sha256": "ff32e9c539a1fc67ab967a8b6231ae1d2f55640cf7cc0e2a1a8cd5851bb55678",
+    "size": 9252
+  },
+  "src/split-audit.mjs": {
+    "git": "9427c51c7978cb89f09c7d722c7e4fbf19da764b",
+    "sha256": "af5e2e68dcc9099bcca89761f965e69f986444598456d4f7e35a8db6fc8b0ada",
+    "size": 2833
+  },
+  "src/symbolic-ui.mjs": {
+    "git": "7f907bcb2f304124633565132306618ab518430a",
+    "sha256": "27f4665bb72e1562de127525c168492c33487cc05197c0ea7126d603e6089802",
+    "size": 8633
+  },
+  "src/symbolic.mjs": {
+    "git": "bec16329499a67daab6c9aa5f35baa6d02168068",
+    "sha256": "c8b799b94f55289b4375ac2a9404e08905336630572797e8153059621cb071a3",
+    "size": 3638
+  },
+  "src/tree-workshop.mjs": {
+    "git": "80184e73868ccec617de5e81a9b6789617ad5ecb",
+    "sha256": "982a7ea3a511439179215836a9cc359b6390841f74df34178beebb6c38ab48fb",
+    "size": 14852
+  },
+  "src/unsupervised-ui.mjs": {
+    "git": "b77ab75876b64865d05ab7b33507f35f47ec5e4d",
+    "sha256": "492fb84231926e16e82a3b53bdaff49d54f8d133586ac56172caf6e197917418",
+    "size": 9801
+  },
+  "src/unsupervised.mjs": {
+    "git": "9b6daee6aaec1e850ebbf4a85b3383bdd380ec1b",
+    "sha256": "61588266cf5a694c2a0f31d8c6d7a413b1dbec9cb50a7826f65178bf442582e9",
+    "size": 3984
+  },
+  "src/validation-ui.mjs": {
+    "git": "7aad734d47d61fe53385c3439613b359040e494f",
+    "sha256": "d8cfeb4a57e532db4b6651f9530adbf3860fcad13b003f879b7f89af410cf568",
+    "size": 7001
+  },
+  "src/validation.mjs": {
+    "git": "5242096455537f02fb318be7af421ad01becb7c6",
+    "sha256": "9ad3eed841d9d3e24fe408e92c9f02faaf3a793c403bc5b6844c6d2a18026ede",
+    "size": 1650
+  },
+  "src/wdbc-data.mjs": {
+    "git": "1aa5b77eefebfc0fce5b3c6ec7f87444259ed16c",
+    "sha256": "5ed4a973b1769e22a2c313ac998c3f5dec7b11abe953b49e0074f4ebbc813c5f",
+    "size": 13569
+  },
+  "src/wdbc-engine.mjs": {
+    "git": "178e2bf9dce7a5790cf1764b475998b1badfa447",
+    "sha256": "c1d69d5ee316f852cbdca8d0eda1f63bce7ae0e865808d92fc92aca53d9e562f",
+    "size": 6317
+  },
+  "src/wisconsin-ui.mjs": {
+    "git": "1f432e47bf100e0860f4aa7916779baf176c6500",
+    "sha256": "532fd6c93943d284655c98fbb5f254fccb3d8c9744af8a07e670e4dbfbe1c3f1",
+    "size": 22773
+  },
+  "style.css": {
+    "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",
+    "sha256": "31c895ad015517c5e218d85664325d5e609acb8386ddbe9e7522555d2f47c884",
+    "size": 4289
+  },
+  "vendor/explain-core/ecosystem.json": {
+    "git": "cfe98d34bbb615309354e068ae270b039a592402",
+    "sha256": "a0cd9a147f44d3bd1f1f80aa14797d8e96747a4ee1af72edb4c01c2fad388c07",
+    "size": 1243
+  },
+  "vendor/explain-core/mirror.css": {
+    "git": "792664ce8903ddf4746a27e8cbc60e6700bd286d",
+    "sha256": "5978a6374d4fb6a79ffa97269c78dfcecf2bc0d01ae9b619bd5a35b0e89c5e3e",
+    "size": 7062
+  },
+  "vendor/explain-core/mirror.mjs": {
+    "git": "66cdf8a1813002141e1e22ce695289f7293f365d",
+    "sha256": "f2f82f80b68763ae48c49999eb435dcf3f4c311f6ba5c84c8fbb830435ac46bd",
+    "size": 8728
+  },
+  "vendor/explain-core/src/contract.mjs": {
+    "git": "9f9d16baebb9a4d724e387c877819905f0fb695d",
+    "sha256": "c5a8497d66e037e961b7f083fc5fecad12f225c44401d02a7a83ab12389d7cb1",
+    "size": 3354
+  },
+  "vendor/explain-core/visual-pmx.css": {
+    "git": "14f448f75be7075f67ea6fdcd75bff49c3b07aa3",
+    "sha256": "46ea80b4af04c08ba069774045c63bd0fe42efb4398cbd3c7e77684ba29a7606",
+    "size": 4548
+  },
+  "vendor/explain-core/visual.css": {
+    "git": "887a5709898130ba39c6b568658e225992c4a46d",
+    "sha256": "159215294c607d1c6806fa91d286e029281c4bea77488679636a5f5886b63287",
+    "size": 3352
+  }
+}

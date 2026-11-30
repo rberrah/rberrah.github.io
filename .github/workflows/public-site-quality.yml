@@ -64,8 +64,8 @@ jobs:
       - name: Audit live Bm mirror and compare PMx screenshots
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: node scripts/audit_live_bm.mjs
-      - name: Audit live AIH mirror (pre-merge gate and post-deployment)
-        if: ${{ !cancelled() }}
+      - name: Audit live AIH mirror after deployment (candidate gated by assembled browser suite)
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: node scripts/audit_live_aih.mjs
       - name: Verify live ecosystem navigation and report consumer drift
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}

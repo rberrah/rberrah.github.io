@@ -37,3 +37,10 @@ export function neuralAdvance(s,steps){
  for(let k=0;k<steps;k++){const {g}=neuralLossGradient(s.w,s.data.train,s.activation,s.lambda);const next=s.w.map((v,j)=>v-s.rate*g[j]);if(!next.every(Number.isFinite))throw new Error('Nonfinite update');s.w=next;s.epoch++;if(s.epoch%25===0||k===steps-1)neuralRecord(s);}return s;
 }
 export function neuralBaseline(s,rows){const p=rows.map(r=>sigmoid(s.baseline[0]+s.baseline[1]*r.x[0]+s.baseline[2]*r.x[1]));return metrics(rows.map(r=>r.y),p);}
+
+// Single observation, unpenalized BCE. The actual optimizer uses the mean over train + L2.
+export function neuralBackpropProbe(w,x,y,activation='tanh'){
+ if(![0,1].includes(y)||x.length!==2||!x.every(Number.isFinite))throw RangeError('Invalid probe');
+ const f=neuralForward(w,x,activation),delta=f.p-y;
+ return {...f,y,delta,loss:nnBce(f.score,y),units:f.h.map((h,j)=>{const deriv=nnDerivative(f.z[j],h,activation),hiddenDelta=delta*w[4*j+3]*deriv;return {j,h,z:f.z[j],deriv,hiddenDelta,grad:[hiddenDelta*x[0],hiddenDelta*x[1],hiddenDelta,delta*h]};}),gradient:neuralLossGradient(w,[{x,y}],activation,0).g};
+}

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {generate,split,experiment,metrics,auc,bins,roc,SEED} from '../../portal/aih/src/model.mjs';
+let n=0;function check(name,fn){fn();n++;console.log('PASS '+name);}
+check('seed reproducibility',()=>assert.deepEqual(generate(),generate()));
+check('different seed',()=>assert.notDeepEqual(generate(),generate(SEED+1)));
+check('unique and disjoint patients',()=>{const {train,cal,test}=split(generate());assert.equal(new Set([...train,...cal,...test].map(r=>r.id)).size,2400);assert.deepEqual([train.length,cal.length,test.length],[1200,600,600]);});
+check('perfect and reversed AUC',()=>{assert.equal(auc([0,1],[0,1]),1);assert.equal(auc([0,1],[1,0]),0);});
+check('ties and undefined AUC',()=>{assert.equal(auc([0,1],[.5,.5]),.5);assert.equal(auc([1,1],[.1,.2]),null);});
+check('Brier and confusion',()=>{const m=metrics([0,1,1,0],[.2,.8,.4,.7]);assert.ok(Math.abs(m.brier-.2325)<1e-12);assert.deepEqual([m.tp,m.fp,m.tn,m.fn],[1,1,1,1]);});
+check('zero denominator',()=>assert.equal(metrics([0,1],[.1,.2],1).ppv,null));
+check('bin edge 1 and counts',()=>assert.equal(bins([0,1,1],[0,.5,1]).reduce((s,b)=>s+b.n,0),3));
+check('ROC endpoints and ties',()=>assert.deepEqual(roc([0,1],[.5,.5]),[[0,0],[1,1]]));
+const clean=experiment(),leak=experiment({leak:true}),over=experiment({scale:2}),fixed=experiment({scale:2,recalibrate:true}),shift=experiment({shift:1});
+check('predictions finite',()=>assert.ok(clean.p.every(p=>Number.isFinite(p)&&p>0&&p<1)));
+check('leakage inflates apparent AUC',()=>assert.ok(auc(leak.y,leak.p)>auc(clean.y,clean.p)+.1));
+check('positive logit scale preserves ranking',()=>assert.equal(auc(clean.y,clean.p),auc(over.y,over.p)));
+check('calibration improves Brier in fixed scenario',()=>assert.ok(metrics(fixed.y,fixed.p).brier<metrics(over.y,over.p).brier));
+check('shift independent target patients',()=>assert.ok(shift.test.every(r=>r.id>=2400)));
+check('baseline constant AUC',()=>assert.equal(auc(clean.y,clean.y.map(()=>clean.baseline)),.5));
+check('threshold changes counts, not AUC',()=>{assert.ok(metrics(clean.y,clean.p,.2).tp>=metrics(clean.y,clean.p,.7).tp);assert.equal(metrics(clean.y,clean.p,.2).auc,metrics(clean.y,clean.p,.7).auc);});
+console.log(n+' checks passed');

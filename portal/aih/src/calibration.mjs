@@ -1,5 +1,5 @@
 import {rng,logit,sigmoid,auc,metrics,bins} from './model.mjs';
-import {validationData,VALIDATION_SEED} from './validation.mjs';
+import {validationData,VALIDATION_SEED,wilson} from './validation.mjs';
 export function calibrationRows(options={}){
  const scale=options.scale??1;if(!Number.isFinite(scale)||scale<=0||scale>4)throw new RangeError('Invalid scale');
  return validationData(options).sample.map(r=>({...r,p:sigmoid(scale*logit(r.p))}));
@@ -38,4 +38,39 @@ export function calibrationBootstrap(rows,{seed=VALIDATION_SEED,reps=400}={}){
 export function calibrationAudit(options={}){
  const rows=calibrationRows(options),y=rows.map(r=>r.y),p=rows.map(r=>r.p);
  return {rows,summary:metrics(y,p),fit:calibrationFit(rows),bins:bins(y,p,5),intervals:calibrationBootstrap(rows,{seed:(options.seed??VALIDATION_SEED)+101,reps:options.reps??400})};
+}
+
+// Known mechanism, available only because the data generator is known.
+// Outcome-dependent inclusion odds ratio is 1/.25 = 4.
+export function calibrationOracle(p,{scale=1,shift=0,selected=false}={}){
+ return sigmoid(logit(p)/scale+shift+(selected?Math.log(4):0));
+}
+export function calibrationReliability(rows,count=5){
+ if(!Number.isInteger(count)||count<2||count>20)throw RangeError('bins');
+ const out=Array.from({length:count},(_,i)=>({lo:i/count,hi:(i+1)/count,n:0,k:0,sum:0}));
+ for(const row of rows){const b=out[Math.min(count-1,Math.floor(row.p*count))];b.n++;b.k+=row.y;b.sum+=row.p;}
+ return out.map(({sum,...b})=>({...b,p:b.n?sum/b.n:null,y:b.n?b.k/b.n:null,ci:wilson(b.k,b.n)}));
+}
+export function calibrationPairedScale(rows,reference,{seed=VALIDATION_SEED+91,reps=400}={}){
+ if(!rows.length||rows.length!==reference.length||rows.some((v,i)=>v.id!==reference[i].id||v.y!==reference[i].y)||!Number.isInteger(reps)||reps<20||reps>2000)throw RangeError('paired data');
+ const n=rows.length,d=rows.map((v,i)=>(v.p-v.y)**2-(reference[i].p-v.y)**2),r=rng(seed);
+ const values=Array.from({length:reps},()=>{let sum=0;for(let i=0;i<n;i++)sum+=d[Math.floor(r()*n)];return sum/n;});
+ return {delta:d.reduce((s,v)=>s+v,0)/n,ci:[calQuantile(values,.025),calQuantile(values,.975)],values};
+}
+// Repeated independent evaluation cohorts from the same known mechanism.
+// This quantifies sampling variability, not uncertainty in the fixed model parameters.
+export function calibrationRepeated(options={},reps=80){
+ if(!Number.isInteger(reps)||reps<20||reps>200)throw RangeError('repetitions');
+ const values=Array.from({length:reps},(_,i)=>{
+ const rows=calibrationRows({...options,seed:(options.seed??VALIDATION_SEED)+10007*(i+1)});
+ if(!rows.length)return null;
+ const s=metrics(rows.map(v=>v.y),rows.map(v=>v.p));return {n:rows.length,auc:s.auc,brier:s.brier};
+ }).filter(Boolean);
+ return {values,reps,valid:values.length};
+}
+export function calibrationWorkshop(options={}){
+ const rows=calibrationRows(options),ref=calibrationRows({...options,scale:1}),y=rows.map(v=>v.y),p=rows.map(v=>v.p),raw=ref.map(v=>v.p);
+ if(!rows.length)return null;
+ return {rows,ref,summary:metrics(y,p),reference:metrics(y,raw),fit:calibrationFit(rows),reliability:calibrationReliability(rows,options.count??5),
+ paired:calibrationPairedScale(rows,ref,{seed:(options.seed??VALIDATION_SEED)+91,reps:options.reps??400}),intervals:calibrationBootstrap(rows,{seed:(options.seed??VALIDATION_SEED)+101,reps:options.reps??400})};
 }

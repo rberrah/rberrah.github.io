@@ -114,6 +114,14 @@ jobs:
         run: npx playwright test --config playwright.multiomics-mount.config.js --workers=1 --retries=0
       - name: Test assembled portal in browser
         run: npx playwright test --config playwright.portal.config.js
+      - name: Preserve AIH native interaction and visual evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: aih-redesign-browser-evidence
+          path: test-results/aih-mount*/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve site-wide language inventory
         if: always()
         uses: actions/upload-artifact@v7
@@ -160,6 +168,16 @@ jobs:
         run: npm run mipd:materialize
       - name: Test PMx laboratories and model imports
         run: npm run test:labs && npm run test:mlxtran && node scripts/test_game.mjs
+      - name: Verify AIH exact mounted runtime and native scientific suites
+        run: |
+          node scripts/verify_aih_runtime.mjs portal/aih
+          node --test tests/aih/*.test.mjs
+      - name: Rebuild AIH allowlisted static output and compare exact bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c "from pathlib import Path; from scripts.aih_build_public import build; print(build(Path('portal/aih'), Path('$RUNNER_TEMP/aih-rebuilt')))"
+          node scripts/verify_aih_runtime.mjs "$RUNNER_TEMP/aih-rebuilt"
 
   mipd-consumer:
     runs-on: ubuntu-latest

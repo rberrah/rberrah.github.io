@@ -2,9 +2,9 @@
 export const EDITION='0.1';
 export const EDITION_TOPICS=Object.freeze([
  ['clinical-target','Prédiction clinique','Clinical prediction'],
- ['regression-lab','Régression et régularisation','Regression and regularization'],
+ ['regression-lab','Optimisation et régularisation','Optimization and regularization'],
  ['ensemble-module','Classification et ensembles','Classification and ensembles'],
- ['validation-module','Validation avancée','Advanced validation'],
+ ['calibration-audit','Calibration et incertitude','Calibration and uncertainty'],
  ['neural-module','Réseaux neuronaux','Neural networks'],
  ['importance-module','Interprétabilité','Interpretability'],
  ['causal-module','Inférence causale','Causal inference'],
@@ -14,7 +14,7 @@ export const EDITION_TOPICS=Object.freeze([
 ]);
 export function editionMarkup(lang){
  const fr=lang==='fr',t=(a,b)=>fr?a:b;
- return '<section class="card" id="edition-scope"><h2>'+t('Première édition · v','First edition · v')+EDITION+'</h2><p>'+t('Cours et simulations disponibles :','Available lessons and simulations:')+'</p><ul>'+EDITION_TOPICS.map(([id,a,b])=>'<li><a href="#learn/'+id+'">'+t(a,b)+'</a></li>').join('')+'</ul><p><a href="#game-interpret">'+t('Parcours indépendant : interpréter les résultats','Independent path: interpret results')+'</a></p><p>'+t('À développer : Transformers et évaluation des LLM, PINN, Neural ODE structurées en pharmacométrie, puis imagerie.','Deferred: Transformers and LLM evaluation, PINNs, structured Neural ODEs in pharmacometrics, then imaging.')+'</p><p>'+t('Données simulées uniquement. Aucun usage clinique. Les exercices reprennent leur état pendant la session ; les préférences de langue et de thème sont mémorisées si le navigateur le permet.','Simulated data only. No clinical use. Exercises retain state during the session; language and theme preferences are remembered if the browser permits.')+'</p><p><a href="./NOTICE.txt">'+t('Mentions et licences','Notices and licenses')+'</a></p></section>';
+ return '<section class="card" id="edition-scope"><h2>'+t('Prototype en refonte · v','Prototype under redesign · v')+EDITION+'</h2><p>'+t('Cours et simulations disponibles :','Available lessons and simulations:')+'</p><ul>'+EDITION_TOPICS.map(([id,a,b])=>'<li><a href="#learn/'+id+'">'+t(a,b)+'</a></li>').join('')+'</ul><p><a href="#game-interpret">'+t('Parcours indépendant : interpréter les résultats','Independent path: interpret results')+'</a></p><p><a href="#game-development">'+t('Développer un modèle clinique','Develop a clinical model')+'</a> · <a href="#game-comparison">'+t('Comparer des modèles','Compare models')+'</a></p><p>'+t('À développer : Transformers et évaluation des LLM, PINN, Neural ODE structurées en pharmacométrie, puis imagerie.','Deferred: Transformers and LLM evaluation, PINNs, structured Neural ODEs in pharmacometrics, then imaging.')+'</p><p>'+t('Données simulées et étude publique Wisconsin explicitement identifiée. Aucun usage clinique. Les exercices reprennent leur état pendant la session ; les préférences de langue et de thème sont mémorisées si le navigateur le permet.','Simulated data and explicitly identified Wisconsin public study. No clinical use. Exercises retain state during the session; language and theme preferences are remembered if the browser permits.')+'</p><p><a href="./NOTICE.txt">'+t('Mentions et licences','Notices and licenses')+'</a></p></section>';
 }
 
 export function homeMarkup(lang){
