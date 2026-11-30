@@ -1,4 +1,6 @@
 export const anchors={
+ "troponin-guided":"game/troponine/",
+ "learn-M09":"chapitres/", "lesson-M09":"chapitres/m09/", "tro-biology":"chapitres/m09/", "tro-kinetics":"chapitres/m09/", "tro-assay":"chapitres/m09/", "tro-clinical":"chapitres/m09/", "tro-trial":"chapitres/m09/", "troponin-study":"game/troponine/", "troponin-interpret":"game/troponine/", "cr-longitudinal":"chapitres/m03/", "fit-serial-evidence":"chapitres/m01/",
   "game": "game/",
   "game-index": "game/",
   "fit-study": "game/",
@@ -111,5 +113,5 @@ export const anchors={
   "lesson-M07": "chapitres/m07/",
   "lesson-M08": "chapitres/m08/"
 };
-export const routes=["","game/","chapitres/","exercices/","laboratoires/","outils/","outils/matrice/","outils/roc/","outils/accord/","outils/decision/","actualites/","references/","chapitres/m01/","chapitres/m02/","chapitres/m03/","chapitres/m04/","chapitres/m05/","chapitres/m06/","chapitres/m07/","chapitres/m08/"];
+export const routes=["","game/","chapitres/","exercices/","laboratoires/","outils/","outils/matrice/","outils/roc/","outils/accord/","outils/decision/","actualites/","references/","chapitres/m01/","chapitres/m02/","chapitres/m03/","chapitres/m04/","chapitres/m05/","chapitres/m06/","chapitres/m07/","chapitres/m08/","chapitres/m09/","game/troponine/"];
 export function routeFor(id){return Object.hasOwn(anchors,id)?anchors[id]:(/^(threshold|prevalence|separation|sd0|sd1)(-value)?$|^metric-/.test(id)?"laboratoires/":/^bm-count-/.test(id)?"outils/matrice/":/^bm-ex-/.test(id)?"exercices/":/^(agr-|int-|lng-|sig-)/.test(id)?"laboratoires/":/^dca-game-/.test(id)?"exercices/":/^dca-/.test(id)?"laboratoires/":null)}
