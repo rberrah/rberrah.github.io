@@ -29,6 +29,16 @@ try{
    const res=await page.goto(origin+path+'?lang='+lang,{waitUntil:'domcontentloaded',timeout:30000});
    if(!res?.ok())throw Error('HTTP '+res?.status());
    await page.waitForFunction(({selector,lang})=>document.querySelector(selector)?.querySelectorAll('a[href]').length>0&&document.documentElement.lang===lang,{selector,lang},{timeout:12000});
+   // Svelte may set html.lang before it reconciles the server-rendered anchors.
+   // Observe the entire ordered localized registry within the same bounded readiness window.
+   // A persistent mismatch remains drift (or failure for a strict central target).
+   try {
+    await page.waitForFunction(({selector,lang,expected})=>{
+     const root=document.querySelector(selector);
+     return document.documentElement.lang===lang&&!!root&&
+      JSON.stringify([...root.querySelectorAll('a[href]')].map(a=>a.href))===JSON.stringify(expected);
+    },{selector,lang,expected},{timeout:12000});
+   }catch(e){if(e?.name!=='TimeoutError')throw e;}
    result.language=await page.locator('html').getAttribute('lang');
    result.actual=await page.locator(selector).first().locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
    result.missing=expected.filter(x=>!result.actual.includes(x));
