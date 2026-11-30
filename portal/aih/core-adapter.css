@@ -49,3 +49,36 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 /* Keep wide figures and controls inside their own scroll region, not the document. */
 .aih-mechanisms,.aih-mechanisms>div,.aih-workbench,.aih-study,.aih-real-tool,.aih-flow-node,.aih-workbench .workspace>*,.aih-workbench .grid>*,.aih-study .grid>*{min-width:0;max-width:100%}.aih-workbench select,.aih-study select,.aih-real-tool textarea,.aih-real-tool input{min-width:0;max-width:100%}.aih-workbench .scroll,.aih-study .scroll,.aih-real-tool .scroll{width:100%;min-width:0;max-width:100%;overflow-x:auto}.aih-workbench svg,.aih-study svg,.aih-real-tool svg{height:auto}.aih-tree-scroll .chart{width:800px;min-width:650px;max-width:none;max-height:none}.aih-workbench .actions,.aih-study .actions,.aih-real-tool .actions{flex-wrap:wrap}.aih-workbench .actions button,.aih-study .actions button,.aih-real-tool .actions button{white-space:normal;overflow-wrap:anywhere;min-width:0}.aih-workbench .aih-flow-node strong{overflow-wrap:anywhere}
 @media(max-width:480px){.aih-workbench,.aih-study,.aih-real-tool{padding:1rem}.aih-workbench .aih-figure,.aih-study .aih-figure,.aih-real-tool .aih-figure{padding:.5rem}.aih-workbench .grid,.aih-study .grid,.aih-real-tool .grid,.aih-workbench .workspace{grid-template-columns:minmax(0,1fr)}.aih-workbench .controls,.aih-study .controls{min-width:0}.aih-workbench .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}}
+
+/* Domain-specific workshop usability; shared Core remains unchanged. */
+.aih-lab-jumps{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin:1rem 0 1.5rem;padding:.65rem .8rem;border:1px solid var(--ex-hairline,var(--line));border-radius:var(--ex-radius,5px);background:var(--panel)}
+.aih-lab-jumps a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .45rem;font-weight:650}
+.aih-lab-course{margin-top:1.5rem}
+.explain-shell .workspace>*{min-width:0;max-width:100%}
+.explain-shell .workspace .controls{min-width:0}
+.explain-shell .scroll:focus-visible,.explain-shell textarea:focus-visible{outline:3px solid var(--ex-focus,var(--accent));outline-offset:3px}
+.explain-shell .scroll table{font-variant-numeric:tabular-nums}
+.explain-shell .aih-weight-update,.explain-shell #importance-mechanism,.explain-shell #graybox-pk{min-width:0;max-width:100%;margin:1rem 0}
+.aih-weight-update{border-top:1px solid var(--ex-hairline,var(--line));padding-top:1rem}
+.aih-model-explanation .chart{max-height:420px}
+@media(max-width:720px){.explain-shell .workspace{grid-template-columns:minmax(0,1fr)}.aih-lab-jumps{gap:.15rem .4rem}.aih-lab-jumps a{font-size:.9rem}}
+
+/* Consistent pedagogical navigation and non-interactive progression. */
+.aih-learning-guide{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin:1rem 0 1.5rem;padding:.65rem .8rem;border:1px solid var(--ex-hairline,var(--line));border-radius:var(--ex-radius,5px);background:var(--panel)}
+.aih-learning-guide a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .45rem;font-weight:650}
+.aih-learning-guide .aih-guide-main{color:var(--ex-accent,var(--accent))}
+.aih-step-map{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:.35rem}
+.aih-step-map li{min-width:0;padding:.5rem;border-width:1px}
+.aih-step-map li[aria-current=step]{border-width:1px;box-shadow:inset 0 0 0 1px var(--accent)}
+.aih-step-map .aih-step-number{font-variant-numeric:tabular-nums;font-weight:750;color:var(--accent)}
+.aih-step-map .aih-step-label{color:var(--ink);font-weight:inherit}
+.aih-progress-text{font-variant-numeric:tabular-nums;font-size:.88rem;margin:.25rem 0 1rem}
+.aih-gate{border-left:3px solid var(--accent);padding:.65rem .85rem;background:var(--soft);margin:1rem 0;font-size:.94rem}
+.aih-journey-actions{align-items:center;gap:.5rem;border-top:1px solid var(--ex-hairline,var(--line));padding-top:.8rem;margin-top:1.2rem}
+.explain-shell .aih-journey-actions .aih-primary-action:not(:disabled){background:var(--ex-ink,var(--ink));color:var(--ex-page,var(--bg));border-color:var(--ex-ink,var(--ink));font-weight:650}
+.explain-shell .aih-journey-actions .aih-primary-action:disabled{opacity:.65;cursor:not-allowed}
+.aih-journey-actions .aih-reset-action{margin-left:auto}
+@media(max-width:480px){.aih-step-map{display:flex;gap:.3rem;flex-wrap:wrap}.aih-step-map li{flex:1 1 0;min-width:28px;display:grid;place-items:center;padding:.5rem .15rem}.aih-step-map .aih-step-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.aih-learning-guide{padding:.5rem;gap:.15rem .4rem}.aih-learning-guide a{font-size:.9rem}.aih-journey-actions .aih-reset-action{margin-left:0}}
+
+.aih-stage-actions{align-items:center;margin:.5rem 0}.aih-stage-actions span{font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+#attention-trace summary{cursor:pointer;min-height:44px;padding:.65rem 0}
