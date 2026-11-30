@@ -10,8 +10,8 @@ const output='quality-audit/biomarkers-visual';
 await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/biomarkers-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
-assert.equal(routes.length,20);
-assert.equal(Object.keys(manifest).length,59);
+assert.equal(routes.length,22);
+assert.equal(Object.keys(manifest).length,67);
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],
@@ -33,7 +33,7 @@ for(const [path,hash] of Object.entries(manifest)){
 }
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
-for(const route of ['outils/accord/','outils/roc/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
+for(const route of ['outils/accord/','outils/roc/','chapitres/m09/','game/troponine/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 const browser=await chromium.launch({headless:true});
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
