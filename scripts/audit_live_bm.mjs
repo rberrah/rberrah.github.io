@@ -11,11 +11,12 @@ await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/biomarkers-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
 assert.equal(routes.length,20);
-assert.equal(Object.keys(manifest).length,51);
+assert.equal(Object.keys(manifest).length,59);
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],
  ['chapitres/m01/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/m03/','chapitres/clairance-volume-demi-vie/'],
  ['game/','game/'],
  ['laboratoires/','laboratoires/']
 ];
@@ -32,6 +33,7 @@ for(const [path,hash] of Object.entries(manifest)){
 }
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
+for(const route of ['outils/accord/','outils/roc/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 const browser=await chromium.launch({headless:true});
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
@@ -81,7 +83,7 @@ try{
   }catch(error){errors.push({...c,error:String(error)})}
  }
 }finally{await browser.close()}
-const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for 120 UI states, legacy bookmarks and session storage.']};
+const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for responsive UI states, legacy bookmarks, full dossiers and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('BM_AUDIT_SUMMARY '+JSON.stringify(summary));
 if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length)process.exitCode=1;

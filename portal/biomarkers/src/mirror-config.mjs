@@ -44,6 +44,20 @@ export const config={
       "fr": "PGx Explain",
       "en": "PGx Explain",
       "localized": true
+    },
+    {
+      "key": "aih",
+      "url": "https://rberrah.github.io/aih/",
+      "fr": "AIH Explain",
+      "en": "AIH Explain",
+      "localized": true
+    },
+    {
+      "key": "bm",
+      "url": "https://rberrah.github.io/biomarkers/",
+      "fr": "Bm Explain",
+      "en": "Bm Explain",
+      "localized": true
     }
   ],
   "eyebrow": [
@@ -63,28 +77,28 @@ export const config={
     "to decisions"
   ],
   "description": [
-    "Comprendre les biomarqueurs, leur mesure, leur validation et leur utilité à travers des cours, des cas interactifs et des outils statistiques.",
-    "Understand biomarkers, their measurement, validation and utility through courses, interactive cases and statistical tools."
+    "Comprendre l’origine biologique, la mesure et la signification clinique des biomarqueurs. Relier les mécanismes, les preuves expérimentales et les décisions.",
+    "Understand biomarker biology, measurement and clinical meaning. Connect mechanisms, experimental evidence and decisions."
   ],
   "disclaimer": [
-    "Édition initiale en préparation : deux missions simulées et une étude analytique sur résultats agrégés. Quatre études réelles restent reportées. Usage pédagogique uniquement.",
-    "Initial edition in preparation: two simulated missions and one analytical study using aggregate results. Four real-data studies remain deferred. Educational use only."
+    "Deux cours approfondis sur la créatinine et le FIT ; notions introductives conservées. Deux dossiers sur résultats publiés. Usage pédagogique uniquement.",
+    "Two in-depth courses on creatinine and FIT; introductory concepts retained. Two assessments using published results. Educational use only."
   ],
   "news": {
     "date": "2026-11-29",
     "title": [
-      "Préparation de la première édition avec un parcours de validation analytique",
-      "Preparing the first edition with an analytical validation journey"
+      "FIT : du saignement à la validation clinique",
+      "FIT: from bleeding to clinical validation"
     ]
   },
   "game": {
     "title": [
-      "Trois parcours interactifs sur les biomarqueurs",
-      "Three interactive biomarker journeys"
+      "Deux dossiers de validation de biomarqueurs",
+      "Two biomarker validation assessments"
     ],
     "description": [
-      "Manipulez des seuils, des résultats agrégés de créatinine et des courbes de décision. Interprétez les résultats et leurs limites.",
-      "Explore cutoffs, aggregate creatinine results and decision curves. Interpret the results and their limitations."
+      "Construisez un dossier de validation analytique de la créatinine ou un dossier de validation diagnostique du FIT, à partir de résultats publiés.",
+      "Build a creatinine analytical validation or FIT diagnostic validation assessment using published results."
     ]
   },
   "tracks": [
@@ -94,19 +108,19 @@ export const config={
         "Understand"
       ],
       "title": [
-        "Fondements",
-        "Foundations"
+        "Biologie et mesure",
+        "Biology and measurement"
       ],
       "items": [
         {
-          "id": "learn-M01",
+          "id": "learn-M03",
           "title": [
-            "Seuils et performances",
-            "Thresholds and performance"
+            "Créatinine : du mécanisme biologique à la décision",
+            "Creatinine: from biological mechanism to decision"
           ],
           "description": [
-            "Calculer Se, Sp, VPP, VPN et lire la ROC. Choisir un seuil selon les conséquences des erreurs.",
-            "Calculate sensitivity, specificity, PPV and NPV, read ROC, and choose a threshold based on error consequences."
+            "Cours approfondi · physiologie, cinétique, dosage et validation",
+            "In-depth course · physiology, kinetics, assay and validation"
           ]
         },
         {
@@ -116,8 +130,8 @@ export const config={
             "Context of use"
           ],
           "description": [
-            "Distinguer risque, diagnostic, suivi, pronostic, prédiction, réponse et sécurité.",
-            "Distinguish risk, diagnosis, monitoring, prognosis, prediction, response and safety."
+            "Notion introductive · Distinguer risque, diagnostic, suivi, pronostic, prédiction, réponse et sécurité.",
+            "Introductory concept · Distinguish risk, diagnosis, monitoring, prognosis, prediction, response and safety."
           ]
         }
       ]
@@ -128,21 +142,10 @@ export const config={
         "Validate"
       ],
       "title": [
-        "Qualité de la mesure",
-        "Measurement quality"
+        "Preuves analytiques et cliniques",
+        "Analytical and clinical evidence"
       ],
       "items": [
-        {
-          "id": "learn-M03",
-          "title": [
-            "Validation et niveaux de preuve",
-            "Validation and evidence levels"
-          ],
-          "description": [
-            "Séparer plausibilité biologique, validité analytique, clinique et utilité.",
-            "Separate biological plausibility, analytical and clinical validity, and utility."
-          ]
-        },
         {
           "id": "learn-M04",
           "title": [
@@ -150,8 +153,19 @@ export const config={
             "Precision and agreement"
           ],
           "description": [
-            "Comparer CV, biais, ICC et limites d’accord sans confondre corrélation et concordance.",
-            "Compare CV, bias, ICC and limits of agreement without confusing correlation with agreement."
+            "Notion introductive · Comparer CV, biais, ICC et limites d’accord sans confondre corrélation et concordance.",
+            "Introductory concept · Compare CV, bias, ICC and limits of agreement without confusing correlation with agreement."
+          ]
+        },
+        {
+          "id": "learn-M01",
+          "title": [
+            "FIT : du saignement à la validation clinique",
+            "FIT: from bleeding to clinical validation"
+          ],
+          "description": [
+            "Cours approfondi · biologie du signal, prélèvement, immunodosage et validation clinique",
+            "In-depth course · signal biology, sampling, immunoassay and clinical validation"
           ]
         }
       ]
@@ -173,8 +187,8 @@ export const config={
             "Prognostic or predictive?"
           ],
           "description": [
-            "Distinguer le risque basal de la modification de l’effet thérapeutique. Préciser l’échelle de l’interaction.",
-            "Separate baseline risk from treatment effect modification and specify the interaction scale."
+            "Notion introductive · Distinguer le risque basal de la modification de l’effet thérapeutique. Préciser l’échelle de l’interaction.",
+            "Introductory concept · Separate baseline risk from treatment effect modification and specify the interaction scale."
           ]
         },
         {
@@ -184,8 +198,8 @@ export const config={
             "Longitudinal monitoring"
           ],
           "description": [
-            "Tenir compte des mesures répétées, de la censure, de la temporalité et des données manquantes.",
-            "Account for repeated measurements, censoring, timing and missingness."
+            "Notion introductive · Tenir compte des mesures répétées, de la censure, de la temporalité et des données manquantes.",
+            "Introductory concept · Account for repeated measurements, censoring, timing and missingness."
           ]
         }
       ]
@@ -207,8 +221,8 @@ export const config={
             "Molecular signatures"
           ],
           "description": [
-            "Distinguer signal, normalisation et dérive instrumentale ; éviter la fuite de données lors de la sélection.",
-            "Distinguish signal, normalization and instrument drift; avoid leakage during feature selection."
+            "Notion introductive · Distinguer signal, normalisation et dérive instrumentale ; éviter la fuite de données lors de la sélection.",
+            "Introductory concept · Distinguish signal, normalization and instrument drift; avoid leakage during feature selection."
           ]
         },
         {
@@ -218,8 +232,8 @@ export const config={
             "Utility and decision"
           ],
           "description": [
-            "Comparer bénéfice net, calibration et discrimination à un seuil cliniquement justifié.",
-            "Compare net benefit, calibration and discrimination at a clinically justified threshold."
+            "Notion introductive · Comparer bénéfice net, calibration et discrimination à un seuil cliniquement justifié.",
+            "Introductory concept · Compare net benefit, calibration and discrimination at a clinically justified threshold."
           ]
         }
       ]

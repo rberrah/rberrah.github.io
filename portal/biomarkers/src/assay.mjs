@@ -26,3 +26,21 @@ export function largestTested(rows,method){
  if(!['matched','open'].includes(method))throw new RangeError('Invalid method');
  let result=null;for(const r of rows){if(!r[method==='matched'?'passMatched':'passOpen'])break;result=r.id}return result;
 }
+
+// Fixed published measurements; operational requirements are explicitly fictional.
+export const caseDefaults=Object.freeze({cv:'3.2',bias:'6',factor:'4',context:'routine',method:'both',design:'complete'});
+export const caseOptions=Object.freeze({cv:['1','2','3.2'],bias:['3','6','9'],factor:['1','2','4','8','10'],context:['routine','interference'],method:['both','matched','open'],design:['complete','correlation']});
+export function assessCase(options={}){
+ const p={...caseDefaults,...options};for(const [k,v] of Object.entries(caseOptions))if(!v.includes(p[k]))throw new RangeError('Invalid case option '+k);
+ const d=evaluate(+p.bias), methods=['matched','open'].map(method=>{const cvs=qc.map(r=>({id:r.id,mean:r[method][0],within:r[method][1],total:r[method][2],pass:r[method][2]<+p.cv}));const key=method==='matched'?'passMatched':'passOpen',eqaPassed=d.eqa.filter(r=>r[key]).length,max=largestTested(d.dilution,method);const fit=cvs.every(r=>r.pass)&&eqaPassed===d.eqa.length&&max!==null&&max>=+p.factor;return {method,cvs,eqaPassed,max,fit,scope:p.context==='interference'?(method==='matched'?'interference-observed':'interference-check-needed'):'local-validation-needed'};});
+ const selected=methods.filter(m=>p.method==='both'||m.method===p.method),eligible=selected.filter(m=>m.fit&&p.design==='complete').map(m=>m.method);
+ return {p,methods,eqa:d.eqa,dilution:d.dilution,designOK:p.design==='complete',selected,eligible,scopeEligible:eligible.filter(m=>p.context!=='interference'||m!=='matched')};
+}
+
+/** Reproducible teaching assessment; no individual samples or clinical authorization. */
+export function assayReport(state,mode='guided'){
+ const a=assessCase(state),conclusion=state.conclusion??'pending',plan=state.plan??'pending';
+ const outcome=conclusion==='conditional'&&a.scopeEligible.length>0||conclusion==='reject'&&a.scopeEligible.length===0||conclusion==='defer';
+ const complete=(mode==='independent'||(state.mechanism==='signal'&&a.designOK&&['correct','worked'].includes(state.calculation)))&&outcome&&plan==='paired';
+ return {version:'bm-assay-assessment-1',source:{doi:'10.1002/jcla.24206',license:'CC-BY-4.0',tables:[1,2,5],figures:[2,3]},mode,status:complete?'reasoned-teaching-assessment':'draft',criteria:Object.fromEntries(Object.keys(caseDefaults).map(k=>[k,a.p[k]])),learning:{mechanism:state.mechanism??'pending',calculation:state.calculation??'pending',conclusion,plan},results:{methods:a.selected,eqa:a.eqa,dilution:a.dilution,numericalCandidates:a.eligible,contextualCandidates:a.scopeEligible,publishedComparison:reported.comparison,publishedInterference:reported.dobutamine},publishedAggregates:{qc,eqa,dilution},sensitivity:[3,6,9].flatMap(b=>[2,4,8].map(f=>{const z=assessCase({...a.p,bias:String(b),factor:String(f)});return {bias:b,requiredFactor:f,numerical:z.eligible,contextual:z.scopeEligible}})),limits:['Local aggregate evidence, no individual results or refitted inference','Teaching criteria are not universal acceptance limits','Largest contiguous tested dilution, not proof of linearity','Interference findings are context- and method-specific','No clinical validation or authorization'],nextStudy:plan==='paired'?['Prespecify acceptance by intended use','Independent paired samples across reportable range','Repeated controls, assigned targets and matrix-specific interference tests','Transition and longitudinal comparability assessment']:[],note:'Educational dossier; no clinical recommendation.'};
+}

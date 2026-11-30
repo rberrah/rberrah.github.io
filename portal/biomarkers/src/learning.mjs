@@ -2,13 +2,13 @@
 export const chapters=[
   {
     "id": "M01",
-    "fr": "Seuils et performances",
-    "en": "Thresholds and performance",
-    "anchor": "explore",
-    "study": null,
+    "fr": "FIT : du saignement à la validation clinique",
+    "en": "FIT: from bleeding to clinical validation",
+    "anchor": "fit-sample-lab",
+    "study": "fit-study",
     "goal": [
-      "Calculer Se, Sp, VPP, VPN et lire la ROC. Choisir un seuil selon les conséquences des erreurs.",
-      "Calculate sensitivity, specificity, PPV and NPV, read ROC, and choose a threshold based on error consequences."
+      "Relier hémoglobine fécale, mesure, variabilité et validation diagnostique.",
+      "Connect faecal haemoglobin, measurement, variation and diagnostic validation."
     ]
   },
   {
@@ -24,13 +24,13 @@ export const chapters=[
   },
   {
     "id": "M03",
-    "fr": "Validation et niveaux de preuve",
-    "en": "Validation and evidence levels",
+    "fr": "Créatinine : du mécanisme biologique à la décision",
+    "en": "Creatinine: from biological mechanism to decision",
     "anchor": "validation",
     "study": "assay-study",
     "goal": [
-      "Séparer plausibilité biologique, validité analytique, clinique et utilité.",
-      "Separate biological plausibility, analytical and clinical validity, and utility."
+      "Relier mécanismes de production et clairance, cinétique, dosage enzymatique et dossier de validation.",
+      "Connect generation and clearance mechanisms, kinetics, enzymatic assay and validation assessment."
     ]
   },
   {
@@ -166,8 +166,8 @@ export const exercises=[
     "id": "M01",
     "kind": "fiction",
     "prompt": [
-      "Exemple fictif : 90 VP, 90 FP, 10 FN et 810 VN. Quelle est la sensibilité ?",
-      "Fictional example: 90 TP, 90 FP, 10 FN and 810 TN. What is sensitivity?"
+      "Un service de consultation évalue un nouveau test dans une cohorte fictive de 1 000 personnes. Le diagnostic de référence identifie 100 personnes atteintes. Le test détecte 90 d’entre elles et donne 90 résultats positifs parmi les 900 autres. Calculez la proportion de personnes atteintes correctement détectées.",
+      "A clinic evaluates a new test in a fictional cohort of 1,000 people. The reference diagnosis identifies 100 affected individuals. The test detects 90 of them and returns positive results in 90 of the other 900. Calculate the proportion of affected individuals correctly detected."
     ],
     "options": [
       [
@@ -185,12 +185,12 @@ export const exercises=[
     ],
     "correct": 1,
     "hint": [
-      "Conditionnez sur la présence de la condition.",
-      "Condition on the presence of the condition."
+      "Identifiez d’abord les 100 personnes atteintes : le dénominateur de la sensibilité n’est pas le nombre de tests positifs.",
+      "Start with the 100 affected individuals: sensitivity does not use all positive tests as its denominator."
     ],
     "explain": [
-      "90/(90+10) = 90 %. La VPP est 90/180 = 50 %.",
-      "90/(90+10) = 90%. PPV is 90/180 = 50%."
+      "La sensibilité est 90/100 = 90 %. La valeur prédictive positive (VPP) est 90/180 = 50 %. Ces deux proportions répondent à des questions différentes.",
+      "Sensitivity is 90/100 = 90%. Positive predictive value (PPV) is 90/180 = 50%. The two proportions answer different questions."
     ],
     "link": "explore"
   },
@@ -198,8 +198,8 @@ export const exercises=[
     "id": "M02",
     "kind": "concept",
     "prompt": [
-      "Chez des patients déjà malades, un marqueur est associé au décès futur. Quel contexte est démontré par cette association ?",
-      "In patients with established disease a marker is associated with future death. Which context does this association support?"
+      "Une équipe suit des patients dont la maladie est déjà diagnostiquée. Un marqueur mesuré à l’inclusion est associé à la mortalité à un an. L’étude ne compare pas de stratégies thérapeutiques. Quel type d’information cette association apporte-t-elle, sans établir à elle seule une validation complète ?",
+      "A team follows patients with an established diagnosis. A baseline biomarker is associated with one-year mortality. The study does not compare treatment strategies. What type of information does this association provide, without establishing full validation?"
     ],
     "options": [
       [
@@ -217,12 +217,12 @@ export const exercises=[
     ],
     "correct": 0,
     "hint": [
-      "La maladie est déjà présente.",
-      "Disease is already present."
+      "Distinguez le risque futur du bénéfice différentiel d’un traitement.",
+      "Distinguish future risk from differential treatment benefit."
     ],
     "explain": [
-      "Un risque futur relève du pronostic. Pour démontrer une modification d’effet thérapeutique, il faut une comparaison de traitements adaptée.",
-      "Future risk is prognostic. A suitable treatment comparison is needed to establish treatment effect modification."
+      "L’association apporte une information pronostique. Pour démontrer une modification d’effet thérapeutique, il faut comparer les traitements selon le marqueur, sur une échelle définie, avec un plan adapté.",
+      "The association provides prognostic information. Demonstrating treatment effect modification requires a suitable treatment comparison by marker status on a specified scale."
     ],
     "link": "context-use"
   },
@@ -230,8 +230,8 @@ export const exercises=[
     "id": "M03",
     "kind": "fiction",
     "prompt": [
-      "Contrôle fictif : cible 200 u.a., moyenne 196 u.a. Quel est le biais relatif ?",
-      "Fictional control: target 200 a.u., mean 196 a.u. What is relative bias?"
+      "Avant d’introduire un dosage, un laboratoire mesure à plusieurs reprises un contrôle fictif dont la valeur assignée est 200 unités arbitraires. La moyenne observée est 196. Calculez le biais relatif signé, puis distinguez cette propriété analytique de la validité clinique.",
+      "Before introducing an assay, a laboratory repeatedly measures a fictional control with an assigned value of 200 arbitrary units. The observed mean is 196. Calculate signed relative bias, then distinguish this analytical property from clinical validity."
     ],
     "options": [
       [
@@ -249,12 +249,12 @@ export const exercises=[
     ],
     "correct": 2,
     "hint": [
-      "Divisez l’écart par la cible.",
-      "Divide the difference by the target."
+      "Utilisez (moyenne − cible)/cible × 100 ; conservez le signe.",
+      "Use (mean − target)/target × 100; retain the sign."
     ],
     "explain": [
-      "100 × (196−200)/200 = −2 %. Cette justesse ne suffit pas à démontrer la validité clinique.",
-      "100 × (196−200)/200 = −2%. Trueness does not establish clinical validity."
+      "Le biais est −2 %. Le signe indique une sous-estimation moyenne. Un contrôle proche de sa cible renseigne sur la justesse à ce niveau, pas sur la dispersion, la validité clinique ou l’utilité.",
+      "Bias is −2%. The sign indicates mean underestimation. A control close to its assigned value informs trueness at that level, not dispersion, clinical validity or utility."
     ],
     "link": "validation"
   },
@@ -262,8 +262,8 @@ export const exercises=[
     "id": "M04",
     "kind": "fiction",
     "prompt": [
-      "Douze personnes fictives ont trois mesures chacune par méthode. Quelle est l’unité indépendante pour comparer les moyennes ?",
-      "Twelve fictional people have three readings each per method. What is the independent unit for comparing means?"
+      "Vous comparez deux méthodes de dosage sur les mêmes prélèvements de 12 personnes fictives, avec trois mesures techniques par méthode et par personne. Pour estimer l’incertitude de la différence moyenne entre méthodes, quelle unité faut-il traiter comme indépendante ?",
+      "You compare two assays on the same samples from 12 fictional individuals, with three technical readings per assay and individual. To estimate uncertainty in the mean difference between assays, which unit should be treated as independent?"
     ],
     "options": [
       [
@@ -281,12 +281,12 @@ export const exercises=[
     ],
     "correct": 1,
     "hint": [
-      "Les répétitions proviennent des mêmes personnes.",
-      "Replicates come from the same individuals."
+      "Le plan est apparié ; les répétitions techniques ne créent pas de nouvelles personnes.",
+      "The design is paired; technical replicates do not create new participants."
     ],
     "explain": [
-      "Les 12 personnes sont les unités indépendantes. Rééchantillonner naïvement les 36 lignes peut sous-estimer l’incertitude.",
-      "The 12 people are the independent units. Naively resampling the 36 rows may underestimate uncertainty."
+      "Les 12 personnes sont les unités indépendantes. Calculez des différences appariées ou utilisez un modèle tenant compte de la répétition. Un rééchantillonnage naïf des 36 lignes peut sous-estimer l’incertitude.",
+      "The 12 individuals are the independent units. Use paired differences or a model accounting for repeated measurements. Naively resampling 36 rows may underestimate uncertainty."
     ],
     "link": "agreement"
   },
@@ -294,8 +294,8 @@ export const exercises=[
     "id": "M05",
     "kind": "fiction",
     "prompt": [
-      "Risques témoins 20 % et 40 %, RR traitement 0,5 dans les deux groupes. Quelle interaction sur l’échelle du RR ?",
-      "Control risks 20% and 40%, treatment RR 0.5 in both groups. What is the interaction on the RR scale?"
+      "Dans un essai fictif, deux groupes sont définis par un biomarqueur basal. Le risque sous traitement témoin vaut 20 % dans le premier groupe et 40 % dans le second. Le traitement expérimental divise le risque par deux dans chacun. Sur l’échelle du rapport de risques, observe-t-on une modification d’effet ?",
+      "In a fictional trial, two groups are defined by a baseline biomarker. Control risks are 20% and 40%, respectively. Experimental treatment halves risk in both groups. Is there effect modification on the risk-ratio scale?"
     ],
     "options": [
       [
@@ -313,12 +313,12 @@ export const exercises=[
     ],
     "correct": 0,
     "hint": [
-      "Comparez les deux rapports de risques.",
-      "Compare the two risk ratios."
+      "Comparez RR = risque traité / risque témoin dans les deux groupes, puis distinguez l’échelle absolue.",
+      "Compare RR = treated risk / control risk in each group, then distinguish the absolute scale."
     ],
     "explain": [
-      "RR1/RR0 = 1. Les réductions absolues sont néanmoins de 10 et 20 points : l’interaction dépend de l’échelle.",
-      "RR1/RR0 = 1. Absolute reductions are 10 and 20 percentage points: interaction depends on the scale."
+      "Les rapports de risques sont identiques (0,5). Les réductions absolues sont de 10 et 20 points : une interaction peut dépendre de l’échelle choisie. Ces valeurs fictives ne fournissent pas de test statistique.",
+      "The risk ratios are identical (0.5). Absolute reductions are 10 and 20 percentage points: effect modification can depend on the chosen scale. These fictional values provide no statistical test."
     ],
     "link": "interaction"
   },
@@ -326,8 +326,8 @@ export const exercises=[
     "id": "M06",
     "kind": "fiction",
     "prompt": [
-      "Dans un scénario fictif, le suivi d’une personne est interrompu avant l’horizon pronostique, sans décès observé. Comment classer cette personne dans une ROC cumulative/dynamique de décès ?",
-      "In a fictional scenario, a person's follow-up ends before the prognostic horizon without observed death. How classify this person in a cumulative/dynamic death ROC?"
+      "Une étude pronostique fictive évalue la discrimination d’un biomarqueur pour le décès à 12 mois. Une personne est perdue de vue au sixième mois sans décès connu. Dans une ROC cumulative/dynamique à 12 mois, quel est son statut ?",
+      "A fictional prognostic study assesses biomarker discrimination for death by 12 months. A participant is lost to follow-up at month six with no known death. What is the participant’s status for a cumulative/dynamic ROC at 12 months?"
     ],
     "options": [
       [
@@ -345,12 +345,12 @@ export const exercises=[
     ],
     "correct": 2,
     "hint": [
-      "L’absence de décès observé ne signifie pas un suivi complet.",
-      "No observed death does not imply complete follow-up."
+      "Il faudrait connaître son état au douzième mois pour la classer comme témoin certain.",
+      "You would need the participant’s status at month twelve to classify them as a known control."
     ],
     "explain": [
-      "L’issue est inconnue à l’horizon. L’IPCW suppose une censure indépendante selon le modèle utilisé.",
-      "Outcome at the horizon is unknown. IPCW assumes independent censoring under the model used."
+      "La personne est censurée avant l’horizon ; son statut à 12 mois est inconnu. L’IPCW repose sur des hypothèses de censure et un modèle adapté. Ne codez pas automatiquement cette personne comme témoin.",
+      "The participant is censored before the horizon; their 12-month outcome is unknown. IPCW relies on censoring assumptions and an appropriate model. Do not automatically classify this person as a control."
     ],
     "link": "longitudinal"
   },
@@ -358,8 +358,8 @@ export const exercises=[
     "id": "M07",
     "kind": "fiction",
     "prompt": [
-      "Un spectre fictif a des aires 50, 30, 20. Le dernier pic perd 80 % de signal. Quelle fraction représente-t-il après normalisation TIC ?",
-      "A fictional spectrum has areas 50, 30, 20. The last peak loses 80% of its signal. What is its fraction after TIC normalization?"
+      "Lors d’une analyse métabolomique fictive, trois pics ont des aires initiales de 50, 30 et 20. Une interférence instrumentale réduit exclusivement le dernier pic de 80 %. Après normalisation par la somme des aires (TIC dans cet exemple simplifié), quelle part du signal total représente ce dernier pic ?",
+      "In a fictional metabolomics analysis, three peaks initially have areas of 50, 30 and 20. Instrumental interference selectively reduces the last peak by 80%. After normalization by total peak area (TIC in this simplified example), what fraction of total signal is represented by that peak?"
     ],
     "options": [
       [
@@ -377,12 +377,12 @@ export const exercises=[
     ],
     "correct": 1,
     "hint": [
-      "Le total après perte vaut 84.",
-      "The total after loss is 84."
+      "Calculez l’aire restante, puis la nouvelle somme des trois aires.",
+      "Calculate the remaining area, then the new sum of all three areas."
     ],
     "explain": [
-      "4/(50+30+4) = 4,76 %. La normalisation globale ne restaure pas une perte sélective.",
-      "4/(50+30+4) = 4.76%. Global normalization cannot restore selective loss."
+      "Le dernier pic vaut 4 et le total 84, soit 4/84 = 4,76 %. La normalisation globale ne corrige pas une perte sélective de signal ; un contrôle qualité spécifique est nécessaire.",
+      "The last peak is 4 and the total is 84, so 4/84 = 4.76%. Global normalization does not correct selective signal loss; targeted quality control is needed."
     ],
     "link": "signature"
   },
@@ -390,8 +390,8 @@ export const exercises=[
     "id": "M08",
     "kind": "fiction",
     "prompt": [
-      "Sur 100 personnes fictives, VP=20, FP=40, seuil de décision 20 %. Quel bénéfice net pour 100 ?",
-      "In 100 fictional people, TP=20, FP=40, decision threshold 20%. What is net benefit per 100?"
+      "Dans une cohorte fictive de 100 personnes, une stratégie guidée par un biomarqueur conduit à 20 vrais positifs et 40 faux positifs. Le seuil de décision est fixé à 20 % avant l’évaluation. Calculez le bénéfice net, exprimé en équivalents de vrais positifs pour 100 personnes.",
+      "In a fictional cohort of 100 individuals, a biomarker-guided strategy yields 20 true positives and 40 false positives. The decision threshold is prespecified at 20%. Calculate net benefit, expressed as true-positive equivalents per 100 individuals."
     ],
     "options": [
       [
@@ -409,12 +409,12 @@ export const exercises=[
     ],
     "correct": 0,
     "hint": [
-      "Le poids d’un FP vaut 0,2/0,8.",
-      "A false positive has weight 0.2/0.8."
+      "Le poids d’un faux positif est p/(1−p) = 0,25.",
+      "The false-positive weight is p/(1−p) = 0.25."
     ],
     "explain": [
-      "NB/100 personnes = 20 − 40×0,25 = 10. Comparez au modèle de référence et aux stratégies tous/aucun au même seuil.",
-      "Net benefit per 100 people = 20 − 40×0.25 = 10. Compare with the baseline model and all/none strategies at the same threshold."
+      "Le bénéfice net vaut 20 − 40×0,25 = 10 pour 100 personnes. Comparez au modèle de référence et aux stratégies intervenir chez tous ou personne au même seuil ; ce résultat isolé ne démontre pas l’utilité clinique.",
+      "Net benefit is 20 − 40×0.25 = 10 per 100 individuals. Compare with the baseline model and all/none intervention at the same threshold; this result alone does not establish clinical utility."
     ],
     "link": "decision"
   }

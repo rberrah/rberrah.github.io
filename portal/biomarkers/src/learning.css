@@ -2,3 +2,44 @@
 .bm-learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}.bm-learning-actions{display:flex;flex-wrap:wrap;gap:.5rem}.bm-learning-actions a{display:inline-flex;align-items:center;min-height:44px}.bm-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.bm-count-grid input{width:100%;min-height:44px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;font:inherit;padding:.45rem}.bm-ex-option{display:flex;gap:.5rem;align-items:center;min-height:44px}.bm-ex-option input{flex:none}.bm-ex-option{overflow-wrap:anywhere}#practice-lab fieldset{min-width:0}#practice-lab select{max-width:100%}
 /* Selected answer remains visible independently of color and locale. */
 :is([data-pbc-question],[data-dyn-q],[data-assay-q],[data-hba-q],.asah-question) button[aria-pressed=true]{border:2px solid var(--ex-focus);font-weight:600;box-shadow:inset 0 0 0 1px var(--ex-focus)}
+
+.bm-case-shell{border:1px solid var(--ex-hairline);border-radius:var(--ex-radius-lg);padding:clamp(.75rem,2vw,1.5rem);margin-block:1rem;background:var(--ex-surface)}.bm-case-progress{font-weight:700;color:var(--ex-accent)}.bm-case-steps{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0}.bm-case-steps li{border:1px solid var(--ex-hairline);padding:.5rem .7rem;border-radius:8px;font-size:.85rem}.bm-case-steps li[aria-current=step]{border:2px solid var(--ex-focus);font-weight:700}.bm-case-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.8rem;margin-block:1rem}.bm-case-field{display:flex;flex-direction:column;gap:.3rem;min-width:0;font-weight:600}.bm-case-field select{min-height:44px;width:100%;font:inherit;color:var(--ink);background:var(--panel)}.bm-case-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}.bm-case-actions button{min-height:44px}.bm-case-body figure svg{width:100%;max-width:460px}.bm-case-table{table-layout:fixed;width:100%;font-size:clamp(.68rem,1.5vw,.95rem)}.bm-case-table th,.bm-case-table td{overflow-wrap:anywhere;padding:.35rem;text-align:left}.bm-case-body h3:focus{outline:2px solid var(--ex-focus);outline-offset:3px}
+
+.bm-depth{max-width:var(--ex-maxw);margin:auto}.bm-depth>h1{max-width:24ch}.bm-depth-section{margin:2rem 0;padding-top:1rem;border-top:1px solid var(--ex-hairline)}.bm-depth-section>p{max-width:var(--ex-measure)}.bm-depth-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.5rem 0}.bm-depth-nav a{min-height:44px;display:inline-flex;align-items:center;padding:.5rem .75rem;border:1px solid var(--ex-border);border-radius:var(--ex-radius)}.bm-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.45rem;align-items:center;margin:1rem 0}.bm-node{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.7rem;min-width:0;border:1px solid var(--ex-hairline);border-radius:var(--ex-radius);text-align:center;overflow-wrap:anywhere}.bm-node svg{width:90px;max-width:100%;height:auto}.bm-node span{font-size:.84rem}.bm-flow-arrow{font-size:1.6rem;color:var(--ex-accent)}.bm-split{display:block;width:100%;height:.5rem;background:var(--b);border-radius:.5rem;overflow:hidden}.bm-split i{display:block;height:100%;background:var(--a)}.bm-biology-charts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}.bm-biology-charts figure,.bm-mechanism-figure{margin:.75rem 0;min-width:0}.bm-biology-charts svg,[data-creatinine-qc] svg{width:100%;height:auto;max-height:340px}.bm-biology-charts svg text,[data-creatinine-qc] svg text{font-size:11px}.bm-mechanism-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:1rem;align-items:center;padding:1rem;border:1px solid var(--ex-hairline);border-radius:var(--ex-radius-lg)}.bm-pathway{display:flex;flex-direction:column;align-items:center;gap:.25rem;text-align:center}.bm-pathway div{display:flex;flex-direction:column;width:100%;padding:.55rem;border:1px solid var(--ex-border);border-radius:var(--ex-radius);background:var(--ex-subtle)}.bm-pathway span{font-size:.85rem}.bm-evidence{padding:1rem;border-left:3px solid var(--ex-accent);background:var(--ex-subtle);border-radius:var(--ex-radius)}.bm-mechanism-figure figcaption{grid-column:1/-1}.bm-depth .bm-case-field input{width:100%;min-height:44px}@media(max-width:680px){.bm-flow{grid-template-columns:1fr}.bm-flow-arrow{transform:rotate(90deg);text-align:center}.bm-biology-charts,.bm-mechanism-figure{grid-template-columns:minmax(0,1fr)}.bm-node svg{width:70px}}
+
+#creatinine-agreement-tool .bm-case-field :is(input,select){width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--panel)}.bm-depth-section details{padding:.75rem;border:1px solid var(--ex-hairline);border-radius:var(--ex-radius)}.bm-depth-section details summary{min-height:44px;cursor:pointer}.bm-depth-section figure text{font-size:11px}
+
+.bm-chain-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr) auto) minmax(0,1fr);gap:.35rem;align-items:center;margin:1rem 0}.bm-pathway svg{width:100%;height:auto;max-height:105px}[data-fit-chain] input[type=range]{width:100%;min-height:44px}.bm-chain-flow .bm-node{min-height:72px;justify-content:center}@media(max-width:680px){.bm-chain-flow{grid-template-columns:1fr}.bm-chain-flow .bm-node{min-height:0}}
+
+[data-fit-observed] .metric strong{font-size:clamp(.9rem,2vw,1.15rem);overflow-wrap:anywhere}[data-fit-observed] select{max-width:100%}.bm-chain-flow .bm-node span{font-variant-numeric:tabular-nums}
+
+.bm-report{margin-block:1.5rem;padding:clamp(.75rem,2vw,1.25rem);border:1px solid var(--ex-hairline);border-radius:var(--ex-radius-lg);background:var(--ex-subtle)}.bm-report button{min-height:44px}.bm-case-body figure{margin:.8rem 0}.bm-case-body svg text{fill:currentColor;font-size:12px}.bm-case-body .bm-case-field input{min-height:44px;width:100%;font:inherit;color:var(--ink);background:var(--panel)}.bm-case-body .bm-case-table{font-size:clamp(.8rem,1.5vw,.95rem)}
+
+/* Narrow-screen intrinsic sizing: wrap content, never hide page overflow. */
+.bm-depth,.bm-depth-section,.bm-case-shell,.bm-case-body,.bm-report,.bm-evidence,
+.bm-mechanism-figure,.bm-biology-charts,.bm-chain-flow,.bm-flow,
+#creatinine-agreement-tool,[data-creatinine-lab],[data-creatinine-qc],[data-fit-chain],[data-fit-observed]{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.bm-case-shell .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.bm-case-shell .metric,.bm-case-shell .metric strong,.bm-case-body .bm-case-table,
+.bm-case-shell .bm-case-field,.bm-case-shell .bm-case-actions>*,
+.bm-biology-charts>*,.bm-mechanism-figure>*,.bm-case-body figure{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.bm-case-shell .metric strong{font-size:clamp(1rem,3vw,1.4rem)}
+.bm-case-shell :is(button,input,select,output){min-width:0;max-width:100%;box-sizing:border-box}
+.bm-case-shell button,.bm-case-steps li,.bm-depth-nav a{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.bm-case-shell input[type=file]{display:block;width:100%;font-size:.875rem}
+.bm-case-shell input[type=file]::file-selector-button{max-width:100%;white-space:normal;font:inherit}
+.bm-case-shell svg,.bm-depth-section svg{max-width:100%;height:auto}
+.bm-case-shell :is(table,th,td),.bm-case-shell :is(caption,figcaption){overflow-wrap:anywhere;min-width:0}
+@media(max-width:420px){
+ .bm-case-shell .metrics{grid-template-columns:minmax(0,1fr)}
+ .bm-case-shell .bm-case-fields,.bm-depth .bm-learning-grid{grid-template-columns:minmax(0,1fr)}
+ .bm-case-shell .bm-case-actions{flex-direction:column;align-items:stretch}
+ .bm-case-shell .bm-case-actions button{width:100%;text-align:left}
+ .bm-case-shell .bm-case-table{font-size:.8rem}
+ .bm-case-shell .metric strong{font-size:1.15rem}
+ .bm-case-shell .bm-case-steps{display:grid;grid-template-columns:minmax(0,1fr)}
+}
