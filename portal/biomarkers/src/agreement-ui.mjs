@@ -1,3 +1,4 @@
+import {simulationState} from './simulation-state.mjs';
 import {simulate,agreement,cv,defaults} from './agreement.mjs';
 const $=id=>document.getElementById(id);
 const section=$('agreement');
@@ -17,7 +18,10 @@ function plot(id,points,lines,xlabel,ylabel,square=false){
  svg+=points.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="var(--a)" opacity=".8"/>`).join('')+`<text x="210" y="262" text-anchor="middle">${xlabel}</text><text transform="translate(13 127) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
  $(id).innerHTML=svg;$(id).setAttribute('aria-label',`${ylabel} / ${xlabel}`);
 }
-function render(){const p=Object.fromEntries(fields.map(([k])=>[k,Number($('agr-'+k).value)]));for(const [k] of fields)$('agr-'+k+'-value').textContent=fmt(p[k],1);const s=simulate(p),m=agreement(s.pairs);
+const memory=simulationState('agreement',defaults,Object.fromEntries(fields.map(([k,f,e,min,max])=>[k,[min,max]])));
+for(const [k] of fields)$('agr-'+k).value=memory.p[k];
+section.insertAdjacentHTML('beforeend','<p id="agr-reading" class="bm-evidence"></p>');
+function render(){const p=Object.fromEntries(fields.map(([k])=>[k,Number($('agr-'+k).value)]));for(const [k] of fields)$('agr-'+k+'-value').textContent=fmt(p[k],1);memory.save(p,{});const s=simulate(p),m=agreement(s.pairs);$('agr-reading').textContent=tr('Lecture : biais moyen ','Readout: mean bias ')+fmt(m.bias)+tr(' u.a. ; largeur des limites d’accord ',' a.u.; width of agreement limits ')+fmt(m.upper-m.lower)+tr(' u.a. Comparez ces valeurs à une exigence fixée avant l’étude. La corrélation seule ne suffit pas.',' a.u. Compare these with a prespecified requirement. Correlation alone is insufficient.');
  $('agr-metrics').innerHTML=[['r','Pearson r','Pearson r',m.r],['icc','ICC(A,1)','ICC(A,1)',m.icc],['bias','Biais B − A','B − A bias',m.bias],['lower','Limite basse','Lower limit',m.lower],['upper','Limite haute','Upper limit',m.upper],['cv','CV contrôle (%)','QC CV (%)',cv(s.qc)]].map(([k,fr,en,v])=>`<div class="metric">${tr(fr,en)}<strong id="agr-m-${k}">${fmt(v)}</strong></div>`).join('');
  plot('agr-scatter',s.pairs,['identity'],tr('A (u.a.)','A (a.u.)'),tr('B (u.a.)','B (a.u.)'),true);plot('agr-ba',m.points,[m.bias,m.lower,m.upper,0],tr('Moyenne (u.a.)','Mean (a.u.)'),tr('B − A (u.a.)','B − A (a.u.)'));
 }
