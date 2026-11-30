@@ -186,7 +186,17 @@ test('AIH measured Wisconsin: recovery, alternate models, native reproduction',a
   const json=JSON.parse(readFileSync(await report.path(),'utf8'));expect(json.family).toBe(family);expect(json.threshold).toBe(Number(threshold));
   const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);
   const actual=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{input:readFileSync(await script.path(),'utf8'),encoding:'utf8',timeout:30000}));
-  expect(actual.metrics).toEqual(json.metrics);expect(actual.baseline).toEqual(json.baseline);expect(actual.coefficients).toEqual(json.coefficients);
+  expect(actual.family).toBe(json.family);expect(actual.threshold).toBe(json.threshold);expect(actual.n).toBe(json.metrics.n??115);
+  expect(actual.metrics).toEqual(json.metrics);expect(actual.baseline).toEqual(json.baseline);
+  // Node and Chromium may differ by a few ULPs in Math.exp during fitting.
+  // Preserve strict shape, finite values and a tight relative/absolute numerical bound.
+  for(const key of ['coefficients','centers','scales']){
+   expect(actual[key]).toHaveLength(json[key].length);
+   for(let i=0;i<json[key].length;i++){
+    expect(Number.isFinite(actual[key][i])&&Number.isFinite(json[key][i]),key+' '+i).toBe(true);
+    expect(Math.abs(actual[key][i]-json[key][i]),key+' '+i).toBeLessThanOrEqual(1e-12*Math.max(1,Math.abs(json[key][i])));
+   }
+  }
  }
  expect(errors).toEqual([]);
 });
