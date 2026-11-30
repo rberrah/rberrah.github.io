@@ -30,7 +30,7 @@
   "src/interaction-ui.mjs": "e7151fb0923b2a9659af07f34827a573f95ba90bbeb1ac0f1c15876477cff295",
   "src/interaction.mjs": "b7cff3fc01da66900936256635869e754aadc3e2a8413307699f8dd43e25e846",
   "src/learning-ui.mjs": "695fc00e72d0ac2ef52889ac114e00d7283632617dce66397278891be4c7fc30",
-  "src/learning.css": "d154cf3139b08011cff52a56fa41beea6ed79fe38191da427af5cc0ae31f1e3b",
+  "src/learning.css": "4ca3298ff52bbf6d2a55523662a457c58fc945579c77a577ebac2606b4fd4bea",
   "src/learning.mjs": "9d2cbd2010385c66b99ddfa2a76d5c9579f313a43ec2b9021de2c9cb703e8811",
   "src/longitudinal-ui.mjs": "8942e98a73593440908c1623e9089d6833d490682c4082c732fd5e1cff7a0deb",
   "src/longitudinal.mjs": "22c1282d308fd768e196bff0b6921d6909021ce35593b6c392356ad1baadedd5",

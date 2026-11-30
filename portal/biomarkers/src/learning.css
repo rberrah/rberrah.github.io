@@ -14,3 +14,32 @@
 [data-fit-observed] .metric strong{font-size:clamp(.9rem,2vw,1.15rem);overflow-wrap:anywhere}[data-fit-observed] select{max-width:100%}.bm-chain-flow .bm-node span{font-variant-numeric:tabular-nums}
 
 .bm-report{margin-block:1.5rem;padding:clamp(.75rem,2vw,1.25rem);border:1px solid var(--ex-hairline);border-radius:var(--ex-radius-lg);background:var(--ex-subtle)}.bm-report button{min-height:44px}.bm-case-body figure{margin:.8rem 0}.bm-case-body svg text{fill:currentColor;font-size:12px}.bm-case-body .bm-case-field input{min-height:44px;width:100%;font:inherit;color:var(--ink);background:var(--panel)}.bm-case-body .bm-case-table{font-size:clamp(.8rem,1.5vw,.95rem)}
+
+/* Narrow-screen intrinsic sizing: wrap content, never hide page overflow. */
+.bm-depth,.bm-depth-section,.bm-case-shell,.bm-case-body,.bm-report,.bm-evidence,
+.bm-mechanism-figure,.bm-biology-charts,.bm-chain-flow,.bm-flow,
+#creatinine-agreement-tool,[data-creatinine-lab],[data-creatinine-qc],[data-fit-chain],[data-fit-observed]{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.bm-case-shell .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.bm-case-shell .metric,.bm-case-shell .metric strong,.bm-case-body .bm-case-table,
+.bm-case-shell .bm-case-field,.bm-case-shell .bm-case-actions>*,
+.bm-biology-charts>*,.bm-mechanism-figure>*,.bm-case-body figure{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.bm-case-shell .metric strong{font-size:clamp(1rem,3vw,1.4rem)}
+.bm-case-shell :is(button,input,select,output){min-width:0;max-width:100%;box-sizing:border-box}
+.bm-case-shell button,.bm-case-steps li,.bm-depth-nav a{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+.bm-case-shell input[type=file]{display:block;width:100%;font-size:.875rem}
+.bm-case-shell input[type=file]::file-selector-button{max-width:100%;white-space:normal;font:inherit}
+.bm-case-shell svg,.bm-depth-section svg{max-width:100%;height:auto}
+.bm-case-shell :is(table,th,td),.bm-case-shell :is(caption,figcaption){overflow-wrap:anywhere;min-width:0}
+@media(max-width:420px){
+ .bm-case-shell .metrics{grid-template-columns:minmax(0,1fr)}
+ .bm-case-shell .bm-case-fields,.bm-depth .bm-learning-grid{grid-template-columns:minmax(0,1fr)}
+ .bm-case-shell .bm-case-actions{flex-direction:column;align-items:stretch}
+ .bm-case-shell .bm-case-actions button{width:100%;text-align:left}
+ .bm-case-shell .bm-case-table{font-size:.8rem}
+ .bm-case-shell .metric strong{font-size:1.15rem}
+ .bm-case-shell .bm-case-steps{display:grid;grid-template-columns:minmax(0,1fr)}
+}
