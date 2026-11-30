@@ -128,6 +128,12 @@
     {/each}
   </section>
 
+  <section id="transversal" aria-labelledby="transversal-exercise-title">
+    <h2 id="transversal-exercise-title">{t('Exercice transversal','Cross-disciplinary exercise')}</h2>
+    <p>{t('Vérifiez votre raisonnement sur les unités biologiques, les facteurs de confusion et la validation prédictive dans trois exercices indépendants.','Check your reasoning on biological units, confounding and predictive validation in three independent exercises.')}</p>
+    <a class="btn btn-outline" href={`${base}/exercices/?lang=${$language}#transversal`}>{t('Ouvrir l’exercice transversal','Open the cross-disciplinary exercise')}</a>
+  </section>
+
   <section class="calculator" id="simulateur" aria-labelledby="calculator-title" data-testid="cross-domain-exposure-demo">
     <div class="heading">
       <span class="eyebrow">{t('MINI-LABORATOIRE','MINI LAB')}</span>

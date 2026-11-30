@@ -35,6 +35,9 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('central educat
     '/Omics2PK/game/?lang='+lang
   ]);
 
+  await expect(map.locator('[data-platform="omics"]')).toContainText('Nutrimouse');
+  await expect(page.locator('.ex-connections a[href="/multiomics/practice/?lang='+lang+'#transversal"]')).toBeVisible();
+  await expect(page.locator('.ex-connections a[href="/pharmacometrie/exercices/?lang='+lang+'#transversal"]')).toBeVisible();
   await expect(page.getByTestId('ecosystem-pgx')).toContainText(lang==='fr'?'édition initiale':'first edition');
   await expect(page.getByTestId('ecosystem-pgx').locator('a.primary')).toHaveAttribute('href','/pgx/?lang='+lang);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',publicOrigin+'/ecosystem/');
