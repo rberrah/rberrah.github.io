@@ -57,7 +57,7 @@ test('AIH exact runtime HTTP bytes and MIME',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(inventory)).toHaveLength(107);
  expect(routes).toHaveLength(59);
- expect(registry.map(x=>x.key)).toEqual(['overview','pmx','omics','stats','omics2pk','pgx']);
+ expect(registry.map(x=>x.key)).toEqual(['overview','pmx','omics','stats','omics2pk','pgx','aih','bm']);
  for(const [path,hash] of Object.entries(inventory)){
   const response=await request.get(base+path);
   expect(response.status(),path).toBe(200);
@@ -93,7 +93,7 @@ for(const width of [320,390,1440])test('AIH shell matrix width '+width,async({pa
    await expect(page.locator('#beginner-title')).toBeVisible();await expect(page.locator('#resources-title')).toBeVisible();
    await openPrefs(page);
    const group=page.locator('[data-mirror-group="connections"]'),summary=group.locator('summary');
-   await summary.focus();await summary.press('Enter');await expect(group.locator('a')).toHaveCount(6);
+   await summary.focus();await summary.press('Enter');await expect(group.locator('a')).toHaveCount(8);
    for(const item of registry){
     const href=item.url+(item.localized?'?lang='+lang:'');
     await expect(group.locator('[data-mirror-link="'+item.key+'"]')).toHaveAttribute('href',href);
