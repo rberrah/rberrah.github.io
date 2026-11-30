@@ -27,7 +27,7 @@ const setTheme=async(page,mode,width)=>{
 };
 test('Bm exact runtime, directory responses and exclusions',async({request})=>{
   test.setTimeout(90000);
-  expect(Object.keys(inventory)).toHaveLength(59);expect(paths).toHaveLength(20);
+  expect(Object.keys(inventory)).toHaveLength(67);expect(paths).toHaveLength(22);
   for(const [file,hash] of Object.entries(inventory)){
     const r=await request.get(base+file);
     expect(r.status(),file).toBe(200);
@@ -81,7 +81,7 @@ test('Bm every route, actual DOM and legacy anchor inventory',async({page})=>{
   }
   expect(errors).toEqual([]);
 });
-for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/','chapitres/m01/','chapitres/m03/','outils/accord/','outils/roc/'])for(const lang of ['fr','en'])for(const width of [320,390,1440]){
+for(const route of ['','game/','chapitres/','outils/matrice/','laboratoires/','chapitres/m01/','chapitres/m03/','outils/accord/','outils/roc/','chapitres/m09/','game/troponine/'])for(const lang of ['fr','en'])for(const width of [320,390,1440]){
   test('Bm Mirror '+(route||'home')+' '+lang+' '+width,async({page})=>{
     test.setTimeout(60000);
     const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width,height:900});await ready(page,route,lang);
@@ -232,3 +232,46 @@ async function expectNoOverflow(page){
  const layout=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('main *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).slice(0,20).map(e=>({tag:e.tagName,id:e.id,class:String(e.className?.baseVal??e.className),width:Math.round(e.getBoundingClientRect().width),right:Math.round(e.getBoundingClientRect().right)}))}));
  expect(layout.scrollWidth,JSON.stringify(layout)).toBeLessThanOrEqual(layout.width);
 }
+
+
+test('Bm troponin full dossier: calculation guards, controlled assay and defensible validation plan',async({page})=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width:320,height:900});await ready(page,'game/troponine/','fr');
+ const root=page.locator('[data-tro-game]'),next=root.locator('[data-tro-next]');
+ const answer=v=>root.locator('[data-tro-answer][value="'+v+'"]').check();
+ await root.locator('[data-tro-clear]').click();
+ await answer(1);await expect(next).toBeDisabled();await answer(0);await next.click();
+ await answer(1);await expect(next).toBeDisabled();
+ await root.locator('[data-tro-exp-select]').selectOption('90');await root.locator('[data-tro-exp-record]').click();await expect(next).toBeEnabled();await next.click();
+ await answer(1);await expect(next).toBeDisabled();
+ await root.locator('[data-tro-calc] input').fill('0x11');await root.locator('[data-tro-calc] button').click();await expect(next).toBeDisabled();
+ await root.locator('[data-tro-calc] input').fill('17,09');await root.locator('[data-tro-calc] button').click();await expect(next).toBeEnabled();await next.click();
+ await answer(0);await root.locator('[data-tro-calc] input').fill('2,12');await root.locator('[data-tro-calc] button').click();await expect(next).toBeDisabled();
+ await root.locator('[data-tro-calc] input').fill('-2,12');await root.locator('[data-tro-calc] button').click();await next.click();
+ await answer(1);await root.locator('[data-tro-plan]').selectOption('unrestricted');await expect(next).toBeDisabled();
+ await root.locator('[data-tro-plan]').selectOption('conditional');await next.click();
+ const pending=page.waitForEvent('download');await root.locator('[data-tro-export]').click();const dl=await pending;const report=JSON.parse(readFileSync(await dl.path(),'utf8'));
+ expect(report.validationPlan).toBe('conditional');expect(report.calculations).toEqual({reclassification:'correct',riskDifference:'correct'});expect(report.syntheticExperiment.recovery).toBe(90);
+ expect(report.syntheticExperiment.reference.biological).toBe(report.syntheticExperiment.alternative.biological);
+ expect(report.syntheticExperiment.alternative.measured).toBeLessThan(report.syntheticExperiment.reference.measured);
+ await page.reload();await expect(root.locator('[data-tro-export]')).toBeVisible();await expectNoOverflow(page);
+});
+for(const width of [320,1440])test('Bm troponin workbench presets and persisted custom settings '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});await ready(page,'chapitres/m09/','en');
+ const lab=page.locator('[data-tro-lab]').first();
+ await lab.locator('[data-tro-preset="falling"]').click();await expect(lab.locator('[data-tro-field="delay"]')).toHaveValue('8');
+ await expect(lab.locator('[data-tro-preset="falling"]')).toHaveAttribute('aria-pressed','true');
+ await lab.locator('[data-tro-field="delay"]').fill('9');await expect(lab.locator('[data-tro-scenario]')).toHaveText('Custom settings');
+ if(width===320){await lab.locator('[data-tro-jump]').click();await expect(lab.locator('[data-tro-plot]')).toBeFocused();}
+ await page.reload();await expect(lab.locator('[data-tro-field="delay"]')).toHaveValue('9');await expectNoOverflow(page);
+});
+test('Bm local paired assay import requires explicit original units and preserves scale-specific limits',async({page})=>{
+ await page.setViewportSize({width:390,height:900});await ready(page,'outils/accord/','en');
+ const unit=page.locator('[data-pair-field="unit"]'),exp=page.locator('[data-pair-export]'),scale=page.locator('[data-pair-field="scale"]'),bias=page.locator('[data-pair-field="biasLimit"]');
+ await page.locator('[data-pair-file]').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('method_a,method_b\\n1,1.1\\n2,2.1\\n3,3.1\\n'.replaceAll('\\n','\n'))});
+ await expect(unit).toBeEnabled();await expect(unit).toHaveValue('pending');await expect(exp).toBeDisabled();
+ await unit.selectOption('mgdl');await expect(exp).toBeEnabled();
+ await bias.fill('8');await bias.blur();await scale.selectOption('ratio');await bias.fill('12');await bias.blur();await scale.selectOption('absolute');await expect(bias).toHaveValue('8');
+ const pending=page.waitForEvent('download');await exp.click();const dl=await pending;const r=JSON.parse(readFileSync(await dl.path(),'utf8'));expect(r.originalFileUnit).toBe('mg/dL');
+ await page.locator('[data-pair-clear]').click();await expect(exp).toBeDisabled();await expectNoOverflow(page);
+});

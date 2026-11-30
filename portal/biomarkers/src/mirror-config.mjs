@@ -81,24 +81,24 @@ export const config={
     "Understand biomarker biology, measurement and clinical meaning. Connect mechanisms, experimental evidence and decisions."
   ],
   "disclaimer": [
-    "Deux cours approfondis sur la créatinine et le FIT ; notions introductives conservées. Deux dossiers sur résultats publiés. Usage pédagogique uniquement.",
-    "Two in-depth courses on creatinine and FIT; introductory concepts retained. Two assessments using published results. Educational use only."
+    "Trois cours approfondis : créatinine, FIT et troponine ; notions introductives conservées. Trois dossiers sur résultats publiés. Usage pédagogique uniquement.",
+    "Three in-depth courses: creatinine, FIT and troponin; introductory concepts retained. Three assessments using published results. Educational use only."
   ],
   "news": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "title": [
-      "FIT : du saignement à la validation clinique",
-      "FIT: from bleeding to clinical validation"
+      "Troponine : de la lésion à l’utilité clinique",
+      "Troponin: from injury to clinical utility"
     ]
   },
   "game": {
     "title": [
-      "Deux dossiers de validation de biomarqueurs",
-      "Two biomarker validation assessments"
+      "Trois dossiers scientifiques de biomarqueurs",
+      "Three scientific biomarker assessments"
     ],
     "description": [
-      "Construisez un dossier de validation analytique de la créatinine ou un dossier de validation diagnostique du FIT, à partir de résultats publiés.",
-      "Build a creatinine analytical validation or FIT diagnostic validation assessment using published results."
+      "Construisez un dossier de validation analytique (créatinine), diagnostique (FIT) ou d’utilité clinique (troponine), à partir de résultats publiés.",
+      "Build an analytical (creatinine), diagnostic (FIT) or clinical utility (troponin) assessment using published results."
     ]
   },
   "tracks": [
@@ -122,6 +122,11 @@ export const config={
             "Cours approfondi · physiologie, cinétique, dosage et validation",
             "In-depth course · physiology, kinetics, assay and validation"
           ]
+        },
+        {
+          "id": "learn-M09",
+          "title": ["Troponine : de la lésion à l’utilité clinique", "Troponin: from injury to clinical utility"],
+          "description": ["Cours approfondi · cinétique, immunodosage et décision", "In-depth course · kinetics, immunoassay and decision"]
         },
         {
           "id": "learn-M02",
