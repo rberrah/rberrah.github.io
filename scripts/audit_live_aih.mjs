@@ -10,15 +10,21 @@ const output='quality-audit/aih-visual';
 await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/aih-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
-assert.equal(routes.length,59);
-assert.equal(Object.keys(manifest).length,107);
+assert.equal(routes.length,61);
+assert.equal(Object.keys(manifest).length,119);
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],
  ['chapitres/clinical-calibration/','chapitres/clairance-volume-demi-vie/'],
  ['game/','game/'],
  ['laboratoires/','laboratoires/'],
- ['game/interpretation/','game/']
+ ['game/interpretation/','game/'],
+ ['game/development/','game/'],
+ ['game/comparison/','game/'],
+ ['chapitres/regression-lab/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/neural-module/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/ensemble-module/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/calibration-audit/','chapitres/clairance-volume-demi-vie/']
 ];
 const assets=[],errors=[],states=[],comparisons=[];
 for(const [path,hash] of Object.entries(manifest)){
@@ -33,6 +39,7 @@ for(const [path,hash] of Object.entries(manifest)){
 }
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
+for(const route of ['chapitres/regression-lab/','chapitres/neural-module/','chapitres/ensemble-module/','chapitres/calibration-audit/','game/development/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:320,theme});
 const browser=await chromium.launch({headless:true});
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
@@ -82,7 +89,7 @@ try{
   }catch(error){errors.push({...c,error:String(error)})}
  }
 }finally{await browser.close()}
-const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for all 59 independent routes, legacy bookmarks and session storage.']};
+const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the AIH assembled Playwright regression separately for all 61 routes, full journeys, legacy bookmarks and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('AIH_AUDIT_SUMMARY '+JSON.stringify(summary));
 if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length)process.exitCode=1;
