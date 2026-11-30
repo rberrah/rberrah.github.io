@@ -121,7 +121,10 @@ test('Bm native reload, same-tab state, independent reset and CSV',async({page})
   await ready(page,'outils/roc/','en');await expect(page.locator('#threshold')).toHaveValue('0.4');
   await ready(page,'outils/decision/','en');await expect(page.locator('#dca-offset')).toHaveValue('1.5');
   for(const [route,selector,name,rows] of [['outils/roc/','#export','bm-synthetic-seed42.csv',1001],['outils/decision/','#dca-export','bm-decision-theoretical.csv',57]]){
-    await ready(page,route,'en');const d=page.waitForEvent('download');await page.locator(selector).click();const download=await d;
+    await ready(page,route,'en');
+    if(route==='outils/roc/')await focusPanel(page,'explore');
+    await expect(page.locator(selector)).toBeVisible();await expect(page.locator(selector)).toBeEnabled();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
     expect(download.suggestedFilename()).toBe(name);expect(readFileSync(await download.path(),'utf8').trimEnd().split(/\r?\n/)).toHaveLength(rows);
   }
   await ready(page,'outils/matrice/','en');await page.locator('#bm-count-tp').fill('14');await page.reload();await expect(page.locator('#bm-count-tp')).toHaveValue('90');
