@@ -48,7 +48,7 @@ test('PGx mirror: exact static responses, MIME and excluded paths',async({reques
     const type=file.endsWith('.mjs')?/javascript/:file.endsWith('.json')?/application\/json/:file.endsWith('.css')?/text\/css/:/text\/html/;
     expect(response.headers()['content-type'],file).toMatch(type);
   }
-  for(const name of ['docs/FIRST-EDITION.md','tests/browser.py','scripts/export-edition.py','candidate-manifest.json','pgx-v0.3-game-candidate.zip'])
+  for(const name of ['docs/FIRST-EDITION.md','tests/browser.py','scripts/export-edition.py','candidate-manifest.json','pgx-v0.3-game-candidate.zip','pgx-v0.5-mechanistic-candidate.zip','pgx-v0.6-tools-candidate.zip','pgx-v0.7-phenotyping-candidate.zip','pgx-v0.8-consolidation-candidate.zip'])
     expect((await request.get(base+name)).status(),name).toBe(404);
 });
 for(const route of routes) test('PGx mirror route: '+(route||'home')+' FR/EN, three widths, both themes',async({page})=>{
@@ -72,8 +72,9 @@ for(const route of routes) test('PGx mirror route: '+(route||'home')+' FR/EN, th
           ids:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)
         }));
         const section=route.startsWith('chapitres/')&&route!=='chapitres/'?'learn':
-          ({'game/':'game','exercices/':'practice','outils/':'tools','laboratoires/':'explore','references/':'resources'})[route];
+          ({'game/':'game','exercices/':'practice','laboratoires/':'explore','references/':'resources'})[route];
         expect(snapshot).toEqual({w:width,scroll:width,h1:1,sections:section?[section]:[],ids:[]});
+        if(route==='outils/'){await expect(page.locator('#pgx-native-tools')).toHaveCount(1);await expect(page.locator('#pgx-native-tools #pgx-tool-view')).toBeVisible();await expect(page.locator('#tools')).toBeHidden();await expect(page.locator('#pgxv-a')).toBeVisible();}
         expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)).toBe(theme==='light'?'rgb(251, 250, 248)':'rgb(20, 22, 26)');
         if(width===390&&theme==='dark'){
           await openPrefs(page);
@@ -114,14 +115,14 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
   test.setTimeout(120000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const lang of ['fr','en'])for(const [old,path,anchor] of [
-    ['passport-journey','exercices/','passport-journey'],
+    ['tools','outils/','tool-legacy'],['passport-journey','exercices/','passport-journey'],
     ['assay-course','chapitres/methodes-controle-qualite/','assay-course'],
     ['seq-module','laboratoires/','seq-module'],['chapter-index','chapitres/','']
   ]){
     await page.goto('about:blank');await page.goto(base+'?lang='+lang+'#'+old);
     await expect(page).toHaveURL(base+path+'?lang='+lang+(anchor?'#'+anchor:''));
     await ready(page);await expect(page.locator('html')).toHaveAttribute('lang',lang);
-    if(anchor)await expect(page.locator('#'+anchor)).toBeVisible();
+    if(anchor==='tool-legacy')await expect(page.locator('#modifier')).toBeVisible();else if(anchor)await expect(page.locator('#'+anchor)).toBeVisible();
   }
   for(const [path,anchor] of [['exercices/','passport-journey'],['exercices/','passport-practice'],['laboratoires/','seq-module']]){
     await direct(page,base+path+'?lang=en');
@@ -130,7 +131,7 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
     await expect(page.locator('#'+anchor)).toBeVisible();
     await expect(page.locator('.mirror-activity-catalog .mirror-card')).toHaveCount(0);
   }
-  await direct(page,base+'outils/?lang=en');
+  await direct(page,base+'outils/?lang=en#tool-legacy');
   await page.locator('#modifier').fill('50');await setTheme(page,'dark');
   await page.locator('#tools a[href*="laboratoires/"]').first().click();
   await expect(page).toHaveURL(/\/laboratoires\//);
@@ -140,6 +141,7 @@ test('PGx mirror: old bookmarks, activity state and degraded storage',async({bro
   await direct(page,base+'laboratoires/?lang=en#exposure-illustration');
   await expect(page.locator('#modifier2')).toBeVisible();await page.reload();
   await expect(page.locator('#modifier2')).toHaveValue('50');
+  await page.locator('#explore a[href*="outils/"][href*="#tool-legacy"]').first().click();await expect(page).toHaveURL(/outils\/.*#tool-legacy$/);await expect(page.locator('#modifier')).toHaveValue('50');
   for(const mode of ['denied','corrupt']){
     const ctx=await browser.newContext();
     try{
@@ -203,11 +205,11 @@ test('PGx workshops: verified allele math, modifiers, Geneva safeguards, P-gp AU
   await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'non prise en charge':'Unsupported');
   await page.locator('#pgxv-cb').selectOption('1');await page.locator('#pgxv-b').selectOption('*41');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'1,25':'1.25');
   await page.locator('[data-tool="modifiers"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await expect(page.locator('#pgxv-output')).toContainText('paroxetine');
-  await page.locator('[data-tool="ratio"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-time').selectOption('3');
+  await page.locator('[data-tool="ratio"]').click();await page.locator('[data-geneva="single"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-time').selectOption('3');
   await page.locator('#pgxv-parent').fill('4');await page.locator('#pgxv-met').fill('2');
   await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'0,5':'0.5');
   await page.locator('#pgxv-time').selectOption('2');await expect(page.locator('#pgxv-output .pgx-warning')).toBeVisible();await page.locator('#pgxv-protocol').selectOption('gloor-2025');await page.locator('#pgxv-refmatch').check();await expect(page.locator('.pgx-reference-track')).toBeVisible();
-  await page.locator('#pgxp-c2').fill('1');await page.locator('#pgxp-c3').fill('2');await page.locator('#pgxp-c6').fill('4');await expect(page.locator('#pgxp-output')).toContainText(lang==='fr'?'10,5':'10.5');
+  await page.locator('[data-geneva="pgp"]').click();await page.locator('#pgxp-c2').fill('1');await page.locator('#pgxp-c3').fill('2');await page.locator('#pgxp-c6').fill('4');await expect(page.locator('#pgxp-output')).toContainText(lang==='fr'?'10,5':'10.5');
   expect(await page.evaluate(()=>{let a=[...document.querySelectorAll('[id]')].map(e=>e.id);return a.length-new Set(a).size})).toBe(0);
   await page.locator('[data-tool="inverse"]').click();await page.locator('#pgxv-kind').selectOption('cl');await page.locator('#pgxv-lo').fill('0');const n=await page.locator('.pgx-interval-track .compatible').count();await page.locator('#pgxv-lo').fill('100');expect(await page.locator('.pgx-interval-track .compatible').count()).toBeLessThanOrEqual(n);
   await page.locator('#pgxv-kind').selectOption('activity');await expect(page.locator('#pgxv-activityObs')).toBeVisible();await expect(page.locator('#pgxv-obs')).toBeHidden();
@@ -272,5 +274,75 @@ test('PGx curriculum: chromosome copies, parent-metabolite and renal mechanisms'
   await direct(page,base+'chapitres/pharmacogenes-transporteurs/?lang='+lang);await expect(page.locator('#enzyme-exposure-figure')).toBeVisible();await page.locator('#enzyme-fraction').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#enzyme-exposure-figure')).toContainText('0/0');
   await page.locator('#tis-course-mechanism').selectOption('uptake');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'0,69':'0.69');await page.locator('#tis-course-mechanism').selectOption('efflux');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'2,41':'2.41');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ }
+});
+
+test('PGx laboratory-to-PK dossier: ambiguity, QC, competing models and held-out recovery',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'game/?lang='+lang+'#case-mechanistic');await page.locator('#case-reset').click();
+  await expect(page.locator('#case-evidence')).toContainText('*2×2/*4');await page.locator('#case-next').click();await page.locator('#case-assignment').selectOption('assume');await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-assignment').selectOption('resolved');await page.locator('#case-qc').selectOption('pool');await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-qc').selectOption('exclude');await page.locator('#case-next').click();
+  await expect(page.locator('#case-evidence .pgx-chain-node')).toHaveCount(7);await page.locator('#case-half').selectOption('72');await page.locator('#case-half').selectOption('36');await page.locator('#case-next').click();await expect(page.locator('#case-evidence svg')).toHaveCount(2);await expect(page.locator('#case-evidence')).toContainText('AUC₀–₂₄');await page.locator('#case-next').click();await page.locator('#case-alternative').selectOption('none');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('H168');await page.locator('#case-next').click();await page.locator('#case-evidence [data-case-key="evidence"]').selectOption('clinical');await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-evidence [data-case-key="evidence"]').selectOption('separate');await page.locator('#case-next').click();await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');await page.reload();await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');await expect(page.locator('#case-evidence')).toContainText('PMx Explain');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+ }
+});
+
+test('PGx laboratory-to-PK dossier: retained uncertainty, responsive stages and locale persistence',async({page})=>{
+ await page.setViewportSize({width:320,height:900});await direct(page,base+'game/?lang=fr#case-mechanistic');await page.locator('#case-reset').click();
+ for(let stage=0;stage<7;stage++){
+  await expect(page.locator('[data-case-step="'+stage+'"]')).toHaveAttribute('aria-current','step');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  if(stage===2){await expect(page.locator('#case-evidence .pgx-chain-node')).toHaveCount(7);await page.locator('#case-mode').selectOption('instant');await expect(page.locator('#case-evidence')).toContainText('AUC₀–₂₄');await page.locator('#case-mode').selectOption('turnover');}
+  if(stage===5){await setLang(page,'en');await expect(page.locator('[data-case-step="5"]')).toHaveAttribute('aria-current','step');await expect(page.locator('#case-evidence')).toContainText('Held-out H168');await setTheme(page,'dark');await expect(page.locator('[data-case-step="5"]')).toHaveAttribute('aria-current','step');}
+  await page.locator('#case-next').click();
+ }
+ await expect(page.locator('#case-evidence')).toContainText('*2×2/*4');await expect(page.locator('#case-evidence')).toContainText('*2/*4×2');await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');
+ await page.locator('[data-case-step="2"]').click();await page.locator('#case-fm').selectOption('0.65');await expect(page.locator('[data-case-step="5"]')).toBeDisabled();for(let i=2;i<5;i++)await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('Post hoc analysis');
+});
+
+test('PGx tools: exclusive views and six-enzyme report',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'outils/?lang='+lang+'#tool-ratio');
+  await expect(page.locator('#tools')).toBeHidden();await expect(page.locator('[data-report-result]')).toHaveCount(6);
+  await page.locator('#geneva-example').click();await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Sous l’intervalle':'Below interval');
+  await page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="parent"]').fill('');await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Donnée manquante':'Missing data');
+  await page.locator('#geneva-example').click();await page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="reference"]').uncheck();await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Comparaison non établie':'Comparison not established');
+  await page.locator('#geneva-report-mode').selectOption('ratio');await expect(page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="parent"]')).toHaveCount(0);await page.locator('#geneva-example').click();await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Sous l’intervalle':'Below interval');await page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="ratio"]').fill('BLQ');await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Valeur non quantifiable':'Non-quantifiable');await page.locator('#geneva-example').click();await page.locator('#geneva-report-protocol').selectOption('2016-single');await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText(lang==='fr'?'Horaire incompatible':'Incompatible sampling time');
+  await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#pgx-native-tools')).toHaveCount(1);await expect(page.locator('[data-report-result]')).toHaveCount(6);await setLang(page,lang);await page.locator('[data-geneva="single"]').click();await expect(page.locator('#pgxv-parent')).toBeVisible();await expect(page.locator('#pgxp-c2')).toHaveCount(0);await expect(page.locator('[data-report-result]')).toHaveCount(0);
+  await page.locator('[data-geneva="pgp"]').click();await expect(page.locator('#pgxp-c2')).toBeVisible();await expect(page.locator('#pgxv-parent')).toHaveCount(0);
+  await page.locator('[data-tool="legacy"]').click();await expect(page.locator('#modifier')).toBeVisible();await page.reload();await expect(page.locator('#pgx-native-tools')).toHaveCount(1);await expect(page.locator('#modifier')).toBeVisible();await expect(page.locator('#pgxp-c2')).toHaveCount(0);
+  await page.locator('[data-tool="resources"]').click();await expect(page.locator('#modifier')).toBeHidden();await expect(page.locator('#tools')).toBeVisible();await page.locator('[data-tool="allele"]').click();await expect(page.locator('#tools')).toBeHidden();await expect(page.locator('#pgxv-a')).toBeVisible();await page.locator('[data-tool="modifiers"]').click();await page.locator('#pgxv-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-filter').fill('paroxétine');await expect(page.locator('#pgxv-output tbody tr')).toHaveCount(1);await page.locator('#pgxv-mechanism').selectOption('induction');await expect(page.locator('#pgxv-output tbody tr')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+ }
+});
+
+test('PGx published phenotype interpretation: matrix, plasma AUC and Pgp boundaries',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'outils/?lang='+lang+'#tool-ratio');await page.locator('#geneva-example').click();await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText('PM / IM');await page.locator('#geneva-report-matrix').selectOption('vams');await expect(page.locator('[data-report-result="CYP2D6"]')).not.toContainText('PM / IM');
+  await page.locator('[data-geneva="auc"]').click();await page.locator('#published-enzyme').selectOption('CYP2D6');await page.locator('#published-confirm').check();await page.locator('#published-value').fill('2');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'IM potentiel':'Potential IM');await page.locator('#published-value').fill('3.4');await expect(page.locator('#pgxv-output')).toContainText('IM/EM');await page.locator('#published-value').fill('40');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'UM potentiel':'Potential UM');
+  await page.locator('[data-geneva="pgp-auc"]').click();await page.locator('#published-confirm').check();await page.locator('#published-value').fill('240');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'réduite':'Reduced');await expect(page.locator('#pgxp-c2')).toHaveCount(0);
+  await page.locator('[data-geneva="inflammation"]').click();await page.locator('#lenoir-enzyme').selectOption('CYP2D6');await expect(page.locator('#pgxv-output > .pgx-metrics')).toBeVisible();await expect(page.locator('#pgxv-output details .pgx-metrics')).toHaveCount(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+ }
+});
+
+test('PGx Geneva S2: overlapping profiles, missing classes and source guards',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'outils/?lang='+lang+'#tool-ratio');await page.locator('#geneva-report-mode').selectOption('ratio');await page.locator('#geneva-report-protocol').selectOption('lenoir-2021');await page.locator('#geneva-example').click();
+  const c=page.locator('[data-report-result="CYP2D6"]');await expect(c.locator('[data-s2-status="one-band"]')).toBeVisible();
+  await page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="ratio"]').fill('0,65');await expect(c).toContainText('IM / NM');await page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="ratio"]').fill('10');await expect(c.locator('[data-s2-status="no-band"]')).toBeVisible();
+  await page.locator('#geneva-report-matrix').selectOption('vams');await expect(c.locator('[data-s2-status]')).toHaveCount(0);await expect(page.locator('#geneva-comparable')).toBeDisabled();await expect(page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="match"]')).not.toBeChecked();await page.locator('#geneva-example').click();await page.locator('#geneva-report-protocol').selectOption('gloor-2025');await expect(c.locator('[data-s2-status]')).toHaveCount(0);
+  await page.locator('[data-geneva="inflammation"]').click();await page.locator('#lenoir-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-output details summary').click();await expect(page.locator('#pgxv-output details')).toContainText('15/28');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+ }
+});
+
+test('PGx Geneva: single-ratio confirmation cannot transfer between contexts',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'outils/?lang='+lang+'#geneva-single');
+  await page.locator('#pgxv-protocol').selectOption('gloor-2025');await page.locator('#pgxv-time').selectOption('2');await page.locator('#pgxv-refmatch').check();await expect(page.locator('.pgx-reference-track')).toBeVisible();
+  await page.locator('#pgxv-enzyme').selectOption('CYP2C19');await expect(page.locator('#pgxv-refmatch')).not.toBeChecked();await expect(page.locator('.pgx-reference-track')).toHaveCount(0);
+  await page.locator('#pgxv-refmatch').check();await page.locator('#pgxv-match').uncheck();await expect(page.locator('#pgxv-refmatch')).not.toBeChecked();await expect(page.locator('#pgxv-refmatch')).toBeDisabled();
+  await page.locator('#pgxv-match').check();await expect(page.locator('#pgxv-refmatch')).not.toBeChecked();
+  await page.locator('#pgxv-protocol').selectOption('2016-single');await expect(page.locator('#pgxv-refmatch')).toBeDisabled();
+  await page.locator('[data-geneva="report"]').click();await page.locator('#geneva-example').click();await page.locator('#geneva-report-protocol').selectOption('lenoir-2021');await expect(page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="match"]')).not.toBeChecked();
+  await page.locator('#geneva-example').click();await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#geneva-report-protocol')).toHaveValue('lenoir-2021');await expect(page.locator('#pgx-native-tools')).toHaveCount(1);await expect(page.locator('#tools')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
  }
 });

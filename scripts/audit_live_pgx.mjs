@@ -35,8 +35,8 @@ for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['li
 if(Object.hasOwn(manifest,'case-game.mjs')){
  for(const lang of ['fr','en']){
   const width=lang==='fr'?1440:390,theme=lang==='fr'?'light':'dark';
-  for(const dossier of ['phenotype','prepare'])for(let stage=0;stage<7;stage++)cases.push({route:'game/',lang,width,theme,dossier,stage});
-  for(const tool of ['allele','modifiers','ratio','inverse'])cases.push({route:'outils/',lang,width,theme,tool});
+  for(const dossier of ['mechanistic','phenotype','prepare'])for(let stage=0;stage<7;stage++)cases.push({route:'game/',lang,width,theme,dossier,stage});
+  for(const tool of ['allele','modifiers','ratio','inverse','geneva-single','geneva-pgp','geneva-auc','geneva-pgp-auc','geneva-inflammation','ratio-s2','inflammation-lloret'])cases.push({route:'outils/',lang,width,theme,tool});
  }
 }
 // Curriculum-specific anchors, actual visible figures in complementary language/theme/width states.
@@ -75,9 +75,12 @@ const pick=async (site,c,scan,filename)=>{
    if(filename)await page.locator('#case-heading').scrollIntoViewIfNeeded();
   }
   if(site==='pgx'&&c.tool){
-   await page.locator('[data-tool="'+c.tool+'"]').click();
-   assert.equal(await page.locator('[data-tool="'+c.tool+'"]').getAttribute('aria-pressed'),'true');
-   await page.locator('#pgxv-output').waitFor({state:'visible'});
+   const tool=c.tool==='ratio-s2'?'ratio':c.tool==='inflammation-lloret'?'geneva-inflammation':c.tool;
+   if(tool.startsWith('geneva-')){await page.locator('[data-tool="ratio"]').click();await page.locator('[data-geneva="'+tool.slice(7)+'"]').click();}else await page.locator('[data-tool="'+tool+'"]').click();
+   assert.equal(await page.locator(tool.startsWith('geneva-')?'[data-geneva="'+tool.slice(7)+'"]':'[data-tool="'+tool+'"]').getAttribute('aria-pressed'),'true');
+   if(c.tool==='ratio-s2'){await page.locator('#geneva-report-mode').selectOption('ratio');await page.locator('#geneva-report-protocol').selectOption('lenoir-2021');await page.locator('#geneva-example').click();await page.locator('[data-report-result="CYP2D6"] [data-s2-status="one-band"]').waitFor({state:'visible'});}
+   if(c.tool==='inflammation-lloret'){await page.locator('#lenoir-enzyme').selectOption('CYP2D6');await page.locator('#pgxv-output details summary').click();await page.locator('#pgxv-output details table').waitFor({state:'visible'});}
+   await page.locator(c.tool==='geneva-pgp'?'#pgxp-output':'#pgxv-output').waitFor({state:'visible'});
    if(filename)await page.locator('#pgx-native-tools').scrollIntoViewIfNeeded();
   }
   if(site==='pgx'&&c.target){const target=page.locator(c.target).first();await target.waitFor({state:'visible'});if(filename)await target.scrollIntoViewIfNeeded();}
@@ -108,7 +111,7 @@ try{
    const pair=!c.dossier&&!c.tool&&!c.target?pairs.find(x=>x[0]===c.route):null;
    const screenshot=!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
    const scenario=c.dossier?'case-'+c.dossier+'-'+c.stage:c.tool?'tool-'+c.tool:c.target?'curriculum-'+c.target.replace(/[^a-z0-9]+/gi,'-'):null;
-   const scenarioScreenshot=!!c.target||!!c.tool||!!c.dossier&&[3,6].includes(c.stage);
+   const scenarioScreenshot=!!c.target||!!c.tool||!!c.dossier&&[2,3,5,6].includes(c.stage);
    const pgx=await pick('pgx',c,true,screenshot?'pgx-'+id:scenarioScreenshot?'pgx-'+scenario+'-'+id:null);states.push(pgx);
    if(screenshot){const pmx=await pick('pmx',{...c,route:pair[1]},false,'pmx-'+id);
     comparisons.push({pgx:pgx.screenshot,pmx:pmx.screenshot,route:c.route,reference:pair[1],lang:c.lang,width:c.width,theme:c.theme,pgxComputed:pgx.computed,pmxComputed:pmx.computed,backgroundMatch:pgx.computed.body.background===pmx.computed.body.background,textColorMatch:pgx.computed.body.color===pmx.computed.body.color});
