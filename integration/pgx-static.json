@@ -25,7 +25,7 @@
   "journey-data.mjs": "0093ff1ba4aaed280e0aeb7e987ba3f7217fcebf1662c32a5cac591af77ac291",
   "laboratoires/index.html": "27ede7af7c7668ffdc38a56c33038ba394af4d2a133b17482fb591cfdfd9e320",
   "longitudinal.mjs": "43a68a5aa67bae66b4e09c0fdc15043b5acc08688750c9099125c3d974524ba9",
-  "mirror.mjs": "f2557bc9593ca87decc946d57e860a6bc43533b623570d04303fc23931020525",
+  "mirror.mjs": "95c208ec76018a772dffd7fd4c326bea0bb3172006726694d500fe5e5515a0f1",
   "missions.mjs": "0cd6cc636c2459599afbce75fcc8b70a04842fb38e8665b73273b9fe09a81752",
   "model.mjs": "94f16717e4989761d6b176597a4c20d1d1af06a9d0f63e185c73d7aef483377a",
   "omics-pgx.mjs": "6dde197b27910a0429ce0ff32e2f1a0f11b663d6906e44e88cd58efba4df1d8d",
@@ -47,6 +47,6 @@
   "vendor/mirror.mjs": "f2f82f80b68763ae48c49999eb435dcf3f4c311f6ba5c84c8fbb830435ac46bd",
   "vendor/visual-pmx.css": "46ea80b4af04c08ba069774045c63bd0fe42efb4398cbd3c7e77684ba29a7606",
   "vendor/visual.css": "159215294c607d1c6806fa91d286e029281c4bea77488679636a5f5886b63287",
-  "workshop-core.mjs": "92f903b0869fd3af6c70085d31371a227bfd823f0ab29caeae9102caa8520b4d",
-  "workshop-ui.mjs": "51653adaaaf1522190ead4cf0825cce6a75bb157e06d943d6c5cdba0d505c50e"
+  "workshop-core.mjs": "0a5170e5ab93ce49cad3d3a9df605cc30e7979ef47ad40f4fecaa78f08827f5f",
+  "workshop-ui.mjs": "36331a06c194af19c44abbbd1997adc2a798f1b391b25a693b33be0268f89bdd"
 }

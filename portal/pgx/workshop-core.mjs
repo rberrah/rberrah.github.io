@@ -58,7 +58,8 @@ export const probes=Object.freeze([
 export function genevaRatio({enzyme,time,parent,metabolite,sameMatrix=false,sameUnits=false,protocol='2016-single'}){
  const p=probes.find(x=>x[0]===enzyme);
  if(!p||!['2016-single','gloor-2025','lenoir-2021'].includes(protocol)||time!==(protocol==='2016-single'?p[3]:2)||sameMatrix!==true||sameUnits!==true||!Number.isFinite(parent)||parent<=0||!Number.isFinite(metabolite)||metabolite<0)return {status:'not-interpretable'};
- return {status:'ratio-only',ratio:metabolite/parent,probe:p[1],metabolite:p[2]};
+ const ratio=metabolite/parent;if(!Number.isFinite(ratio))return {status:'not-interpretable'};
+ return {status:'ratio-only',ratio,probe:p[1],metabolite:p[2]};
 }
 // Selected clinical index examples; classification is about substrate exposure, not a universal activity factor.
 export const modifiers=Object.freeze([
@@ -78,7 +79,8 @@ export function normalizeProgress(value,lengths){
 export function canVisit(step,done,n,free=false){return Number.isInteger(step)&&step>=0&&step<n&&(free||step===0||Array.from({length:step},(_,i)=>i).every(i=>done.includes(i)));}
 export function genevaPgp({samples,protocol='2014-dbs',sameUnits=false}){
  if(protocol!=='2014-dbs'||sameUnits!==true||!Array.isArray(samples)||samples.length!==3||!samples.every((v,i)=>Array.isArray(v)&&v[0]===[2,3,6][i]&&Number.isFinite(v[1])&&v[1]>=0))return {status:'not-interpretable'};
- return {status:'partial-auc-only',auc:(samples[0][1]+samples[1][1])/2+(samples[1][1]+samples[2][1])*3/2};
+ const auc=samples[0][1]/2+samples[1][1]*2+samples[2][1]*1.5;
+ return Number.isFinite(auc)?{status:'partial-auc-only',auc}:{status:'not-interpretable'};
 }
 
 // Selected numerical facts from Gloor et al. (2025), BJCP DOI 10.1111/bcp.16368, Tables 2 and 4.
@@ -117,7 +119,7 @@ export function genevaReport({protocol='gloor-2025',mode='concentrations',rows={
   const direct=parseReportNumber(r.ratio),missing=x=>x===''||x==null;
   let reason=!['gloor-2025','2016-single','lenoir-2021'].includes(protocol)||!['concentrations','ratio'].includes(mode)?'protocol':mode==='ratio'?(missing(r.ratio)?'missing':direct===null||direct<0?'invalid':null):(missing(r.parent)||missing(r.metabolite)?'missing':parent===null||met===null||parent<=0||met<0?'invalid':null);
   if(!reason)reason=time!==expected?'time':r.match!==true?'matrix':null;
-  let ratio=reason?null:mode==='ratio'?direct:genevaRatio({enzyme,time,parent,metabolite:met,sameMatrix:true,sameUnits:true,protocol}).ratio;
+  let ratio=reason?null:mode==='ratio'?direct:(genevaRatio({enzyme,time,parent,metabolite:met,sameMatrix:true,sameUnits:true,protocol}).ratio??NaN);
   if(ratio!==null&&!Number.isFinite(ratio)){reason='invalid';ratio=null;}
   const comparison=ratio===null?{status:'not-comparable'}:researchReference({enzyme,ratio,protocol,confirmed:matrix==='dbs'&&comparable===true&&r.reference===true});
   const profiles=lenoirProfile({enzyme,ratio,protocol,matrix,confirmed:comparable===true&&r.reference===true});
