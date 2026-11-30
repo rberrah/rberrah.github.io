@@ -115,9 +115,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "ff44665f9981af2a42bf0ebfd62eeab63bd152d0",
-    "sha256": "48fbb9c72269c5a077930f68ed41ea5217642b67cd7a37c57374076ad9b68c81",
-    "size": 10930
+    "git": "967b42d0a7d976320a82f4ac45ab0bb3a378d215",
+    "sha256": "539ef5c1ceffd5b963de623cc2b03b55d0fb08b37b4a177fddda266298b87413",
+    "size": 11204
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",

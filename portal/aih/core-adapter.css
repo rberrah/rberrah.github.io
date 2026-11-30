@@ -82,3 +82,6 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 
 .aih-stage-actions{align-items:center;margin:.5rem 0}.aih-stage-actions span{font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--muted)}
 #attention-trace summary{cursor:pointer;min-height:44px;padding:.65rem 0}
+
+/* Catalogue return link: exact target of the published mobile WCAG 2.2 audit. */
+#main-content > p > a[href^="/aih/chapitres/?lang="]{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .25rem;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}

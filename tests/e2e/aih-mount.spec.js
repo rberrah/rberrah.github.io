@@ -240,3 +240,19 @@ test('AIH remaining guided journeys retain scientific choices and final locks',a
  await pilotStage(page,testInfo,'game/development/','fr','synthetic-final');await page.locator('#dg-reset').click();
  expect(errors).toEqual([]);
 });
+
+
+// Exact targets reported by the production WCAG 2.2 audit (run 46473417900).
+for(const width of [320,390])test('AIH course return target mobile '+width,async({page},testInfo)=>{
+ test.setTimeout(180000);await page.setViewportSize({width,height:900});
+ for(const id of ['regression-lab','neural-module','ensemble-module','calibration-audit'])for(const lang of ['fr','en'])for(const theme of ['light','dark']){
+  const route='chapitres/'+id+'/';await direct(page,route,lang);await setTheme(page,theme);
+  const link=page.locator('main > p > a[href="/aih/chapitres/?lang='+lang+'"]');
+  await expect(link).toHaveCount(1);await expect(link).toBeVisible();
+  const bounds=await link.boundingBox();expect(bounds?.height,id+' '+lang+' '+theme).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('.aih-learning-guide a').first()).toBeVisible();
+  const axe=await new AxeBuilder({page}).include('main').withRules(['target-size']).analyze();
+  await testInfo.attach(id+'-'+lang+'-'+theme+'-targets',{body:JSON.stringify(axe.violations,null,2),contentType:'application/json'});
+  expect(axe.violations,id+' '+lang+' '+theme).toEqual([]);
+ }
+});
