@@ -1,5 +1,6 @@
 <script>
   // @ts-nocheck
+  import TransversalInterpretation from '#lib/components/shared/TransversalInterpretation.svelte';
   import { exercises } from '#lib/content/exercises.js';
   import { guidedActivities } from '#lib/content/guidedActivities.js';
   import { page } from '$app/state';
@@ -119,6 +120,8 @@
     {/if}
   </section>
 {/if}
+
+<TransversalInterpretation lang={$language} />
 
 <style>
   .head { max-width: 760px; margin-bottom: var(--space-8); }

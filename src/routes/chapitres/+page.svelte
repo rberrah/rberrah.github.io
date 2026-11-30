@@ -50,7 +50,7 @@
     <div>
       <span class="badge">PMx GAME</span>
       <h2>{$language === 'en' ? 'Learn pharmacometrics by playing' : 'Apprendre la pharmacométrie en jouant'}</h2>
-      <p>{$language === 'en' ? 'Five journeys: PK curves, advanced models, population PK with diagnostics, Pmetrics, and Bayesian individualized dosing.' : 'Cinq parcours : courbes PK, modèles avancés, PopPK et diagnostics, Pmetrics, puis individualisation bayésienne.'}</p>
+      <p>{$language === 'en' ? 'Six journeys: PK curves, advanced models, population PK with diagnostics, Pmetrics, Bayesian individualized dosing and results interpretation.' : 'Six parcours : courbes PK, modèles avancés, PopPK et diagnostics, Pmetrics, individualisation bayésienne et interprétation des résultats.'}</p>
     </div>
     <a href={`${base}/game/?lang=${$language}`} data-sveltekit-reload data-testid="game-learn-open">{$language === 'en' ? 'Start PMx Game' : 'Lancer PMx Game'}</a>
   </section>
@@ -133,6 +133,9 @@
   .badge { font-family: var(--font-mono); font-size: var(--text-xs); background: var(--track); color: #fff; padding: 2px 8px; border-radius: 4px; }
   .track[data-testid="track-section-pd"] .badge { background: var(--accent-pd); color: var(--bg-primary); }
   .track[data-testid="track-section-pd"] .num { color: var(--accent-pd); }
+  /* Keep the validation track's decorative accent, but use accessible theme text. */
+  .track[data-testid="track-section-valid"] .badge { background: var(--text-primary); color: var(--bg-primary); }
+  .track[data-testid="track-section-valid"] .num { color: var(--text-primary); }
   .track-head h2 { margin: 0; font-size: var(--text-2xl); }
   .soon { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: 4px; }
   .tagline { color: var(--text-secondary); margin: var(--space-2) 0 var(--space-6); }
