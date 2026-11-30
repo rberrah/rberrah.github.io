@@ -39,6 +39,18 @@ if(Object.hasOwn(manifest,'case-game.mjs')){
   for(const tool of ['allele','modifiers','ratio','inverse'])cases.push({route:'outils/',lang,width,theme,tool});
  }
 }
+// Curriculum-specific anchors, actual visible figures in complementary language/theme/width states.
+for(const lang of ['fr','en']){
+ const width=lang==='fr'?1440:390,theme=lang==='fr'?'light':'dark';
+ for(const [route,anchor,target] of [
+ ['chapitres/genetique-transmission/','','#inh-chrom-figure'],
+ ['chapitres/omiques-fonction/','','#omics-pgx-course .pgx-chain-node'],
+ ['chapitres/pharmacogenes-transporteurs/','','#enzyme-exposure-figure'],
+ ['chapitres/pharmacogenes-transporteurs/','','#tis-course-diagram'],
+ ['laboratoires/','induction-module','#ind-milestones'],
+ ['laboratoires/','phenotype-module','#phen-chart']
+ ])cases.push({route,lang,width,theme,anchor,target});
+}
 const browser=await chromium.launch({headless:true});
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
@@ -48,7 +60,7 @@ const pick=async (site,c,scan,filename)=>{
   await ctx.addInitScript(theme=>{try{localStorage.setItem('skipgc','t');localStorage.setItem('pk-theme',theme)}catch{}},c.theme);
   const page=await ctx.newPage();page.on('pageerror',e=>pageErrors.push(e.message));
   const path=site==='pgx'?'/pgx/'+c.route:'/pharmacometrie/'+c.route;
-  const url=origin+path+'?lang='+c.lang+(site==='pgx'&&c.dossier?'#case-'+c.dossier:'');
+  const url=origin+path+'?lang='+c.lang+(site==='pgx'?(c.dossier?'#case-'+c.dossier:c.anchor?'#'+c.anchor:''):'');
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
   assert(response?.ok(),'HTTP failure '+url);
   const h=page.locator(site==='pgx'?'#mirror-content h1:visible':'h1:visible').first();
@@ -68,6 +80,7 @@ const pick=async (site,c,scan,filename)=>{
    await page.locator('#pgxv-output').waitFor({state:'visible'});
    if(filename)await page.locator('#pgx-native-tools').scrollIntoViewIfNeeded();
   }
+  if(site==='pgx'&&c.target){const target=page.locator(c.target).first();await target.waitFor({state:'visible'});if(filename)await target.scrollIntoViewIfNeeded();}
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
   const data=await page.evaluate(site=>{
    const style=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {background:s.backgroundColor,color:s.color,font:s.fontFamily,fontSize:s.fontSize,lineHeight:s.lineHeight,borderRadius:s.borderRadius,width:Math.round(r.width),height:Math.round(r.height)}};
@@ -92,10 +105,10 @@ const pick=async (site,c,scan,filename)=>{
 try{
  for(const c of cases){
   try{const id=(c.route||'home').replaceAll('/','-').replace(/-$/,'')+'-'+c.lang+'-'+c.width+'-'+c.theme;
-   const pair=!c.dossier&&!c.tool?pairs.find(x=>x[0]===c.route):null;
+   const pair=!c.dossier&&!c.tool&&!c.target?pairs.find(x=>x[0]===c.route):null;
    const screenshot=!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
-   const scenario=c.dossier?'case-'+c.dossier+'-'+c.stage:c.tool?'tool-'+c.tool:null;
-   const scenarioScreenshot=!!c.tool||!!c.dossier&&[3,6].includes(c.stage);
+   const scenario=c.dossier?'case-'+c.dossier+'-'+c.stage:c.tool?'tool-'+c.tool:c.target?'curriculum-'+c.target.replace(/[^a-z0-9]+/gi,'-'):null;
+   const scenarioScreenshot=!!c.target||!!c.tool||!!c.dossier&&[3,6].includes(c.stage);
    const pgx=await pick('pgx',c,true,screenshot?'pgx-'+id:scenarioScreenshot?'pgx-'+scenario+'-'+id:null);states.push(pgx);
    if(screenshot){const pmx=await pick('pmx',{...c,route:pair[1]},false,'pmx-'+id);
     comparisons.push({pgx:pgx.screenshot,pmx:pmx.screenshot,route:c.route,reference:pair[1],lang:c.lang,width:c.width,theme:c.theme,pgxComputed:pgx.computed,pmxComputed:pmx.computed,backgroundMatch:pgx.computed.body.background===pmx.computed.body.background,textColorMatch:pgx.computed.body.color===pmx.computed.body.color});
@@ -104,7 +117,7 @@ try{
   }catch(error){errors.push({...c,error:String(error)})}
  }
 }finally{await browser.close()}
-const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,connectedCaseStates:states.filter(x=>x.dossier).length,workshopStates:states.filter(x=>x.tool).length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full PGx Playwright regression separately for 204 UI states, legacy bookmarks and session storage.']};
+const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,connectedCaseStates:states.filter(x=>x.dossier).length,workshopStates:states.filter(x=>x.tool).length,curriculumStates:states.filter(x=>x.target).length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full PGx Playwright regression separately for 204 UI states, legacy bookmarks and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('PGX_AUDIT_SUMMARY '+JSON.stringify(summary));
 if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length)process.exitCode=1;
