@@ -22,13 +22,18 @@ async function closePrefs(page){
 async function setTheme(page,theme){
  await openPrefs(page);
  const button=page.locator('[data-mirror-action="theme"]');
- for(let i=0;i<3 && await button.getAttribute('data-theme-mode')!==theme;i++)await button.click();
+ for(let i=0;i<3 && await button.getAttribute('data-theme-mode')!==theme;i++){
+  await expect(button).toBeVisible();await button.click();
+  if(await burger(page).isVisible())await expect(burger(page)).toHaveAttribute('aria-expanded','true');
+ }
+ await expect(button).toHaveAttribute('data-theme-mode',theme);
  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
  await closePrefs(page);
 }
 async function setLang(page,lang){
  await openPrefs(page);
  await page.locator('[data-mirror-language="'+lang+'"]').click();
+ if(await burger(page).isVisible())await expect(burger(page)).toHaveAttribute('aria-expanded','true');
  await expect(page.locator('html')).toHaveAttribute('lang',lang);
  await closePrefs(page);
 }
@@ -62,7 +67,7 @@ test('AIH exact runtime HTTP bytes and MIME',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(inventory)).toHaveLength(119);
  expect(routes).toHaveLength(61);
- expect(registry.map(x=>x.key)).toEqual(['overview','pmx','omics','stats','omics2pk','pgx']);
+ expect(registry.map(x=>x.key)).toEqual(['overview','pmx','omics','stats','omics2pk','pgx','aih','bm']);
  for(const [path,hash] of Object.entries(inventory)){
   const response=await request.get(base+path);
   expect(response.status(),path).toBe(200);
@@ -98,7 +103,7 @@ for(const width of [320,390,1440])test('AIH shell matrix width '+width,async({pa
    await expect(page.locator('#beginner-title')).toBeVisible();await expect(page.locator('#resources-title')).toBeVisible();
    await openPrefs(page);
    const group=page.locator('[data-mirror-group="connections"]'),summary=group.locator('summary');
-   await summary.focus();await summary.press('Enter');await expect(group.locator('a')).toHaveCount(6);
+   await summary.focus();await summary.press('Enter');await expect(group.locator('a')).toHaveCount(8);
    for(const item of registry){
     const href=item.url+(item.localized?'?lang='+lang:'');
     await expect(group.locator('[data-mirror-link="'+item.key+'"]')).toHaveAttribute('href',href);

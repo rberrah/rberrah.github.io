@@ -187,7 +187,7 @@ document.addEventListener('click',e=>{
  }}
  if(!url)return;e.preventDefault();navigate(url);
 });
-document.addEventListener('click',e=>{const shell=$('shell-header');if(!shell.contains(e.target)){shell.querySelectorAll('details[open]').forEach(x=>x.open=false);shell.querySelector('#mirror-nav')?.classList.remove('open');shell.querySelector('[data-mirror-action="menu"]')?.setAttribute('aria-expanded','false')}});
+document.addEventListener('click',e=>{const shell=$('shell-header');if(!e.composedPath().includes(shell)){shell.querySelectorAll('details[open]').forEach(x=>x.open=false);shell.querySelector('#mirror-nav')?.classList.remove('open');shell.querySelector('[data-mirror-action="menu"]')?.setAttribute('aria-expanded','false')}});
 window.addEventListener('popstate',()=>{lang=resolveLanguage({search:location.search,stored:read(PREFS.language)});render();focusRoute()});
 window.addEventListener('hashchange',()=>{if(location.hash==='#main-content'||focusCourseAnchor(location.hash))return;render();focusRoute()});
 function normalizeInternalLinks(){for(const a of $('main-content').querySelectorAll('a[href^="#"]')){const url=aihContextHref(a.getAttribute('href'),lang,a.closest('.card[id]')?.id);if(url)a.setAttribute('href',url)}}

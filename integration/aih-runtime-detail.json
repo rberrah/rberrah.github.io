@@ -315,9 +315,9 @@
     "size": 1386
   },
   "src/app.mjs": {
-    "git": "d128d0e07abd7fe17655e7e6fac1af88ded3fe06",
-    "sha256": "dc7abd49afd7ac1174bd204cb6a851d151fb0fa9422ba52d0ab45e2325d7a247",
-    "size": 46502
+    "git": "a0efdeac2cdfed0e24322c51fe37bf320fa1f5c4",
+    "sha256": "b708db32e047d8bdd391969953dffa9dd69c1b4b00eba9b0b99ff5b262fb737a",
+    "size": 46510
   },
   "src/boost-workshop.mjs": {
     "git": "0bf6cf38c13d43d4f34a675e3694ceb956e85813",
