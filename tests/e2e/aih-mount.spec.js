@@ -129,7 +129,11 @@ test('AIH legacy links, interpretation state, CSV and storage fallbacks',async({
  await page.locator('#ij-scale').selectOption('3');
  const lesson=page.locator('#interpret-game a[href^="/aih/chapitres/"]').first();
  const href=await lesson.getAttribute('href');const id=href.split('/')[3];
- await lesson.click();await expect(page.locator('#'+id)).toBeFocused();
+ await lesson.click();await expect(page).toHaveURL(new URL(href,page.url()).href);
+ // The redesigned route focuses its visible heading, not the enclosing article.
+ const heading=page.locator('#'+id+' h1');
+ await expect(heading).toBeVisible();await expect(heading).toBeFocused();
+ await expect.poll(()=>heading.evaluate(h=>h.getBoundingClientRect().top>=document.querySelector('#shell-header').getBoundingClientRect().bottom-1),{message:'Focused chapter heading clears sticky shell'}).toBe(true);
  await page.locator('main a[href="/aih/game/interpretation/?lang=en"]').first().click();
  await expect(page.locator('#ij-scale')).toHaveValue('3');
  await page.goBack();await expect(page.locator('#'+id)).toBeVisible();
