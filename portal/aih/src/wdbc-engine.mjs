@@ -1,7 +1,8 @@
 import {WDBC_ROWS} from './wdbc-data.mjs';
 import {rng,fit,sigmoid,metrics,bins,roc,auc} from './model.mjs';
+import {ensembleSplitSearch} from './ensemble.mjs';
 import {auditCalibration,pairedBrierCI} from './journeys.mjs';
-export const WDBC_FAMILIES=['radius','radius-texture','three'];
+export const WDBC_FAMILIES=['radius','radius-texture','three','tree-2','tree-5'];
 const vars={radius:[0],'radius-texture':[0,1],three:[0,1,2],leak:[0,1,2,3]};
 const wMean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 export function wdbcSplit(seed=20261129){
@@ -13,6 +14,7 @@ export function wdbcSplit(seed=20261129){
  return out;
 }
 export function wdbcFit(rows,family){
+ if(['tree-2','tree-5'].includes(family)){const tree=wdbcTree(rows,Number(family.slice(-1))),predict=r=>wdbcTreePath(tree,r.x).p;return {family,tree,w:[],centers:[],scales:[],predict,score:r=>{const p=predict(r);return Math.log(p/(1-p));}};}
  if(!Object.hasOwn(vars,family))throw Error('family');
  // Leak demonstration intentionally copies the target into a feature; never eligible for final evaluation.
  const value=(r,i)=>i===3?r.y:r.x[i];
@@ -23,12 +25,12 @@ export function wdbcFit(rows,family){
  return {family,centers,scales,w,score,predict:r=>sigmoid(score(r))};
 }
 function wEval(rows,predict,t=.3){const y=rows.map(r=>r.y),p=rows.map(predict);return {y,p,m:metrics(y,p,t),bins:bins(y,p,5),roc:roc(y,p)};}
-export function wdbcPreview(){const {train,validation}=wdbcSplit(),p=wMean(train.map(r=>r.y));return {train,validation,baseline:wEval(validation,()=>p).m,models:WDBC_FAMILIES.map(family=>{const m=wdbcFit(train,family);return {family,w:m.w,centers:m.centers,scales:m.scales,train:wEval(train,m.predict).m,validation:wEval(validation,m.predict).m,validationCurve:wEval(validation,m.predict).roc,validationBins:wEval(validation,m.predict).bins};})};}
+export function wdbcPreview(){const {train,validation}=wdbcSplit(),p=wMean(train.map(r=>r.y));return {train,validation,baseline:wEval(validation,()=>p).m,models:WDBC_FAMILIES.map(family=>{const m=wdbcFit(train,family);return {family,tree:m.tree,w:m.w,centers:m.centers,scales:m.scales,train:wEval(train,m.predict).m,validation:wEval(validation,m.predict).m,validationCurve:wEval(validation,m.predict).roc,validationBins:wEval(validation,m.predict).bins,validationPredictions:validation.map(m.predict)};})};}
 export function wdbcLeak(){const {train,validation}=wdbcSplit(),m=wdbcFit(train,'leak');return wEval(validation,m.predict).m;}
 export function wdbcFinal(family,threshold=.3){
  if(!WDBC_FAMILIES.includes(family)||![.1,.3,.5,.7].includes(threshold))throw Error('protocol');
  const {train,validation,test}=wdbcSplit(),dev=[...train,...validation],model=wdbcFit(dev,family),p=wMean(dev.map(r=>r.y)),result=wEval(test,model.predict,threshold),ref=wEval(test,()=>p,threshold);
- return {...result,ref:ref.m,ci:pairedBrierCI(result.y,result.p,ref.p,1000,219),cal:auditCalibration(result.y,test.map(model.score)),family,threshold,devIds:dev.map(r=>r.id),testIds:test.map(r=>r.id),w:model.w,centers:model.centers,scales:model.scales};
+ return {...result,ref:ref.m,ci:pairedBrierCI(result.y,result.p,ref.p,1000,219),cal:auditCalibration(result.y,test.map(model.score)),family,threshold,devIds:dev.map(r=>r.id),testIds:test.map(r=>r.id),w:model.w,centers:model.centers,scales:model.scales,tree:model.tree};
 }
 
 // All exploratory statistics use the training set; common histogram edges across classes.
@@ -45,6 +47,7 @@ export function wdbcEDA(rows,feature){
 }
 export function wdbcExplain(model,row){
  if(!WDBC_FAMILIES.includes(model.family))throw Error('family');
+ if(model.tree)return wdbcTreePath(model.tree,row.x);
  const terms=vars[model.family].map((feature,i)=>{const raw=row.x[feature],z=(raw-model.centers[i])/model.scales[i],coefficient=model.w[i+1];return {feature,raw,center:model.centers[i],scale:model.scales[i],z,coefficient,contribution:z*coefficient};});
  const score=model.w[0]+terms.reduce((s,t)=>s+t.contribution,0);
  return {id:row.id,intercept:model.w[0],terms,score,p:sigmoid(score)};
@@ -69,12 +72,40 @@ export function wdbcReproductionScript(family,threshold){
  'const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);',
  'const sigmoid='+sigmoid.toString()+';',
  'const wMean='+wMean.toString()+';',
+ 'const ensMean=wMean;',
+ ...[ensembleSplitSearch,wdbcTree,wdbcTreePath].map(f=>f.toString()),
  ...[rng,fit,auc,metrics,wdbcSplit,wdbcFit].map(f=>f.toString()),
  'const {train,validation,test}=wdbcSplit(20261129);',
  'const family='+JSON.stringify(family)+',threshold='+threshold+';',
  'const dev=[...train,...validation],m=wdbcFit(dev,family),y=test.map(r=>r.y),p=test.map(m.predict);',
  'const ref=wMean(dev.map(r=>r.y));',
- 'console.log(JSON.stringify({family,threshold,n:test.length,centers:m.centers,scales:m.scales,coefficients:m.w,metrics:metrics(y,p,threshold),baseline:metrics(y,y.map(()=>ref),threshold)},null,2));',
+ 'console.log(JSON.stringify({family,threshold,n:test.length,centers:m.centers,scales:m.scales,coefficients:m.w,tree:m.tree,metrics:metrics(y,p,threshold),baseline:metrics(y,y.map(()=>ref),threshold)},null,2));',
  '// Calibration and bootstrap are in the separate JSON report; this script reproduces fit and primary metrics.'
  ].join('\n');
+}
+
+/** Validation-only decision trade-off. Hypothetical costs, not clinical utility. */
+export function wdbcThresholdTradeoff(y,p){
+ if(!Array.isArray(y)||!Array.isArray(p)||!y.length||y.length!==p.length||!y.every(v=>v===0||v===1)||!p.every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw new RangeError('Invalid validation predictions');
+ return [.1,.3,.5,.7].map(threshold=>{
+  let tp=0,tn=0,fp=0,fn=0;
+  y.forEach((v,i)=>{if(v===1){if(p[i]>=threshold)tp++;else fn++;}else if(p[i]>=threshold)fp++;else tn++;});
+  return {threshold,tp,tn,fp,fn,sensitivity:tp+fn?tp/(tp+fn):null,specificity:tn+fp?tn/(tn+fp):null,equalCost:fp+fn,missCost5:fp+5*fn};
+ });
+}
+
+// Greedy CART on all three original features; minimum leaf 12, add-one smoothing.
+// Split search is the same exact SSE/Gini-equivalent search as the ensemble workshop.
+export function wdbcTree(rows,depth){
+ const n=rows.length,positive=rows.reduce((s,r)=>s+r.y,0),p=(positive+1)/(n+2),node={n,positive,p};
+ if(depth===0||n<24)return node;
+ const {best,gain}=ensembleSplitSearch(rows,[0,1,2],12);
+ if(!best)return node;
+ const left=rows.filter(r=>r.x[best.j]<=best.cut),right=rows.filter(r=>r.x[best.j]>best.cut);
+ return {...node,...best,gain,left:wdbcTree(left,depth-1),right:wdbcTree(right,depth-1)};
+}
+export function wdbcTreePath(tree,x){
+ const path=[];let node=tree;
+ while(node.left){const left=x[node.j]<=node.cut;path.push({feature:node.j,raw:x[node.j],cut:node.cut,left,n:node.n,positive:node.positive,gain:node.gain});node=left?node.left:node.right;}
+ return {path,n:node.n,positive:node.positive,p:node.p};
 }

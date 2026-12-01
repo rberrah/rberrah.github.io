@@ -34,7 +34,7 @@ export function neuralCreate({seed=NN_SEED,scenario='interaction',width=4,activa
 function neuralRecord(s){s.history.push({epoch:s.epoch,train:neuralEvaluate(s.w,s.data.train,s.activation).loss,validation:neuralEvaluate(s.w,s.data.validation,s.activation).loss});}
 export function neuralAdvance(s,steps){
  if(!Number.isInteger(steps)||steps<1||s.epoch+steps>2000)throw new RangeError('Invalid training budget');
- for(let k=0;k<steps;k++){const {g}=neuralLossGradient(s.w,s.data.train,s.activation,s.lambda);const next=s.w.map((v,j)=>v-s.rate*g[j]);if(!next.every(Number.isFinite))throw new Error('Nonfinite update');s.w=next;s.epoch++;if(s.epoch%25===0||k===steps-1)neuralRecord(s);}return s;
+ for(let k=0;k<steps;k++){const before=s.w;const {g,loss}=neuralLossGradient(before,s.data.train,s.activation,s.lambda);const next=before.map((v,j)=>v-s.rate*g[j]);if(!next.every(Number.isFinite))throw new Error('Nonfinite update');if(k===steps-1)s.lastUpdate={epoch:s.epoch+1,before:before.slice(),after:next.slice(),gradient:g.slice(),lossBefore:loss};s.w=next;s.epoch++;if(s.epoch%25===0||k===steps-1)neuralRecord(s);}return s;
 }
 export function neuralBaseline(s,rows){const p=rows.map(r=>sigmoid(s.baseline[0]+s.baseline[1]*r.x[0]+s.baseline[2]*r.x[1]));return metrics(rows.map(r=>r.y),p);}
 
@@ -43,4 +43,16 @@ export function neuralBackpropProbe(w,x,y,activation='tanh'){
  if(![0,1].includes(y)||x.length!==2||!x.every(Number.isFinite))throw RangeError('Invalid probe');
  const f=neuralForward(w,x,activation),delta=f.p-y;
  return {...f,y,delta,loss:nnBce(f.score,y),units:f.h.map((h,j)=>{const deriv=nnDerivative(f.z[j],h,activation),hiddenDelta=delta*w[4*j+3]*deriv;return {j,h,z:f.z[j],deriv,hiddenDelta,grad:[hiddenDelta*x[0],hiddenDelta*x[1],hiddenDelta,delta*h]};}),gradient:neuralLossGradient(w,[{x,y}],activation,0).g};
+}
+
+/** Trace the last actual full-batch update, or preview the first without mutating state. */
+export function neuralUpdateTrace(s){
+ const actual=s.lastUpdate!=null,before=actual?s.lastUpdate.before:s.w;
+ const base=neuralLossGradient(before,s.data.train,s.activation,0);
+ const total=actual?s.lastUpdate.gradient:neuralLossGradient(before,s.data.train,s.activation,s.lambda).g;
+ const after=actual?s.lastUpdate.after:before.map((v,j)=>v-s.rate*total[j]);
+ const lossBefore=actual?s.lastUpdate.lossBefore:neuralLossGradient(before,s.data.train,s.activation,s.lambda).loss;
+ const lossAfter=neuralLossGradient(after,s.data.train,s.activation,s.lambda).loss;
+ const weights=before.map((v,j)=>({j,before:v,dataGradient:base.g[j],penalty: j===before.length-1||j%4===2?0:s.lambda*v,gradient:total[j],delta:after[j]-v,after:after[j]}));
+ return {actual,epoch:actual?s.lastUpdate.epoch:s.epoch+1,lossBefore,lossAfter,weights};
 }

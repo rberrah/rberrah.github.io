@@ -25,3 +25,24 @@ export function importanceExperiment({seed=IMP_SEED,rho=.95}={}){
  const {train,test}=importanceData(seed,rho),w=fit(train.map(r=>[1,...r.x]),train.map(r=>r.y)),predict=x=>importancePredict(w,x),p=test.map(r=>predict(r.x));
  return {train,test,w,summary:metrics(test.map(r=>r.y),p),importance:[[0],[1],[2],[0,1]].map(cols=>permutationBrier(test,predict,cols,seed+7)),background:train.map(r=>r.x)};
 }
+
+/** Three different questions under the known synthetic generator:
+ * PDP: replace one model input, keep other inputs fixed on the empirical train background.
+ * Observational: average true risk conditional on Xj=x (normal quadrature).
+ * Causal: do(Xj=x) in the known structural generator X1=Z, X2=rho Z+sqrt(1-rho²)E.
+ * Conditional curves are oracle expectations, not estimates from patients.
+ */
+export function importanceMechanism(w,background,rho,feature){
+ if(![0,1,2].includes(feature)||!Number.isFinite(rho)||rho<0||rho>1||w.length!==4||!w.every(Number.isFinite)||!background.length||background.some(r=>r.length!==3||!r.every(Number.isFinite)))throw new RangeError('Invalid mechanism');
+ const oracle=z=>sigmoid(-.5+2*z);
+ // Deterministic normalized midpoint quadrature of standard normal on [-8,8].
+ const nodes=Array.from({length:320},(_,i)=>-8+(i+.5)*.05),density=nodes.map(z=>Math.exp(-z*z/2)),den=density.reduce((s,v)=>s+v,0);
+ const expect=(mu,sd)=>nodes.reduce((s,z,i)=>s+density[i]*oracle(mu+sd*z),0)/den;
+ const marginal=expect(0,1);
+ return Array.from({length:49},(_,i)=>{const x=-3+i/8;
+ const pdp=impMean(background.map(row=>importancePredict(w,row.map((v,j)=>j===feature?x:v))));
+ const observed=feature===0?oracle(x):feature===1?expect(rho*x,Math.sqrt(1-rho*rho)):marginal;
+ const causal=feature===0?oracle(x):marginal;
+ return {x,pdp,observed,causal};
+ });
+}

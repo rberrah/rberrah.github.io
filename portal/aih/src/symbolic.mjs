@@ -26,3 +26,37 @@ export function symbolicSearch(settings={}){
 }
 export function symbolicSelect(search,penalty=.005){if(![0,.001,.005,.02,.1].includes(penalty))throw new RangeError('Invalid penalty');return search.rows.slice().sort((a,b)=>a.validationRMSE+penalty*a.complexity-b.validationRMSE-penalty*b.complexity||a.complexity-b.complexity||a.id.localeCompare(b.id))[0];}
 export function symbolicEvaluate(search,id){const c=search.rows.find(r=>r.id===id);if(!c)throw new RangeError('Unknown candidate');return {candidate:c,testRMSE:symbolicRMSE(c,search.data.test),extraRMSE:symbolicRMSE(c,search.data.extra),baselineRMSE:symbolicRMSE(search.rows[0],search.data.test)};}
+
+// Synthetic IV one-compartment teaching case. Known V=40 L, time h, dose mg.
+// The gray-box has a fixed tanh feature and a learned positive log-rate mapping.
+// It is a small hybrid model, not a deep neural network, PINN or clinical tool.
+export function grayboxTruth(d,t,z,scenario='linear'){
+ const doseFactor=scenario==='dose-dependent'?1+.6*(d/100-1):1;
+ const k=Math.exp(-.4+.65*Math.tanh(2*z))*doseFactor/12;
+ return d/40*Math.exp(-k*t);
+}
+export function grayboxPredict(w,d,t,z,family){
+ const h=Math.tanh(2*z),s=t/12;
+ return family==='gray'?Math.log(d/40)-s*Math.exp(w[0]+w[1]*h):w[0]+w[1]*(d/100-1)+w[2]*s+w[3]*s*h;
+}
+export function grayboxFit(rows,family){
+ if(!['gray','empirical'].includes(family)||!rows.length)throw RangeError('family');
+ const w=family==='gray'?[0,0]:[0,0,0,0],rate=family==='gray'?.12:.35;
+ const iterations=family==='gray'?700:2000;
+ for(let k=0;k<iterations;k++){
+  const g=w.map(()=>0);
+  for(const {d,t,z,logC} of rows){const h=Math.tanh(2*z),s=t/12,err=grayboxPredict(w,d,t,z,family)-logC,deriv=family==='gray'?[-s*Math.exp(w[0]+w[1]*h),-s*h*Math.exp(w[0]+w[1]*h)]:[1,d/100-1,s,s*h];for(let j=0;j<w.length;j++)g[j]+=err*deriv[j]/rows.length;}
+  for(let j=0;j<w.length;j++)w[j]-=rate*g[j];
+ }
+ if(!w.every(Number.isFinite))throw Error('Nonfinite fit');
+ return w;
+}
+export function grayboxExperiment({scenario='linear',noise=.05,seed=SYMBOLIC_SEED}={}){
+ if(!['linear','dose-dependent'].includes(scenario)||![0,.05,.15].includes(noise)||!Number.isInteger(seed))throw RangeError('scenario');
+ const r=symRng(seed),normal=()=>Math.sqrt(-2*Math.log(Math.max(r(),1e-12)))*Math.cos(2*Math.PI*r());
+ const make=(n,lo,hi)=>Array.from({length:n},()=>{const d=lo+(hi-lo)*r(),t=.5+11.5*r(),z=2*r()-1,logC=Math.log(grayboxTruth(d,t,z,scenario))+noise*normal();return {d,t,z,logC};});
+ const train=make(180,80,120),validation=make(100,80,120),extra=[...make(100,40,60),...make(100,180,200)];
+ const rmse=(rows,w,family)=>Math.sqrt(rows.reduce((s,r)=>s+(grayboxPredict(w,r.d,r.t,r.z,family)-r.logC)**2,0)/rows.length);
+ const models=['gray','empirical'].map(family=>{const w=grayboxFit(train,family);return {family,w,trainRMSE:rmse(train,w,family),validationRMSE:rmse(validation,w,family),extraRMSE:rmse(extra,w,family)}});
+ return {scenario,train,validation,extra,models};
+}

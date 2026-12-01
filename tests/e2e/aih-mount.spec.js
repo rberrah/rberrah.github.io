@@ -129,7 +129,11 @@ test('AIH legacy links, interpretation state, CSV and storage fallbacks',async({
  await page.locator('#ij-scale').selectOption('3');
  const lesson=page.locator('#interpret-game a[href^="/aih/chapitres/"]').first();
  const href=await lesson.getAttribute('href');const id=href.split('/')[3];
- await lesson.click();await expect(page.locator('#'+id)).toBeFocused();
+ await lesson.click();await expect(page).toHaveURL(new URL(href,page.url()).href);
+ // The redesigned route focuses its visible heading, not the enclosing article.
+ const heading=page.locator('#'+id+' h1');
+ await expect(heading).toBeVisible();await expect(heading).toBeFocused();
+ await expect.poll(()=>heading.evaluate(h=>h.getBoundingClientRect().top>=document.querySelector('#shell-header').getBoundingClientRect().bottom-1),{message:'Focused chapter heading clears sticky shell'}).toBe(true);
  await page.locator('main a[href="/aih/game/interpretation/?lang=en"]').first().click();
  await expect(page.locator('#ij-scale')).toHaveValue('3');
  await page.goBack();await expect(page.locator('#'+id)).toBeVisible();
@@ -239,4 +243,22 @@ test('AIH remaining guided journeys retain scientific choices and final locks',a
  await expect(page.locator('#development-game').getByText('Rapport final',{exact:true})).toBeVisible();await expect(page.locator('#dg-family')).toHaveCount(0);
  await pilotStage(page,testInfo,'game/development/','fr','synthetic-final');await page.locator('#dg-reset').click();
  expect(errors).toEqual([]);
+});
+
+
+// Exact targets reported by the production WCAG 2.2 audit (run 46473417900).
+for(const width of [320,390])test('AIH course return target mobile '+width,async({page},testInfo)=>{
+ test.setTimeout(180000);await page.setViewportSize({width,height:900});
+ for(const id of ['regression-lab','neural-module','ensemble-module','calibration-audit'])for(const lang of ['fr','en'])for(const theme of ['light','dark']){
+  const route='chapitres/'+id+'/';await direct(page,route,lang);
+  await expect.poll(()=>page.evaluate(()=>{const h=document.querySelector('main h1'),header=document.querySelector('#shell-header');return !!h&&!!header&&h.getBoundingClientRect().top>=header.getBoundingClientRect().bottom-1;}),{message:'Course heading clears sticky shell'}).toBe(true);
+  await setTheme(page,theme);
+  const link=page.locator('main > p > a[href="/aih/chapitres/?lang='+lang+'"]');
+  await expect(link).toHaveCount(1);await expect(link).toBeVisible();
+  const bounds=await link.boundingBox();expect(bounds?.height,id+' '+lang+' '+theme).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('.aih-learning-guide a').first()).toBeVisible();
+  const axe=await new AxeBuilder({page}).include('main').withRules(['target-size']).analyze();
+  await testInfo.attach(id+'-'+lang+'-'+theme+'-targets',{body:JSON.stringify(axe.violations,null,2),contentType:'application/json'});
+  expect(axe.violations,id+' '+lang+' '+theme).toEqual([]);
+ }
 });

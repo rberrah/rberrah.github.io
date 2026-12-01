@@ -27,7 +27,7 @@ import {journeyRoute,courseLink,addGameCourseLinks,mountInterpretationGame,mount
 import {ecosystemLinks} from './ecosystem.mjs';
 import {ecosystemMenu,portalLink,explicitLanguageUrl,objectiveMenu,resourceMenu,wireNavigation} from './navigation.mjs';
 import {editionMarkup} from './edition.mjs';
-import {AIH_BASE,AIH_TOOLS,AIH_LABS,aihRoute,aihHref,aihLegacy,aihTitle,aihHeader,aihHome,aihCatalogue,aihNews,aihContextHref,wireMirrorHeader} from './mirror-aih.mjs';
+import {AIH_BASE,AIH_TOOLS,AIH_LABS,aihRoute,aihHref,aihLegacy,aihTitle,aihHeader,aihHome,aihCatalogue,aihNews,aihContextHref,aihLearningLinks,wireMirrorHeader} from './mirror-aih.mjs';
 const $=id=>document.getElementById(id);
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -69,22 +69,43 @@ function applyPrefs(){
  releaseHeaderCleanup=wireMirrorHeader($('shell-header'),{onLanguage:value=>{lang=value;save(PREFS.language,lang);history.replaceState(null,'',explicitLanguageUrl(location.href,lang));render();document.querySelector('[data-mirror-language="'+lang+'"]').focus()},onTheme:value=>{theme=value;save(PREFS.theme,theme);applyPrefs();document.querySelector('[data-mirror-action="theme"]').focus()}});
  $('footer').innerHTML=tr('Version pédagogique · données simulées et étude publique identifiée. ','Educational version · simulated data and identified public study. ')+'<p>Racym Berrah · AIH Explain</p>'+'<div role="navigation" aria-label="'+tr('Écosystème','Ecosystem')+'">'+ecosystemLinks(lang).map(e=>'<a data-ecosystem="'+e.key+'" href="'+e.url+'">'+e.label+'</a>').join(' · ')+'</div><a href="/aih/NOTICE.txt">'+tr('Mentions et licences','Notices and licenses')+'</a> · '+portalLink(lang)+'<p class="mirror-disclaimer" role="note">'+tr('Usage pédagogique uniquement. Aucune recommandation clinique.','Educational use only. No clinical recommendations.')+'</p>';
 }
-function focusRoute(){if(focusCourseAnchor(location.hash))return;const route=currentRoute(),id=route.section,el=route.page==='learn'&&['regression-lab','neural-module','ensemble-module','calibration-audit'].includes(id)?($('main-content').querySelector('.aih-chapter h1')||$('main-content')):id?($(id)||$('main-content')):$('main-content');el.setAttribute('tabindex','-1');el.focus();el.scrollIntoView({block:'start'});}
+function focusRoute(){if(focusCourseAnchor(location.hash))return;const route=currentRoute(),id=route.section,el=route.page==='learn'&&['regression-lab','neural-module','ensemble-module','calibration-audit'].includes(id)?($('main-content').querySelector('.aih-chapter h1')||$('main-content')):id?($('main-content').querySelector('h1')||$(id)||$('main-content')):$('main-content');el.setAttribute('tabindex','-1');el.focus();el.scrollIntoView({block:'start'});}
 function backLink(page){return '<p><a href="'+aihHref({page},lang)+'">'+tr('← Retour au catalogue','← Back to catalogue')+'</a></p>'}
-function showLesson(section){const el=$(section);if(!el)throw Error('Lesson missing '+section);const h=el.querySelector('h2');if(h){const h1=document.createElement('h1');h1.textContent=h.textContent;h.replaceWith(h1)}$('main-content').innerHTML=backLink('learn');$('main-content').append(el);const p=document.createElement('p');p.innerHTML='<a href="'+aihHref({page:'game'},lang)+'">'+tr('Reprendre le Game','Resume Game')+'</a> · <a href="'+aihHref({page:'game-interpret'},lang)+'">'+tr('Reprendre l’interprétation','Resume interpretation')+'</a>';el.after(p);const links=[];for(const [page,ids] of [['tools',AIH_TOOLS],['explore',AIH_LABS]]){const target=ids.includes(section)?section:section.startsWith('clinical-')?'clinical-prediction':null;if(target)links.push('<a href="'+aihHref({page,section:target},lang)+'">'+(page==='tools'?tr('Outil associé','Related tool'):tr('Laboratoire associé','Related laboratory'))+'</a>')}if(links.length)p.insertAdjacentHTML('afterend','<p>'+links.join(' · ')+'</p>');}
+function showLesson(section){const el=$(section);if(!el)throw Error('Lesson missing '+section);const h=el.querySelector('h2');if(h){const h1=document.createElement('h1');h1.textContent=h.textContent;h.replaceWith(h1)}$('main-content').innerHTML=backLink('learn');$('main-content').append(el);}
+function learningGuide(section){
+ const links=aihLearningLinks(section,lang),main=$('main-content'),heading=main.querySelector('h1');
+ if(!heading)return;
+ const html='<nav class="aih-learning-guide" aria-label="'+tr('Activités associées','Related activities')+'">'+links.map(({href,label,kind})=>'<a class="'+(kind==='lab'?'aih-guide-main':'')+'" href="'+href+'">'+label+'</a>').join('')+'</nav>';
+ if(links.length)heading.insertAdjacentHTML('afterend',html);
+}
+const LAB_SECTIONS={
+ 'regression-lab':[['optimization-workbench','Optimisation','Optimization'],['regression-lab','Régression','Regression']],
+ 'ensemble-module':[['tree-workbench','Arbre et bootstrap','Tree and bootstrap'],['boost-workbench','Boosting','Boosting'],['ensemble-module','Comparaison','Comparison']],
+ 'pmx-bridges':[['bridge-svm','SVM','SVM'],['attention-trace','Attention calculée','Computed attention'],['bridge-simple-attention','Exemple simplifié','Simplified example']],
+ 'importance-module':[['importance-module','Permutation et Shapley','Permutation and Shapley'],['importance-mechanism','Association et causalité','Association and causality']],
+ 'symbolic-module':[['symbolic-module','Recherche d’équations','Equation search'],['graybox-pk','Gray-box PK','PK gray-box']],
+ 'neural-module':[['neural-module','Entraîner le réseau','Train the network'],['nn-results','Résultats et poids','Results and weights']]
+};
+function labGuide(section){
+ const parts=LAB_SECTIONS[section]||[],lesson=section==='clinical-prediction'?'clinical-calibration':section;
+ const links=parts.filter(([id])=>$(id)).map(([id,fr,en])=>'<a href="#'+id+'">'+tr(fr,en)+'</a>');
+ const course=section==='repeated-lab'?'clinical-split':lesson;
+ $('main-content').insertAdjacentHTML('beforeend','<p class="aih-lab-course"><a href="'+aihHref({page:'learn',section:course},lang)+'">'+tr('Cours associé','Related lesson')+'</a></p>');
+ if(links.length>1)$('main-content').querySelector('h1')?.insertAdjacentHTML('afterend','<nav class="aih-lab-jumps" aria-label="'+tr('Étapes de l’atelier','Workshop sections')+'">'+links.join('')+'</nav>');
+}
 function labSection(page,section){
- if(page==='tools'&&section==='neural-module'){$('main-content').innerHTML=backLink(page)+head('TOOLS',tr('Laboratoire neuronal','Neural laboratory'),tr('Entraîner, inspecter et diagnostiquer un réseau.','Train, inspect and diagnose a network.'));mountNeural($('main-content'),lang,'tools');return;}
- if(page==='tools'){if(section==='clinical-prediction'){$('main-content').innerHTML=backLink(page)+head('TOOLS',tr('Audit de prédictions','Prediction audit'),tr('Analyse de vos résultats, localement.','Analyze your own results, locally.'));mountPredictionAudit($('main-content'),lang);}else{$('main-content').innerHTML=backLink(page)+head('EXPLORE',aihTitle(section,lang),tr('Cette simulation appartient aux laboratoires.','This simulation belongs in laboratories.'))+'<p><a class="mirror-btn mirror-primary" href="'+aihHref({page:'explore',section},lang)+'">'+tr('Ouvrir le laboratoire','Open laboratory')+'</a></p>';}return;}
- if(section==='clinical-prediction'){lab(page);$('main-content').insertAdjacentHTML('afterbegin',backLink(page));return}
+ if(page==='tools'&&section==='neural-module'){$('main-content').innerHTML=backLink(page)+head('TOOLS',tr('Laboratoire neuronal','Neural laboratory'),tr('Entraîner, inspecter et diagnostiquer un réseau.','Train, inspect and diagnose a network.'));mountNeural($('main-content'),lang,'tools');labGuide(section);return;}
+ if(page==='tools'){if(section==='clinical-prediction'){$('main-content').innerHTML=backLink(page)+head('TOOLS',tr('Audit de prédictions','Prediction audit'),tr('Analyse de vos résultats, localement.','Analyze your own results, locally.'));mountPredictionAudit($('main-content'),lang);labGuide(section);}else{$('main-content').innerHTML=backLink(page)+head('EXPLORE',aihTitle(section,lang),tr('Cette simulation appartient aux laboratoires.','This simulation belongs in laboratories.'))+'<p><a class="mirror-btn mirror-primary" href="'+aihHref({page:'explore',section},lang)+'">'+tr('Ouvrir le laboratoire','Open laboratory')+'</a></p>';}return;}
+ if(section==='clinical-prediction'){lab(page);$('main-content').insertAdjacentHTML('afterbegin',backLink(page));labGuide(section);return}
  const mounts={'selection-module':mountSelection,'ensemble-module':mountEnsemble,'calibration-audit':(parent,lang)=>mountCalibrationMechanism(parent,lang,'calibration-audit'),'split-audit':mountSplitAudit,'pmx-bridges':mountPmxBridges,'neural-module':mountNeural,'importance-module':mountImportance,'causal-module':mountCausal,'causal-paths':mountCausalPaths,'symbolic-module':mountSymbolic,'unsupervised-module':mountUnsupervised,'rmt-module':mountRmt,'repeated-lab':mountRepeated,'regression-lab':mountRegression,'validation-module':mountValidation};
- $('main-content').innerHTML=backLink(page)+'<h1>'+aihTitle(section,lang)+'</h1>';if(section==='regression-lab')mountOptimization($('main-content'),lang);if(section==='ensemble-module'){mountTreeWorkshop($('main-content'),lang);mountBoostWorkshop($('main-content'),lang);}mounts[section]($('main-content'),lang,page);
+ $('main-content').innerHTML=backLink(page)+'<h1>'+aihTitle(section,lang)+'</h1>';if(section==='regression-lab')mountOptimization($('main-content'),lang);if(section==='ensemble-module'){mountTreeWorkshop($('main-content'),lang);mountBoostWorkshop($('main-content'),lang);}mounts[section]($('main-content'),lang,page);labGuide(section);
 }
 function updateRouteHead(route){
  const canonical='https://rberrah.github.io'+aihHref(route,'fr').split('?')[0];document.querySelector('link[rel=canonical]').href=canonical;
  for(const el of document.querySelectorAll('link[rel=alternate][hreflang]'))el.href=canonical+(el.hreflang==='x-default'?'':'?lang='+el.hreflang);
 }
 function navigate(url){history.pushState(null,'',url);render();normalizeInternalLinks();focusRoute()}
-function render(){
+function renderPage(){
  applyPrefs();const route=currentRoute(),id=route.page;$('main-content').dataset.page=id;updateRouteHead(route);
  document.title='AIH Explain · '+(route.section?aihTitle(route.section,lang):LABELS[id]?.[lang]??(id==='news'?tr('Actualités','What’s new'):tr('IA en santé','AI in Health')));
  if(id==='home')$('main-content').innerHTML=aihHome(lang)+editionMarkup(lang).replace('./NOTICE.txt','/aih/NOTICE.txt');
@@ -95,21 +116,16 @@ function render(){
  if(id==='learn'&&route.section==='neural-module'){$('main-content').innerHTML=backLink('learn')+neuralLesson(lang);mountNeural($('nn-embedded'),lang,'tools');return;}
  if(id==='learn'&&route.section==='regression-lab'){$('main-content').innerHTML=backLink('learn')+optimizationLesson(lang);mountOptimization($('opt-embedded'),lang);mountRegression($('reg-embedded'),lang,'explore');return;}
  if(id==='learn'&&route.section){const chapter=foundationMarkup(route.section,lang);if(chapter){$('main-content').innerHTML=backLink('learn')+chapter;if(['clinical-calibration','clinical-generalization'].includes(route.section))$('main-content').querySelector('article').insertAdjacentHTML('beforeend','<p><a href="/aih/chapitres/calibration-audit/?lang='+lang+'">'+tr('Atelier approfondi : calibration et incertitude','In-depth workshop: calibration and uncertainty')+'</a></p>');return;}}
- if(id==='learn')$('main-content').innerHTML=head('01 / '+LABELS.learn[lang],tr('Prédire, valider, calibrer','Predict, validate, calibrate'),tr('Un modèle de risque à 30 jours, à partir de données connues à l’admission.','A 30-day risk model using information available at admission.'))+notice()+'<div class="grid">'+[
- [tr('1. Définir la cible','1. Define the target'),tr('Classification binaire : Y=1 si l’événement fictif survient dans les 30 jours. Âge et marqueur sont standardisés (sans unité), groupe est binaire. Le risque générateur est logistique : z = −1,3 + 0,65 âge + 1,05 marqueur + 0,45 groupe. Les coefficients sont arbitraires.','Binary classification: Y=1 if the fictional event occurs within 30 days. Age and marker are standardized (unitless), group is binary. The generating logit is z = −1.3 + 0.65 age + 1.05 marker + 0.45 group. Coefficients are arbitrary.')],
- [tr('2. Apprendre un modèle','2. Fit a model'),tr('Régression logistique : p = 1/(1+exp(−z)), z = β₀ + Σβⱼxⱼ. Les coefficients sont ajustés sur 1 200 patients par descente de gradient, avec faible pénalisation L2 hors intercept. Le comparateur prédit la fréquence d’entraînement.','Logistic regression: p = 1/(1+exp(−z)), z = β₀ + Σβⱼxⱼ. Coefficients are fitted on 1,200 patients by gradient descent, with weak L2 regularization excluding the intercept. Baseline predicts training prevalence.')],
- [tr('3. Séparer les données','3. Separate data'),tr('1 200 entraînement, 600 calibration, 600 test. Aucun patient ne se répète. Dans les données longitudinales, partitionner par patient; pour un déploiement temporel, utiliser une coupure chronologique adaptée. Les transformations apprises appartiennent au train.','1,200 training, 600 calibration, 600 test. No repeated patients. For longitudinal data, split by patient; for temporal deployment, use an appropriate chronological split. Learned preprocessing belongs in training.')],
- [tr('4. Discriminer','4. Discriminate'),tr('AUROC = probabilité de mieux classer un cas qu’un non-cas, avec demi-crédit pour les ex æquo. La courbe ROC parcourt les seuils; l’AUROC ne mesure pas l’exactitude du risque.','AUROC = probability of ranking a case above a non-case, with half credit for ties. ROC varies thresholds; AUROC does not measure absolute risk accuracy.')],
- [tr('5. Calibrer','5. Calibrate'),tr('Comparer fréquence observée et probabilité moyenne par intervalle. Brier = moyenne de (p−Y)², plus faible est meilleur; il combine discrimination et calibration. Recalibration logistique : logit(p*) = a + b logit(p), ajustée uniquement sur le lot de calibration.','Compare observed frequency and mean predicted probability by bin. Brier = mean (p−Y)², lower is better; it combines discrimination and calibration. Logistic recalibration: logit(p*) = a + b logit(p), fitted only on calibration data.')],
- [tr('6. Généraliser','6. Generalize'),tr('Une variable disponible après l’événement crée une fuite de cible. Un changement de risque de base peut dégrader la calibration. Les métriques sur données simulées ne démontrent ni utilité clinique ni équité.','A post-event feature causes target leakage. A baseline-risk shift may degrade calibration. Simulated metrics demonstrate neither clinical utility nor fairness.')]
- ].map((a,i)=>'<article class="card" id="'+['clinical-target','clinical-fit','clinical-split','clinical-roc','clinical-calibration','clinical-generalization'][i]+'"><h2>'+a[0]+'</h2><p>'+a[1]+'</p></article>').join('')+'</div>'+related()+link('resources',tr('Références scientifiques','Scientific references'));
+ if(id==='learn'&&route.section){
+  const lessons={'selection-module':mountSelection,'validation-module':mountValidation,'split-audit':mountSplitAudit,'pmx-bridges':mountPmxBridges,'importance-module':mountImportance,'causal-module':mountCausal,'causal-paths':mountCausalPaths,'symbolic-module':mountSymbolic,'unsupervised-module':mountUnsupervised,'rmt-module':mountRmt,'interpretation-course':mountInterpretationLesson};
+  const mount=lessons[route.section];if(!mount)throw Error('Missing lesson '+route.section);
+  $('main-content').replaceChildren();mount($('main-content'),lang,'learn');showLesson(route.section);return;
+ }
  if(id==='game')game();
  if(id==='game-comparison')gameComparison();
  if(id==='game-development')gameDevelopment();
  if(id==='game-interpret'){$('main-content').innerHTML=head('GAME',tr('Interpréter les résultats','Interpret results'),tr('Une mission indépendante pour examiner les preuves et les limites.','An independent mission to inspect evidence and limitations.'))+notice();mountInterpretationGame($('main-content'),lang);}
  if(id==='practice')practice();
- if(id==='learn'){mountRegression($('main-content'),lang,'learn');mountSelection($('main-content'),lang,'learn');mountEnsemble($('main-content'),lang,'learn');mountValidation($('main-content'),lang,'learn');mountCalibration($('main-content'),lang,'learn');mountSplitAudit($('main-content'),lang,'learn');mountPmxBridges($('main-content'),lang,'learn');mountNeural($('main-content'),lang,'learn');mountImportance($('main-content'),lang,'learn');mountCausal($('main-content'),lang,'learn');mountCausalPaths($('main-content'),lang,'learn');mountSymbolic($('main-content'),lang,'learn');mountUnsupervised($('main-content'),lang,'learn');mountRmt($('main-content'),lang,'learn');mountInterpretationLesson($('main-content'),lang);const back=document.createElement('p');back.innerHTML='<a href="#game">'+tr('Reprendre le Game','Resume Game')+'</a> · <a href="#game-interpret">'+tr('Reprendre l’interprétation','Resume interpretation')+'</a>';const section=route.section;$('main-content').querySelector(section?'#'+section:'h1')?.after(back);}
- if(id==='learn'&&route.section)showLesson(route.section);
  if(id==='tools'||id==='explore'){if(route.section)labSection(id,route.section);else $('main-content').innerHTML=aihCatalogue(id,lang);}
  if(id==='resources')$('main-content').innerHTML=head('AIH Explain',tr('Ressources & limites','Resources & limitations'),tr('Méthodes de validation et de communication scientifique.','Validation and scientific reporting methods.'))+notice()+'<div class="card"><p><a href="https://doi.org/10.1136/bmj-2023-078378">TRIPOD+AI (2024)</a> — '+tr('recommandations de reporting, pas une certification.','reporting guidance, not certification.')+'</p><p><a href="https://doi.org/10.1186/s12916-019-1466-7">Van Calster et al. (2019)</a> — '+tr('calibration des modèles de risque.','calibration of risk models.')+'</p><p><a href="https://www.jmir.org/2016/12/e323/">Luo et al. (2016)</a> — '+tr('développement et reporting de modèles biomédicaux, prévention des fuites.','development and reporting of biomedical models, leakage prevention.')+'</p><p>'+tr('La simulation ne contient aucune donnée clinique ni estimation issue d’un travail de recherche. Les intervalles de calibration sont descriptifs, sans IC.','The simulation includes no clinical data or research-derived estimates. Calibration bins are descriptive, without confidence intervals.')+'</p></div>'+'<section class="card" id="extra-learning-resources"><h2>'+tr('Ressources pédagogiques complémentaires','Additional learning resources')+'</h2><p><a href="https://mlu-explain.github.io/">MLU-Explain</a> — '+tr('articles visuels et interactifs sur le machine learning (anglais).','visual interactive machine-learning articles (English).')+'</p><p><a href="https://mlu-explain.github.io/neural-networks/">'+tr('Réseaux neuronaux · MLU-Explain','Neural networks · MLU-Explain')+'</a></p><p><a href="https://nablab.tanguy-pauwels.fr/">NabLab — Pauwels ML</a> — '+tr('mathématiques du machine learning par manipulation et expérimentation (français).','machine-learning mathematics through hands-on exploration (French).')+'</p><p><a href="https://www.youtube.com/@Pauwels_ml">Pauwels ML (YouTube)</a> — '+tr('compléments vidéo francophones.','French-language video resources.')+'</p><p>'+tr('Ressources externes indépendantes ; elles ne valident pas cliniquement les simulations AIH.','Independent external resources; they do not clinically validate AIH simulations.')+'</p></section>'+related();
 }
@@ -171,7 +187,8 @@ function updateLab(){
 }
 // Local lesson headings are not legacy application routes.
 function focusCourseAnchor(hash){
- if(!/^#foundation-[0-3]$/.test(hash))return false;
+ const local=(LAB_SECTIONS[currentRoute().section]||[]).map(([id])=>'#'+id);
+ if(!/^#foundation-[0-3]$/.test(hash)&&!local.includes(hash))return false;
  const el=$('main-content').querySelector(hash);
  if(!el)return false;
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'});return true;
@@ -181,7 +198,7 @@ document.addEventListener('click',e=>{
  const href=a.getAttribute('href');
  if(focusCourseAnchor(href)){e.preventDefault();history.replaceState(null,'',location.pathname+location.search+href);return;}
  if(href==='#main-content'){e.preventDefault();$('main-content').focus();return}
- let url=href.startsWith('#')?aihContextHref(href,lang,a.closest('.card[id]')?.id):null;
+ let url=href.startsWith('#')?aihContextHref(href,lang,a.closest('.card[id]')?.id,currentRoute().section):null;
  if(href.startsWith(AIH_BASE)&&!href.endsWith('NOTICE.txt')){const u=new URL(href,location.origin);let r=aihRoute(u.pathname,u.hash);if(u.pathname===AIH_BASE||r.page!=='home'){
   if(r.page==='learn'&&!r.section&&u.hash)r=aihRoute(AIH_BASE,'#learn/'+u.hash.slice(1));url=aihHref(r,lang);
  }}
@@ -190,6 +207,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const shell=$('shell-header');if(!e.composedPath().includes(shell)){shell.querySelectorAll('details[open]').forEach(x=>x.open=false);shell.querySelector('#mirror-nav')?.classList.remove('open');shell.querySelector('[data-mirror-action="menu"]')?.setAttribute('aria-expanded','false')}});
 window.addEventListener('popstate',()=>{lang=resolveLanguage({search:location.search,stored:read(PREFS.language)});render();focusRoute()});
 window.addEventListener('hashchange',()=>{if(location.hash==='#main-content'||focusCourseAnchor(location.hash))return;render();focusRoute()});
-function normalizeInternalLinks(){for(const a of $('main-content').querySelectorAll('a[href^="#"]')){const url=aihContextHref(a.getAttribute('href'),lang,a.closest('.card[id]')?.id);if(url)a.setAttribute('href',url)}}
+function normalizeInternalLinks(){for(const a of $('main-content').querySelectorAll('a[href^="#"]')){const url=aihContextHref(a.getAttribute('href'),lang,a.closest('.card[id]')?.id,currentRoute().section);if(url)a.setAttribute('href',url)}}
+function render(){renderPage();const route=currentRoute();if(route.page==='learn'&&route.section)learningGuide(route.section);normalizeInternalLinks();}
 new MutationObserver(normalizeInternalLinks).observe($('main-content'),{childList:true,subtree:true});
 render();normalizeInternalLinks();if(currentRoute().section)focusRoute();

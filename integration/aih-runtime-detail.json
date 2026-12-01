@@ -115,9 +115,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "5ff946abf4f97294f134e8d7667d97d121e1d058",
-    "sha256": "35b079a08c68de14435b1e07dc7389eadd8fc7ccaa8f13802ea1c6102e9b0161",
-    "size": 7485
+    "git": "3b395eeea524bd6bacf9277bb7e776df76ac96c1",
+    "sha256": "4057cef428a4ba3d397044b2032f19d680d8b4c8efe62f8cf20501d3c8b063e7",
+    "size": 11348
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -315,9 +315,9 @@
     "size": 1386
   },
   "src/app.mjs": {
-    "git": "a0efdeac2cdfed0e24322c51fe37bf320fa1f5c4",
-    "sha256": "b708db32e047d8bdd391969953dffa9dd69c1b4b00eba9b0b99ff5b262fb737a",
-    "size": 46510
+    "git": "ec9175b14deac9fd9612f2208fb9977d93384225",
+    "sha256": "ff619157be99b4a34053b9872d4633cccd4ecbf8121ed59757974245563a37e3",
+    "size": 44195
   },
   "src/boost-workshop.mjs": {
     "git": "0bf6cf38c13d43d4f34a675e3694ceb956e85813",
@@ -375,9 +375,9 @@
     "size": 4475
   },
   "src/ensemble-ui.mjs": {
-    "git": "5ee40a11e9d3181404fbeb9024bd3fcfaba2fd6b",
-    "sha256": "a8abe591234a6cb6dd18d3c31136093874cf3645fdbfa62b4f5351390a4afb0b",
-    "size": 19502
+    "git": "40f35d39b2d8145ea14b40828343615df0abc8ef",
+    "sha256": "1b11d994b680b684555a479e349c57e0d32bd129f6f8f540c6f70c0f3c2a6b35",
+    "size": 21249
   },
   "src/ensemble.mjs": {
     "git": "bc0499ca1310581b63c7e0b1f255cfe652a88f7f",
@@ -390,24 +390,24 @@
     "size": 17769
   },
   "src/importance-ui.mjs": {
-    "git": "5b16887f562eca5e1d490df33832a2722feade91",
-    "sha256": "a0cfd8511ae5e2500c10a652b0235ff7e9f289badeb7bc9ad0052783fb1c75d5",
-    "size": 8586
+    "git": "a285454fc93e90c6a0625b3312260d0d1401e171",
+    "sha256": "5da5e43fcb722a37109201fa10eafdcf28ab39a0eaa4ab7cc3c412cc8388a22c",
+    "size": 15265
   },
   "src/importance.mjs": {
-    "git": "6370018e372881b9ab9e97a0bb9fd80af032d018",
-    "sha256": "2a66653222809b7883e977fa3fa8821728a5bd4e8661275b4d3f30d35fe4ca37",
-    "size": 2469
+    "git": "9252d6d02d2bc8174b9a6d4b7dba5371664f1657",
+    "sha256": "aee6966f6fab72b94173066ccf40aae336aea3127821d5b7c40e767095372d5a",
+    "size": 3855
   },
   "src/journeys.mjs": {
-    "git": "4d3d8d63754683b8176215a35d38a04f309e1844",
-    "sha256": "fad654dfa366af39bc4a39d3c0d0ebef67af244601d209b795fc8ec15233ea28",
-    "size": 21582
+    "git": "2508765252c32dc408d9b050ed2476c4ef6492e2",
+    "sha256": "0615f3be86f887d9ed21468b4f48b1271e4a0260962ecfa96ab425c51d7c0b37",
+    "size": 22541
   },
   "src/mirror-aih.mjs": {
-    "git": "31e5a558b25ad9a306aa9dc7ddf26f7eb95d740c",
-    "sha256": "a11fd83477a7a41f55f5d0527da214df56aecd9edde16b36071fbe7ac5f5ed1e",
-    "size": 13582
+    "git": "f6cf044f1dadb29f0b643a4a3760719e5665d37e",
+    "sha256": "1becbad7041a7fccbfb24bfe19132da1f082acce232b5c47a16725d862289ded",
+    "size": 17699
   },
   "src/model.mjs": {
     "git": "5e45758d6d7feacdf36f8dfb428d20b8aa708d25",
@@ -420,14 +420,14 @@
     "size": 3097
   },
   "src/neural-ui.mjs": {
-    "git": "702950428c0103f0d5973fe12b239c5ef82cf991",
-    "sha256": "3e801f586f3a1e5a081aaba201a4b67cf381179d2b412e6ae76ed8a21b392970",
-    "size": 19655
+    "git": "967697a3fef744d57e1266300ce17b4078846b3f",
+    "sha256": "438af1c88e3096cabe1a48e5f3f96882f73c12b4027a2298cac248edc304ec8a",
+    "size": 23127
   },
   "src/neural.mjs": {
-    "git": "6bfda4c9f64dfed5335c1baa1e1e2ef314230766",
-    "sha256": "589589e7647184d1816fa5d785b4fcf97f7d02a787a4695c0b40d0632c89f4b5",
-    "size": 4229
+    "git": "5951f84b76afc8054b2ddba8bade5cf0baad254d",
+    "sha256": "29306e104ba0d55fd5f36e7826ddfa4bf140ccc3ae6753431c7ae18ca60056bc",
+    "size": 5301
   },
   "src/optimization-ui.mjs": {
     "git": "804cb13deca185c10d7424171d5e7628e693b54c",
@@ -440,14 +440,14 @@
     "size": 939
   },
   "src/pmx-bridges-ui.mjs": {
-    "git": "e87362ed1acd406fd547113dd07475d4a29c1c10",
-    "sha256": "e6efae3ddabbc1b5982cd856675abfe85f44215262529dab97e597b805b68c96",
-    "size": 8671
+    "git": "8c2eb3ba6adf76eb11c1ace583aab9d1865fad31",
+    "sha256": "227b470a2d324ce17facd09c8dbe9dc4bd08156fb1950e61cbb8a815e5261025",
+    "size": 20856
   },
   "src/pmx-bridges.mjs": {
-    "git": "f7fe6800f97bfd781b5beae6f503a8de22ce355a",
-    "sha256": "5cdb6a2fa81543ddfd73aeb8f55f4a5dc7126234dd0c79e8367f5c6740cc2523",
-    "size": 1871
+    "git": "a80950ea8f981e5726a36b9422259ee1ba0ae6eb",
+    "sha256": "45aae3fe63b19464e75a8c69ade0205c9cd98bb1abea9317396eb1e9c2cecab8",
+    "size": 3542
   },
   "src/pmx-svm.mjs": {
     "git": "1d8d088c3ab69e75b1b86dfa32f71d2babaf24f0",
@@ -510,14 +510,14 @@
     "size": 2833
   },
   "src/symbolic-ui.mjs": {
-    "git": "7f907bcb2f304124633565132306618ab518430a",
-    "sha256": "27f4665bb72e1562de127525c168492c33487cc05197c0ea7126d603e6089802",
-    "size": 8633
+    "git": "0dfcd92e8310df8e4660b6783ab90ff358ddc87a",
+    "sha256": "7af4e4034953e96382512ca1aa1e6559642a5f4991090b07e513887a223d442f",
+    "size": 15489
   },
   "src/symbolic.mjs": {
-    "git": "bec16329499a67daab6c9aa5f35baa6d02168068",
-    "sha256": "c8b799b94f55289b4375ac2a9404e08905336630572797e8153059621cb071a3",
-    "size": 3638
+    "git": "9b14a85a678e250c28e69cd3f8060a8d05c6c486",
+    "sha256": "41d9b58bd0dc276ff47aca828fe082dba296dd7248eaa9f6570e6daa101cd557",
+    "size": 5943
   },
   "src/tree-workshop.mjs": {
     "git": "80184e73868ccec617de5e81a9b6789617ad5ecb",
@@ -550,14 +550,14 @@
     "size": 13569
   },
   "src/wdbc-engine.mjs": {
-    "git": "178e2bf9dce7a5790cf1764b475998b1badfa447",
-    "sha256": "c1d69d5ee316f852cbdca8d0eda1f63bce7ae0e865808d92fc92aca53d9e562f",
-    "size": 6317
+    "git": "7725cf846cdfa4ae636535f2edde0a0a4d7c1ab0",
+    "sha256": "d963b36dbaf97559c5c414be4b2951952bd25b67f2fffe65ce6805a8fc00ffad",
+    "size": 8438
   },
   "src/wisconsin-ui.mjs": {
-    "git": "1f432e47bf100e0860f4aa7916779baf176c6500",
-    "sha256": "532fd6c93943d284655c98fbb5f254fccb3d8c9744af8a07e670e4dbfbe1c3f1",
-    "size": 22773
+    "git": "1e1c46b50b19c5fb8a6338af7b596a999f3f1304",
+    "sha256": "44aeda049891015a51a9d73be4fe4043c056e7009247c5d3806e4d70a15471bc",
+    "size": 29269
   },
   "style.css": {
     "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",
