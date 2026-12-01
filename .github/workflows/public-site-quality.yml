@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/public-site-quality.yml'
       - 'scripts/audit_live_accessibility.mjs'
+      - 'scripts/live-audit-http.mjs'
+      - 'scripts/test_live_audit_http.mjs'
       - 'scripts/audit_live_pgx.mjs'
       - 'scripts/audit_live_bm.mjs'
       - 'scripts/audit_live_aih.mjs'
@@ -56,6 +58,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Verify bounded transient HTTP retry contract
+        run: node scripts/test_live_audit_http.mjs
       - name: Scan the live site (WCAG automated A/AA)
         run: node scripts/audit_live_accessibility.mjs
       - name: Audit live PGx mirror and compare PMx screenshots

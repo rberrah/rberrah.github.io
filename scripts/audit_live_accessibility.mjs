@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { withTransientHttpRetry } from './live-audit-http.mjs';
 
 const origin=(process.env.PUBLIC_SITE_ORIGIN || 'https://rberrah.github.io').replace(/\/$/,'');
 const output='quality-audit/accessibility';
@@ -9,7 +10,7 @@ const errors=[];
 const paths=new Set(['/','/ecosystem/','/pharmacometrie/','/pharmacometrie/game/','/pharmacometrie/tdm/','/multiomics/','/multiomics/tool/','/stats/','/Omics2PK/']);
 for (const sitemap of ['/sitemap.xml','/pharmacometrie/sitemap.xml']) {
   try {
-    const response=await fetch(origin+sitemap,{signal:AbortSignal.timeout(20000)});
+    const response=await withTransientHttpRetry(()=>fetch(origin+sitemap,{signal:AbortSignal.timeout(20000)}),{url:origin+sitemap});
     if(!response.ok) throw new Error('HTTP '+response.status);
     const xml=await response.text();
     const locs=[...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)];
@@ -44,7 +45,7 @@ try {
       await context.addInitScript(()=>{try{localStorage.setItem('skipgc','t');}catch{}});
       const page=await context.newPage();
       const url=origin+c.path+(c.lang?'?lang='+c.lang:'');
-      const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+      const response=await withTransientHttpRetry(()=>page.goto(url,{waitUntil:'domcontentloaded',timeout:30000}),{url});
       if(!response?.ok()) throw new Error('HTTP '+response?.status());
       if(c.lang)await page.waitForFunction(lang=>document.documentElement.lang===lang,c.lang,{timeout:10000});
       await page.locator('h1').first().waitFor({state:'visible',timeout:10000});
