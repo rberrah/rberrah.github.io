@@ -45,6 +45,7 @@ for(const lang of ['fr','en']){
  for(const [route,anchor,target] of [
  ['chapitres/genetique-transmission/','','#inh-chrom-figure'],
  ['chapitres/omiques-fonction/','','#omics-pgx-course .pgx-chain-node'],
+ ['chapitres/omiques-fonction/','','#omx-dynamics #dyn-output'],
  ['chapitres/pharmacogenes-transporteurs/','','#enzyme-exposure-figure'],
  ['chapitres/pharmacogenes-transporteurs/','','#tis-course-diagram'],
  ['laboratoires/','induction-module','#ind-milestones'],
