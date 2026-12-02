@@ -444,7 +444,7 @@ test('MPA heart-transplant path evaluates AUC, Bayesian sensitivity, free dose a
   await expect(page.locator('#mipd-dose-input')).toHaveValue('1000');
   await expect(page.locator('#mipd-workspace')).not.toContainText('toxic trough');
   await page.locator('#mipd-dose-input').fill('1250');
-  await expect(page.locator('#mipd-dose-metrics')).toContainText('AUC');
+  await expect(page.locator('#mipd-dose-metrics')).toContainText('AUC₀₋₁₂h');
   await expect(page.locator('#mipd-dose-auc svg')).toBeVisible();
   await expect(page.locator('.career-auc-caption')).toContainText('P5–P95');
   await page.locator('#mipd-validate').click();
@@ -623,6 +623,7 @@ test('Woillard double gamma illustration is bilingual and not presented as a cal
  await expect(panel.locator('#mipd-gamma-input polyline')).toHaveCount(3);
  await expect(panel.locator('#mipd-gamma-table')).toContainText('13.51');
  await expect(panel.locator('#mipd-gamma-auc')).toContainText('35.22 mg·h/L');
+ await expect(panel.locator('#mipd-gamma-auc')).toContainText('AUC₀₋₁₂h');
  await expect(panel).toContainText('20 min, 1 h, 3 h and 6 h');
  await expect(panel.locator('#mipd-gamma-curve circle')).toHaveCount(4);
  const old=await panel.locator('#mipd-gamma-curve polyline').getAttribute('points');
@@ -631,6 +632,7 @@ test('Woillard double gamma illustration is bilingual and not presented as a cal
  await expect(panel.locator('#mipd-gamma-curve polyline')).not.toHaveAttribute('points',old);
  await page.locator('#mipd-gamma-reset').click();
  await expect(panel.locator('#mipd-gamma-auc')).toContainText('35.22 mg·h/L');
+ await expect(panel.locator('#mipd-gamma-auc')).toContainText('AUC₀₋₁₂h');
  await page.locator('#mipd-gamma-source').selectOption('Pmetrics');
  await expect(panel.locator('#mipd-gamma-auc')).toContainText('36.87 mg·h/L');
  await page.locator('#game-lang-fr').click();

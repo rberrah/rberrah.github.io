@@ -124,7 +124,7 @@ function aucBar(x){
   '<line x1="'+lowX+'" y1="79" x2="'+lowX+'" y2="103" stroke="#d6c5ff" stroke-width="3"/>'+
   '<line x1="'+highX+'" y1="79" x2="'+highX+'" y2="103" stroke="#d6c5ff" stroke-width="3"/>'+
   '<circle cx="'+midX+'" cy="91" r="10" fill="#8de8cb" stroke="#092e33" stroke-width="3"/>'+
-  '<text x="75" y="28" fill="#d0e6dd" font-size="13">'+tr('AUC₀–₁₂h (mg·h/L)','AUC₀–₁₂h (mg·h/L)')+'</text>';
+  '<text x="75" y="28" fill="#d0e6dd" font-size="13">'+tr('AUC₀₋₁₂h (mg·h/L)','AUC₀₋₁₂h (mg·h/L)')+'</text>';
  return '<figure class="career-auc-figure"><svg class="career-chart" viewBox="0 0 730 185" role="img" aria-label="'+
   tr('AUC avec intervalle P5–P95 et seuil de référence clinique','AUC with P5–P95 interval and clinical reference threshold')+'">'+svg+'</svg>'+
   '<figcaption class="career-auc-caption"><span><i class="auc-dot"></i>'+
@@ -153,12 +153,12 @@ function stage0(){
   metrics([[tr('Molécule administrée','Administered drug'),'MMF'],
    [tr('Analyte dosé','Measured analyte'),'MPA'],[tr('Intervalle','Interval'),'12 h'],
    [tr('Contexte','Context'),tr('Greffe cardiaque précoce','Early heart transplant')]])+
-  '<div class="career-alert">'+tr('Dans la transplantation cardiaque précoce, le consensus décrit une AUC₀–₁₂h supérieure à 36 mg·h/L comme seuil de référence, sans borne supérieure consensuelle. La corrélation entre C0 et AUC est limitée.',
-   'In early heart transplantation, consensus literature describes AUC₀–₁₂h above 36 mg·h/L as an exposure reference, without a consensus upper bound. Trough C0 is a limited surrogate for AUC.')+'</div>'+
+  '<div class="career-alert">'+tr('Dans la transplantation cardiaque précoce, le consensus décrit une AUC₀₋₁₂h supérieure à 36 mg·h/L comme seuil de référence, sans borne supérieure consensuelle. La corrélation entre C0 et AUC est limitée.',
+   'In early heart transplantation, consensus literature describes AUC₀₋₁₂h above 36 mg·h/L as an exposure reference, without a consensus upper bound. Trough C0 is a limited surrogate for AUC.')+'</div>'+
   '<div class="career-file-actions"><a class="career-action" href="'+CASE.references.guide+'&lang='+lang()+'" target="_blank" rel="noopener">'+
    tr('Consulter la cible MPA dans Cibles‑TDM','View MPA target in TDM Targets')+'</a>'+
    '<a class="career-action" href="'+CASE.references.consensus+'" target="_blank" rel="noopener">'+tr('Consensus IATDMCT','IATDMCT consensus')+'</a></div>'+
-  options([['auc','L’AUC₀–₁₂h du MPA, estimée à partir des prélèvements et d’un modèle adapté.','MPA AUC₀–₁₂h, estimated from samples using an appropriate model.'],
+  options([['auc','L’AUC₀₋₁₂h du MPA, estimée à partir des prélèvements et d’un modèle adapté.','MPA AUC₀₋₁₂h, estimated from samples using an appropriate model.'],
    ['c0','La C0 suffit toujours à reconstituer l’AUC.','A trough C0 always suffices to recover AUC.'],
    ['mmf','La dose prescrite indique directement l’AUC sans variabilité.','Prescribed dose directly determines AUC without variability.']],'mipd-choice');
 }
@@ -216,7 +216,7 @@ function stage1(){
   chart($('mipd-gamma-curve'),[{values,color:'#87dfc3'}],{high:Math.max(1,...values.map(q=>q.c))*1.12,dots});
   $('mipd-gamma-fraction-value').textContent=fmt(fraction*100,0)+' %';
   $('mipd-gamma-delay-value').textContent='× '+fmt(speed,2);
-  $('mipd-gamma-auc').textContent='MAT₁ = '+fmt(p.a1/p.b1,2)+' h · MAT₂ = '+fmt(p.a2/p.b2,2)+' h · AUC₀–₁₂h = '+fmt(referenceGammaAuc(12,p,1000),2)+' mg·h/L · '+tr('dose illustrative 1000 mg','illustrative 1000 mg dose');
+  $('mipd-gamma-auc').textContent='MAT₁ = '+fmt(p.a1/p.b1,2)+' h · MAT₂ = '+fmt(p.a2/p.b2,2)+' h · AUC₀₋₁₂h = '+fmt(referenceGammaAuc(12,p,1000),2)+' mg·h/L · '+tr('dose illustrative 1000 mg','illustrative 1000 mg dose');
   const labels={c0:'C0',a1:'a₁',b1:'b₁',a2:'a₂',b2:'b₂',r:'r',faiv:'FAIV',alpha:'α'};
   $('mipd-gamma-table').innerHTML='<table class="career-table"><thead><tr><th>'+tr('Paramètre','Parameter')+'</th><th>'+tr('Moyenne publiée','Published mean')+'</th><th>CV (%)</th></tr></thead><tbody>'+Object.keys(labels).map(k=>'<tr><td>'+labels[k]+'</td><td>'+fmt(base[k],2)+'</td><td>'+fmt(cv[k],1)+'</td></tr>').join('')+'</tbody></table>';
  }
@@ -331,7 +331,7 @@ function stage3(){
    ['MAP CL/F',fmt(ref.mapCL,1)+' → '+fmt(p.mapCL,1)+' L/h'],
    ['P5–P95 CL/F',fmt(p.clCI[0],1)+'–'+fmt(p.clCI[1],1)],
    ['MAP V/F',fmt(ref.mapV,0)+' → '+fmt(p.mapV,0)+' L'],
-   ['AUC₀–₁₂h @ 1000 mg',fmt(doseMetrics(ref,1000).auc,1)+' → '+fmt(doseMetrics(p,1000).auc,1)]]);
+   ['AUC₀₋₁₂h @ 1000 mg',fmt(doseMetrics(ref,1000).auc,1)+' → '+fmt(doseMetrics(p,1000).auc,1)]]);
   tripleBayesChart($('mipd-sensitive-cl'),p,'cl');
   tripleBayesChart($('mipd-sensitive-v'),p,'v');
   const direction=p.mapCL-ref.mapCL;
@@ -363,8 +363,8 @@ function doseInput(id,value,help){
 function stage4(){
  const post=dosePost();
  $('mipd-workspace').innerHTML=story(
-  'L’AUC₀–₁₂h du MPA est l’indicateur prioritaire pour ce scénario de greffe cardiaque précoce. Vous fixez vous-même la <strong>dose de MMF</strong> ; les concentrations affichées représentent le <strong>MPA</strong>. La cible de référence est AUC &gt; 36 mg·h/L. Une AUC &gt; 60 mg·h/L appelle un examen du contexte, mais 60 n’est pas ici une limite de toxicité cardiaque validée.',
-  'MPA AUC₀–₁₂h is the priority endpoint for this early heart-transplant case. Enter a new <strong>MMF dose</strong>; plotted concentrations are <strong>MPA</strong>. The reference is AUC &gt; 36 mg·h/L. AUC &gt; 60 mg·h/L merits contextual review, but 60 is not a validated heart-transplant toxicity cutoff.',
+  'L’AUC₀₋₁₂h du MPA est l’indicateur prioritaire pour ce scénario de greffe cardiaque précoce. Vous fixez vous-même la <strong>dose de MMF</strong> ; les concentrations affichées représentent le <strong>MPA</strong>. La cible de référence est AUC &gt; 36 mg·h/L. Une AUC &gt; 60 mg·h/L appelle un examen du contexte, mais 60 n’est pas ici une limite de toxicité cardiaque validée.',
+  'MPA AUC₀₋₁₂h is the priority endpoint for this early heart-transplant case. Enter a new <strong>MMF dose</strong>; plotted concentrations are <strong>MPA</strong>. The reference is AUC &gt; 36 mg·h/L. AUC &gt; 60 mg·h/L merits contextual review, but 60 is not a validated heart-transplant toxicity cutoff.',
   'SIMULATIONS D’EXPOSITION','EXPOSURE PROJECTIONS')+
   doseInput('mipd-dose-input',selectedDose,tr('Choisissez une dose de 250 à 1500 mg par prise dans le cadre du cas. La même dose n’implique pas la même AUC chez tous les patients.',
    'Enter a dose from 250 to 1,500 mg per administration for this case. Equal doses do not guarantee equal exposure.'))+
@@ -382,7 +382,7 @@ function stage4(){
   }
   selectedDose=raw;
   const x=doseMetrics(post,raw);
-  $('mipd-dose-metrics').innerHTML=metrics([['AUC₀–₁₂h',fmt(x.auc,1)+' mg·h/L'],
+  $('mipd-dose-metrics').innerHTML=metrics([['AUC₀₋₁₂h',fmt(x.auc,1)+' mg·h/L'],
    ['P5–P95 AUC',fmt(x.aucCI[0],1)+'–'+fmt(x.aucCI[1],1)],
    ['C0',fmt(x.c0,2)+' mg/L'],['MAP CL/F',fmt(x.cl,1)+' L/h']]);
   $('mipd-dose-auc').innerHTML=aucBar(x);
@@ -469,7 +469,7 @@ function stage6(){
   'You assessed individual exposure, tested prior and residual-error sensitivity, and compared dosing scenarios. Write a conclusion consistent with the target evidence and available clinical information.',
   'RAPPORT D’ANALYSE','ANALYSIS REPORT')+
   metrics([[tr('Dose étudiée','Evaluated dose'),fmt(selectedDose,0)+' mg q12h'],
-   ['MAP AUC₀–₁₂h',fmt(x.auc,1)+' mg·h/L'],
+   ['MAP AUC₀₋₁₂h',fmt(x.auc,1)+' mg·h/L'],
    ['MAP CL/F',fmt(p.mapCL,1)+' L/h'],
    [tr('Incertitude CL/F','CL/F uncertainty'),fmt(p.clCI[0],1)+'–'+fmt(p.clCI[1],1)]])+
   '<p class="career-note">'+tr('Quelle conclusion peut être défendue avec les résultats disponibles ?',
@@ -523,7 +523,7 @@ function chosen(name){return $('mipd-workspace').querySelector('input[name="'+na
 function validate(){
  if(done.includes(index))return;
  if(index===0)return chosen('mipd-choice')==='auc'?
-   success('L’AUC₀–₁₂h est privilégiée pour apprécier l’exposition au MPA.','AUC₀–₁₂h is preferred for assessing MPA exposure.'):
+   success('L’AUC₀₋₁₂h est privilégiée pour apprécier l’exposition au MPA.','AUC₀₋₁₂h is preferred for assessing MPA exposure.'):
    failure('Comparez la corrélation limitée entre C0 et AUC.','Review the limited relationship between trough and AUC.');
  if(index===1)return chosen('mipd-sampling')==='three'?
    success('Le protocole doit rester lié au modèle et à la formulation.','The sampling schedule must match model and formulation.'):

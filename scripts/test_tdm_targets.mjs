@@ -1,4 +1,12 @@
 import assert from 'node:assert/strict';
+import { formatAucInterval } from '../src/lib/content/aucNotation.js';
+assert.equal(formatAucInterval('AUC₀–₁₂h'), 'AUC₀₋₁₂h');
+assert.equal(formatAucInterval('fAUC₀–₂₄/CMI : 400–600'), 'fAUC₀₋₂₄/CMI : 400–600');
+assert.equal(formatAucInterval('AUC0-12'), 'AUC0-12');
+assert.equal(formatAucInterval('AUC₀₋₁₂h'), 'AUC₀₋₁₂h');
+assert.equal(formatAucInterval('AUC₀−₂₄'), 'AUC₀₋₂₄');
+assert.equal(formatAucInterval(undefined), undefined);
+
 import {
   tdmTargetSources, tdmInstitutionalResources, TDM_REFERENCE_REVIEW_DATE,
   tdmDrugs, tdmTargets, normalizeTdmSearch, searchTdmTargets, formatTdmTarget
