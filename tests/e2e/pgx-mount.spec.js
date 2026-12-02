@@ -318,7 +318,7 @@ test('PGx tools: exclusive views and six-enzyme report',async({page})=>{
 test('PGx published phenotype interpretation: matrix, plasma AUC and Pgp boundaries',async({page})=>{
  for(const lang of ['fr','en']){
   await page.setViewportSize({width:320,height:900});await direct(page,base+'outils/?lang='+lang+'#tool-ratio');await page.locator('#geneva-example').click();await expect(page.locator('[data-report-result="CYP2D6"]')).toContainText('PM / IM');await page.locator('#geneva-report-matrix').selectOption('vams');await expect(page.locator('[data-report-result="CYP2D6"]')).not.toContainText('PM / IM');
-  await page.locator('[data-geneva="auc"]').click();await page.locator('#published-enzyme').selectOption('CYP2D6');await page.locator('#published-confirm').check();await page.locator('#published-value').fill('2');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'IM potentiel':'Potential IM');await page.locator('#published-value').fill('3.4');await expect(page.locator('#pgxv-output')).toContainText('IM/EM');await page.locator('#published-value').fill('40');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'UM potentiel':'Potential UM');
+  await page.locator('[data-geneva="auc"]').click();await page.locator('#published-enzyme').selectOption('CYP2D6');await page.locator('#published-confirm').check();await page.locator('#published-value').fill('2');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'IM potentiel':'Potential IM');await page.locator('#published-value').fill('3.4');await expect(page.locator('#pgxv-output')).toContainText('IM/EM');await page.locator('#published-value').fill('40');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'Activité haute':'High activity');await page.locator('#published-value').fill('0.01');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'Activité basse':'Low activity');
   await page.locator('[data-geneva="pgp-auc"]').click();await page.locator('#published-confirm').check();await page.locator('#published-value').fill('240');await expect(page.locator('#pgxv-output')).toContainText(lang==='fr'?'réduite':'Reduced');await expect(page.locator('#pgxp-c2')).toHaveCount(0);
   await page.locator('[data-geneva="inflammation"]').click();await page.locator('#lenoir-enzyme').selectOption('CYP2D6');await expect(page.locator('#pgxv-output > .pgx-metrics')).toBeVisible();await expect(page.locator('#pgxv-output details .pgx-metrics')).toHaveCount(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
  }
@@ -358,6 +358,48 @@ test('PGx molecular dynamics: temporal lag, mechanistic consequences and respons
   await page.locator('#dyn-signal').selectOption('mixed');await page.locator('#dyn-half').selectOption('48');await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#dyn-hour')).toHaveValue('72');await expect(page.locator('#dyn-half')).toHaveValue('48');await setTheme(page,'dark');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await expect(page.locator('#dyn-output .pgx-dynamics-plot')).toHaveCount(2);
   await page.locator('#dyn-hour').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#dyn-hour')).toHaveValue('73');await page.locator('#dyn-reset').click();await expect(page.locator('#dyn-hour')).toHaveValue('48');await expect(page.locator('#dyn-reset')).toBeFocused();
+ }
+});
+
+test('PGx parent-metabolite kinetics: mass balance, active moiety and locale state',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'chapitres/pharmacogenes-transporteurs/?lang='+lang);
+  await page.locator('#enzyme-activity').fill('50');await page.locator('#enzyme-fraction').fill('80');await page.locator('#kin-hour').fill('8');await page.locator('#kin-active').selectOption('parent');
+  const val=async key=>Number(await page.locator('[data-kin-effect="'+key+'"]').getAttribute('data-value'));
+  expect(await val('scenario')).toBeGreaterThan(await val('reference'));await page.locator('#kin-active').selectOption('metabolite');expect(await val('scenario')).toBeLessThan(await val('reference'));
+  const mass=await page.locator('[data-kin-mass]').evaluateAll(xs=>xs.reduce((n,x)=>n+Number(x.dataset.value),0));expect(mass).toBeCloseTo(1,8);
+  await page.locator('#kin-hour').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#kin-hour')).toHaveValue('9');await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#kin-hour')).toHaveValue('9');await expect(page.locator('#kin-active')).toHaveValue('metabolite');await setTheme(page,'dark');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await expect(page.locator('#kin-plot svg')).toHaveCount(1);
+ }
+});
+
+test('PGx functional evidence: equal initial rates, extra assay and persistence',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);
+  const rate=async key=>Number(await page.locator('[data-func-hypothesis="'+key+'"]').getAttribute('data-rate'));
+  await page.locator('#func-reset').click();expect(await rate('abundance')).toBe(.25);expect(await rate('competitive')).toBe(.25);
+  await page.locator('#func-substrate').fill('8');expect(await rate('competitive')).toBeGreaterThan(await rate('abundance'));expect(await rate('abundance')).toBe(await rate('catalysis'));
+  await page.locator('#func-protein').selectOption('yes');await expect(page.locator('#func-output table thead th')).toHaveCount(3);
+  await page.locator('#func-substrate').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#func-substrate')).toHaveValue('8.25');
+  await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#func-substrate')).toHaveValue('8.25');await expect(page.locator('#func-protein')).toHaveValue('yes');
+  await setTheme(page,'dark');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await page.locator('#func-reset').click();await expect(page.locator('#func-reset')).toBeFocused();
+ }
+});
+
+test('PGx CN report: balanced hybrids, no-call, outside catalogue and locale persistence',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'chapitres/methodes-controle-qualite/?lang='+lang);
+  await page.locator('#cn-scenario').selectOption('0');await page.locator('#cn-reset').click();
+  for(let i=1;i<4;i++)await page.locator('#cn-target-'+i).selectOption('observed');
+  await expect(page.locator('[data-cn-count]')).toHaveAttribute('data-cn-count','3');await expect(page.locator('[data-cn-id="13"]')).toBeVisible();
+  for(const [state,count] of [['positive','1'],['negative','2'],['no-call','3']]){await page.locator('#cn-xl10').selectOption(state);await expect(page.locator('[data-cn-count]')).toHaveAttribute('data-cn-count',count);await expect(page.locator('[data-cn-before]')).toHaveAttribute('data-cn-before','3');}
+  await page.locator('#cn-target-3').selectOption('no-call');await expect(page.locator('[data-cn-count]')).toHaveAttribute('data-cn-count','5');
+  await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#cn-target-3')).toHaveValue('no-call');await expect(page.locator('#cn-xl10')).toHaveValue('no-call');
+  await page.locator('#cn-scenario').selectOption('6');await expect(page.locator('#cn-xl10')).toHaveValue('untested');await expect(page.locator('[data-cn-status]')).toHaveAttribute('data-cn-status','outside-table');
+  await page.locator('#cn-target-0').selectOption('no-call');await expect(page.locator('[data-cn-status]')).toHaveAttribute('data-cn-status','no-evidence');
+  await page.locator('#cn-reset').click();await expect(page.locator('#cn-reset')).toBeFocused();
+  await setTheme(page,'dark');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
  }
 });
 
