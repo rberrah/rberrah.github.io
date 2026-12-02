@@ -1,8 +1,8 @@
 {
   "actionability.mjs": "cfc1661492d7818a85d07a99836597499659933a164fcd0d1ee72d9a86086650",
   "actualites/index.html": "25ef497af5fb5b56d4839f298b737ab41327c276c3fa39e0a86f3729f7435a77",
-  "app.mjs": "2c35fec5cc66f044b00f39900d265392770d92ac46a3a0039c4c745b0cb1df01",
-  "case-game.mjs": "c2402206e7990834f8e12b5a84c97d8e11b295f353c2d190e3c3051d70c51773",
+  "app.mjs": "2e38b7b5eeb51a2589a8b012262a84b4ab873e8f3ad58e3b10528a9c675a1b5a",
+  "case-game.mjs": "1c8c73600b021ffc5714f9180937db4f1c34f56c284531ef4ffdef89d7fe72d7",
   "chapitres/actionnabilite/index.html": "c57a5d14aaa57971f4670346a6b2688ee75547745dc967e3d03486cecf191522",
   "chapitres/consensus-professionnels/index.html": "3cf7e0cf151336919a4fa76dd8f9e172e51f4b351b9b1a8ec2fa35cead4f55b4",
   "chapitres/genetique-transmission/index.html": "01df6144da7c2e1df8d72aaf36c0c15acfd78625516eecde128bea290d17c85c",
@@ -28,7 +28,7 @@
   "mirror.mjs": "95c208ec76018a772dffd7fd4c326bea0bb3172006726694d500fe5e5515a0f1",
   "missions.mjs": "0cd6cc636c2459599afbce75fcc8b70a04842fb38e8665b73273b9fe09a81752",
   "model.mjs": "94f16717e4989761d6b176597a4c20d1d1af06a9d0f63e185c73d7aef483377a",
-  "omics-pgx.mjs": "6dde197b27910a0429ce0ff32e2f1a0f11b663d6906e44e88cd58efba4df1d8d",
+  "omics-pgx.mjs": "935aa463877c9ee29ce64de77d44fe1477ebdf0d26a86ecf7b6ab92f33422bfb",
   "outils/index.html": "6b07499c078c30337b531cbe3409c43f884321979d5bd1c6cd6022e16688b2fb",
   "panel-audit.mjs": "31dd28d061f59374adecde7c8a1af285616e8e70043fb251378f10727e0f6d43",
   "passport-game.mjs": "3298ed9e48f50faee7585bca23eb140abebd698bad2ffd78504031357f804946",
@@ -38,7 +38,7 @@
   "phenotype.mjs": "bcda01332f3c9ecda32f218d6d7f0894473c5012f46957a5e3b21bac86954db9",
   "references/index.html": "6dc3233e89674c2d1216f617a2e39af0dde5f9c8e711c8bd0cb329326a8356e1",
   "sequencing.mjs": "d51e2e31ed00886f3e76abcf656868c386c726bfe0bff1ab157c8170671a8973",
-  "style.css": "d69a79d7045e3a0d43ec1a5e32d686e7a219220815b914a09da93e26c7764038",
+  "style.css": "b447f9427d3abd06a83cf62fa6a348d5d861af33e0f984b3ae2cc1b0af70c78e",
   "tissue-transport.mjs": "e948ebe50e3da3d809e42480f2a0c924f2969284f1c298fe12eb1023329ad842",
   "transport.mjs": "16636bc628f8622ed781689df312f6af943f561401e7a69a2239246d3d8af5d3",
   "vendor/contract.mjs": "c5a8497d66e037e961b7f083fc5fecad12f225c44401d02a7a83ab12389d7cb1",
@@ -48,5 +48,5 @@
   "vendor/visual-pmx.css": "46ea80b4af04c08ba069774045c63bd0fe42efb4398cbd3c7e77684ba29a7606",
   "vendor/visual.css": "159215294c607d1c6806fa91d286e029281c4bea77488679636a5f5886b63287",
   "workshop-core.mjs": "0a5170e5ab93ce49cad3d3a9df605cc30e7979ef47ad40f4fecaa78f08827f5f",
-  "workshop-ui.mjs": "36331a06c194af19c44abbbd1997adc2a798f1b391b25a693b33be0268f89bdd"
+  "workshop-ui.mjs": "37b4c9ad1cc517508c8b6619d727d9492d362769e7d3f0b2d8e009c792117a91"
 }

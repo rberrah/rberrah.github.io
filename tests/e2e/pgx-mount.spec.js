@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const origin = process.env.PORTAL_E2E_URL || 'http://127.0.0.1:4181';
@@ -244,12 +245,12 @@ test('PGx connected PREPARE: aggregate population and estimand carry forward; de
  await page.locator('[data-case-step="1"]').click();await page.locator('#case-pop').selectOption('actionable');await expect(page.locator('[data-case-step="6"]')).toBeDisabled();await page.locator('#case-next').click();await page.locator('#case-effect').selectOption('rd');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('152 / 725');await expect(page.locator('#case-evidence')).toContainText('-6.77');
 });
 
-test('PGx curriculum: six-level mechanism, matched activity counterexamples and quantitative exercise',async({page})=>{
+test('PGx curriculum: seven-level mechanism, matched activity counterexamples and quantitative exercise',async({page})=>{
  for(const lang of ['fr','en']){
   await page.setViewportSize({width:390,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);
-  await expect(page.locator('.pgx-course-plan')).toBeVisible();await expect(page.locator('#omics-pgx-course .pgx-chain-node')).toHaveCount(6);
+  await expect(page.locator('.pgx-course-plan')).toBeVisible();await expect(page.locator('#omics-pgx-course .pgx-chain-node')).toHaveCount(7);
   await direct(page,base+'laboratoires/?lang='+lang+'#omics-pgx-lab');
-  await expect(page.locator('#omx-chain-output .pgx-chain-node')).toHaveCount(6);
+  await expect(page.locator('#omx-chain-output .pgx-chain-node')).toHaveCount(7);
   for(const k of ['expression','abundance','catalytic','inhibition','discordance']){
    await page.locator('#omx-preset').selectOption(k);await expect(page.locator('#omx-result')).toContainText('6 L/h');await expect(page.locator('#omx-result')).toContainText(lang==='fr'?'1,67':'1.67');
   }
@@ -290,7 +291,7 @@ test('PGx laboratory-to-PK dossier: retained uncertainty, responsive stages and 
  for(let stage=0;stage<7;stage++){
   await expect(page.locator('[data-case-step="'+stage+'"]')).toHaveAttribute('aria-current','step');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
-  if(stage===2){await expect(page.locator('#case-evidence .pgx-chain-node')).toHaveCount(7);await page.locator('#case-mode').selectOption('instant');await expect(page.locator('#case-evidence')).toContainText('AUC₀–₂₄');await page.locator('#case-mode').selectOption('turnover');}
+  if(stage===2){await expect(page.locator('#case-evidence .pgx-chain-node')).toHaveCount(7);const before=await page.locator('#case-clearance-flux [data-case-flux]').first().getAttribute('data-cl');await page.locator('#case-mode').selectOption('instant');await expect(page.locator('#case-clearance-flux [data-case-flux]').first()).not.toHaveAttribute('data-cl',before);await expect(page.locator('#case-evidence')).toContainText('AUC₀–₂₄');await page.locator('#case-mode').selectOption('turnover');}
   if(stage===5){await setLang(page,'en');await expect(page.locator('[data-case-step="5"]')).toHaveAttribute('aria-current','step');await expect(page.locator('#case-evidence')).toContainText('Held-out H168');await setTheme(page,'dark');await expect(page.locator('[data-case-step="5"]')).toHaveAttribute('aria-current','step');}
   await page.locator('#case-next').click();
  }
@@ -344,5 +345,34 @@ test('PGx Geneva: single-ratio confirmation cannot transfer between contexts',as
   await page.locator('[data-geneva="report"]').click();await page.locator('#geneva-example').click();await page.locator('#geneva-report-protocol').selectOption('lenoir-2021');await expect(page.locator('[data-report-enzyme="CYP2D6"] [data-report-field="match"]')).not.toBeChecked();
   await page.locator('#geneva-example').click();await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#geneva-report-protocol')).toHaveValue('lenoir-2021');await expect(page.locator('#pgx-native-tools')).toHaveCount(1);await expect(page.locator('#tools')).toBeHidden();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+ }
+});
+
+test('PGx molecular dynamics: temporal lag, mechanistic consequences and responsive state',async({page})=>{
+ for(const lang of ['fr','en']){
+  await page.setViewportSize({width:320,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);
+  await page.locator('#dyn-signal').selectOption('inhibition');await page.locator('[data-dyn-hour="24"]').click();
+  await expect(page.locator('[data-dyn-level="3"]')).toHaveAttribute('data-value','0.50000000');await expect(page.locator('[data-dyn-level="5"]')).toHaveAttribute('data-value','1.00000000');
+  await page.locator('[data-dyn-hour="72"]').click();await expect(page.locator('[data-dyn-level="3"]')).toHaveAttribute('data-value','1.00000000');
+  expect(Number(await page.locator('[data-dyn-level="5"]').getAttribute('data-value'))).toBeGreaterThan(1);
+  await page.locator('#dyn-signal').selectOption('mixed');await page.locator('#dyn-half').selectOption('48');await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#dyn-hour')).toHaveValue('72');await expect(page.locator('#dyn-half')).toHaveValue('48');await setTheme(page,'dark');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await expect(page.locator('#dyn-output .pgx-dynamics-plot')).toHaveCount(2);
+  await page.locator('#dyn-hour').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#dyn-hour')).toHaveValue('73');await page.locator('#dyn-reset').click();await expect(page.locator('#dyn-hour')).toHaveValue('48');await expect(page.locator('#dyn-reset')).toBeFocused();
+ }
+});
+
+// Actual assembled-candidate visual and accessibility evidence; no simulated shell.
+test('PGx molecular dynamics visual acceptance evidence',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const [lang,width,theme] of [['fr',320,'light'],['en',390,'dark'],['fr',1440,'dark'],['en',1440,'light']]){
+  await page.setViewportSize({width,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);await setTheme(page,theme);
+  await page.locator('#dyn-signal').selectOption('mixed');await page.locator('[data-dyn-hour="72"]').click();
+  await expect(page.locator('#dyn-hour')).toHaveValue('72');await expect(page.locator('#dyn-output .pgx-dynamics-plot')).toHaveCount(2);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await page.evaluate(()=>document.fonts.ready);await page.locator('#dyn-output').scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath(lang+'-'+width+'-'+theme+'-viewport.png'),animations:'disabled'});
+  await page.locator('#dyn-output').screenshot({path:testInfo.outputPath(lang+'-'+width+'-'+theme+'-results.png'),animations:'disabled'});
+  const axe=await new AxeBuilder({page}).include('#mirror-content').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(axe.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))).toEqual([]);
  }
 });
