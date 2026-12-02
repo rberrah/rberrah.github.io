@@ -130,6 +130,16 @@ jobs:
           path: test-results/pgx-mount*/**/*.png
           if-no-files-found: warn
           retention-days: 14
+      - name: Preserve Omics and AUC display evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: omics-auc-browser-evidence
+          path: |
+            test-results/multiomics-assembled-mount*/**/*.png
+            test-results/tdm-targets*/**/mpa-auc-subscript.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve site-wide language inventory
         if: always()
         uses: actions/upload-artifact@v7

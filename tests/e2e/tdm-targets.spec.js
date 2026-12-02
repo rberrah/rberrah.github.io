@@ -12,7 +12,7 @@ test('TDM reference starts with molecule search, not a wall of tables', async ({
   await expect(page.getByText('Cibles thérapeutiques', { exact: true })).toBeVisible();
 });
 
-test('MPA and MMF aliases show one molecule and four indication cards, with study evidence on demand', async ({ page }) => {
+test('MPA and MMF aliases show one molecule and four indication cards, with study evidence on demand', async ({ page },testInfo) => {
   await page.goto('/pharmacometrie/cibles-tdm/?lang=fr');
   const search = page.getByTestId('tdm-target-search');
   await search.fill('MPA');
@@ -20,6 +20,9 @@ test('MPA and MMF aliases show one molecule and four indication cards, with stud
   await expect(page.getByTestId('tdm-target-card')).toHaveCount(4);
   const heart = page.getByTestId('tdm-target-card').filter({ has: page.getByRole('heading', { name: 'Greffe cardiaque' }) });
   await expect(heart.getByText('>36', { exact: true })).toBeVisible();
+  await expect(heart.getByText('AUC₀₋₁₂h',{exact:true})).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await heart.screenshot({path:testInfo.outputPath('mpa-auc-subscript.png'),animations:'disabled'});
   await expect(heart.getByRole('link', { name: /Source originale/ })).toHaveAttribute('href', /pmc\.ncbi\.nlm\.nih\.gov/);
   await expect(heart.getByTestId('tdm-other-sources')).toBeHidden();
   await heart.locator('summary').click();
