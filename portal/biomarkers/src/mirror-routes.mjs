@@ -1,4 +1,5 @@
 export const anchors={
+ "cr-bridge-course":"chapitres/m03/","fit-bridge-course":"chapitres/m01/","tro-bridge-course":"chapitres/m09/","bm-evidence-context":"chapitres/m02/",
  "troponin-guided":"game/troponine/",
  "learn-M09":"chapitres/", "lesson-M09":"chapitres/m09/", "tro-biology":"chapitres/m09/", "tro-kinetics":"chapitres/m09/", "tro-assay":"chapitres/m09/", "tro-clinical":"chapitres/m09/", "tro-trial":"chapitres/m09/", "troponin-study":"game/troponine/", "troponin-interpret":"game/troponine/", "cr-longitudinal":"chapitres/m03/", "fit-serial-evidence":"chapitres/m01/",
   "game": "game/",

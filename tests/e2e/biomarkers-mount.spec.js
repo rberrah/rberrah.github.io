@@ -34,7 +34,7 @@ const setTheme=async(page,mode,width)=>{
 };
 test('Bm exact runtime, directory responses and exclusions',async({request})=>{
   test.setTimeout(90000);
-  expect(Object.keys(inventory)).toHaveLength(67);expect(paths).toHaveLength(22);
+  expect(Object.keys(inventory)).toHaveLength(69);expect(paths).toHaveLength(22);
   for(const [file,hash] of Object.entries(inventory)){
     const r=await request.get(base+file);
     expect(r.status(),file).toBe(200);

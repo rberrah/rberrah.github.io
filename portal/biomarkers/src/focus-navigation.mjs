@@ -20,13 +20,44 @@ export function applyFocus(group,fragment,doc){
   const key=choosePanel(id,panels.map(p=>p.dataset.bmFocusPanel),group.dataset.bmFocusDefault,panel?.dataset.bmFocusPanel);
   if(key===selected)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
  }
- return {selected,target:target&&!target.closest('[hidden]')?target:null};
+ const visibleTarget=target&&!target.closest('[hidden]')?target:null;
+ const fallback=fragment&&selected?panels.find(p=>p.dataset.bmFocusPanel===selected&&!p.hidden):null;
+ return {selected,target:visibleTarget??fallback??null};
+}
+// Only deliberate in-page activations move keyboard focus. Initial load and Back/Forward
+// restore visibility and scroll without stealing focus. Never focus a hidden panel.
+export function focusDestination(target){
+ if(!target||target.closest('[hidden]'))return false;
+ const node=target.matches('a,button,input,select,textarea,[tabindex]')?target:
+  target.matches('h1,h2,h3,h4')?target:target.querySelector('h2,h3,h4')??target;
+ if(!node.hasAttribute('tabindex')&&!node.matches('a,button,input,select,textarea'))node.setAttribute('tabindex','-1');
+ node.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});return true;
 }
 if(typeof document!=='undefined'&&typeof window!=='undefined'){
  for(const group of document.querySelectorAll('[data-bm-focus-group]')){
-  function sync(scroll=false){let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch{}const result=applyFocus(group,id,document);
-   if(scroll&&result.target)requestAnimationFrame(()=>result.target.scrollIntoView({block:'start'}));
+  let requested=null;
+  function sync(scroll=false,focus=false){
+   let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+   const result=applyFocus(group,id,document);
+   if(scroll&&result.target)requestAnimationFrame(()=>{
+    if(result.target.closest('[hidden]'))return;
+    if(focus)focusDestination(result.target);
+    else result.target.scrollIntoView({block:'start',behavior:'instant'});
+   });
   }
-  sync();window.addEventListener('hashchange',()=>sync(true));window.addEventListener('load',()=>sync(true),{once:true});
+  group.addEventListener('click',event=>{
+   const a=event.target.closest?.('a[href^="#"]');
+   if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.hasAttribute('download')||a.target&&a.target!=='_self')return;
+   const href=a.getAttribute('href');let id;try{id=decodeURIComponent(href.slice(1))}catch{return}
+   if(!id)return;
+   const target=document.getElementById(id);
+   if(!target||!group.contains(target))return;
+   // Same fragment does not emit hashchange. Native activation still needs to focus the target.
+   if(location.hash===href){event.preventDefault();requested=null;sync(true,true)}
+   else requested=id;
+  });
+  sync();
+  window.addEventListener('hashchange',()=>{let id='';try{id=decodeURIComponent(location.hash.slice(1))}catch{}const focus=requested!==null&&requested===id;requested=null;sync(true,focus)});
+  window.addEventListener('load',()=>sync(true),{once:true});
  }
 }

@@ -29,3 +29,6 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 @media(max-width:760px){.explain-shell .mirror-feature{padding:1.25rem}.explain-shell .mirror-main{padding:1.5rem 1rem 5rem}}
 /* The generic heading scale has greater specificity than the compact Core news title. */
 .explain-shell[data-ex-visual="pmx"] .mirror-news h2{font-size:1rem;line-height:1.35;margin:.65rem 0}
+
+/* Fragment targets and programmatically focused headings must remain below the sticky shell. */
+.explain-shell .mirror-main :is([id],[tabindex="-1"]){scroll-margin-top:96px}.explain-shell .mirror-main .bm-lab-output{scroll-margin-top:150px}.explain-shell .mirror-main :is(h2,h3,h4,[data-bm-focus-panel])[tabindex="-1"]:focus-visible{outline:2px solid var(--ex-focus);outline-offset:4px}
