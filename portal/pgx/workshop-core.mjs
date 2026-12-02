@@ -138,7 +138,7 @@ export function plasmaAucPhenotype({enzyme,ratio,matrix,confirmed=false}){
  const ref=plasmaAucReference[enzyme];
  if(matrix!=='plasma'||confirmed!==true||!ref||!Number.isFinite(ratio)||ratio<0)return {status:'not-comparable'};
  const status=ratio<ref.low?'below-study-interval':ratio>ref.high?'above-study-interval':'within-study-interval';
- const phenotype=enzyme==='CYP2D6'?(ratio<.03?'PM':ratio<3.4?'IM':ratio===3.4?'IM/EM':ratio<=31.2?'EM':'UM'):null;
+ const phenotype=enzyme==='CYP2D6'?(ratio<.03?null:ratio<3.4?'IM':ratio===3.4?'IM/EM':ratio<=31.2?'EM':null):null;
  return {status,ref,phenotype};
 }
 export function pgpAucPhenotype({auc,confirmed=false,matrix='dbs',window='0-6',dose=25}){
@@ -156,7 +156,7 @@ export function functionalHypothesis(comparison,enzyme){
  if(comparison.phenotype)return comparison.phenotype;
  if(comparison.status==='below-study-interval')return ['CYP2D6','CYP2C19'].includes(enzyme)?'PM/IM-compatible':'low';
  if(comparison.status==='above-study-interval')return enzyme==='CYP2D6'?'UM-compatible':'high';
- return 'normal-compatible';
+ return enzyme==='CYP3A'?'cyp3a-reference-compatible':'normal-compatible';
 }
 
 export const lenoirSD=Object.freeze(Object.fromEntries(Object.entries({CYP1A2:[.174,.095,.075,.111],CYP2B6:[1.069,1.613,2.309,1.988],CYP2C9:[.021,.077,.026,.036],CYP2C19:[.485,.745,.509,.720],CYP2D6:[1.459,.981,1.063,.509],CYP3A:[.539,.359,.125,.095]}).map(([e,v])=>[e,Object.freeze(v)])));

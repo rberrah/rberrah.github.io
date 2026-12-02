@@ -46,7 +46,10 @@ for(const lang of ['fr','en']){
  ['chapitres/genetique-transmission/','','#inh-chrom-figure'],
  ['chapitres/omiques-fonction/','','#omics-pgx-course .pgx-chain-node'],
  ['chapitres/omiques-fonction/','','#omx-dynamics #dyn-output'],
+ ['chapitres/omiques-fonction/','','#omx-functional #func-output'],
+ ['chapitres/methodes-controle-qualite/','','#cn-output'],
  ['chapitres/pharmacogenes-transporteurs/','','#enzyme-exposure-figure'],
+ ['chapitres/pharmacogenes-transporteurs/','','#kin-values'],
  ['chapitres/pharmacogenes-transporteurs/','','#tis-course-diagram'],
  ['laboratoires/','induction-module','#ind-milestones'],
  ['laboratoires/','phenotype-module','#phen-chart']
@@ -84,7 +87,7 @@ const pick=async (site,c,scan,filename)=>{
    await page.locator(c.tool==='geneva-pgp'?'#pgxp-output':'#pgxv-output').waitFor({state:'visible'});
    if(filename)await page.locator('#pgx-native-tools').scrollIntoViewIfNeeded();
   }
-  if(site==='pgx'&&c.target){const target=page.locator(c.target).first();await target.waitFor({state:'visible'});if(filename)await target.scrollIntoViewIfNeeded();}
+  if(site==='pgx'&&c.target){if(c.target==='#cn-output'){await page.locator('#cn-scenario').selectOption('0');for(let i=1;i<4;i++)await page.locator('#cn-target-'+i).selectOption('observed');assert.equal(await page.locator('[data-cn-count]').getAttribute('data-cn-count'),'3');for(const [v,n] of [['positive','1'],['negative','2'],['no-call','3']]){await page.locator('#cn-xl10').selectOption(v);assert.equal(await page.locator('[data-cn-count]').getAttribute('data-cn-count'),n);}}const target=page.locator(c.target).first();await target.waitFor({state:'visible'});if(filename)await target.scrollIntoViewIfNeeded();}
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
   const data=await page.evaluate(site=>{
    const style=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {background:s.backgroundColor,color:s.color,font:s.fontFamily,fontSize:s.fontSize,lineHeight:s.lineHeight,borderRadius:s.borderRadius,width:Math.round(r.width),height:Math.round(r.height)}};
