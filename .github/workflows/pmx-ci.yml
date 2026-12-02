@@ -112,6 +112,14 @@ jobs:
           fi
       - name: Verify canonical MultiOmics mount and legacy aliases (desktop/mobile)
         run: npx playwright test --config playwright.multiomics-mount.config.js --workers=1 --retries=0
+      - name: Preserve mounted Omics visual evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: omics-mounted-browser-evidence
+          path: test-results/multiomics-assembled-mount*/**/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Test assembled portal in browser
         run: npx playwright test --config playwright.portal.config.js
       - name: Preserve AIH native interaction and visual evidence
@@ -130,16 +138,6 @@ jobs:
           path: test-results/pgx-mount*/**/*.png
           if-no-files-found: warn
           retention-days: 14
-      - name: Preserve Omics and AUC display evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: omics-auc-browser-evidence
-          path: |
-            test-results/multiomics-assembled-mount*/**/*.png
-            test-results/tdm-targets*/**/mpa-auc-subscript.png
-          if-no-files-found: warn
-          retention-days: 14
       - name: Preserve site-wide language inventory
         if: always()
         uses: actions/upload-artifact@v7
@@ -152,6 +150,14 @@ jobs:
         env:
           LABS_E2E_PREBUILT: "true"
         run: npm run test:e2e:pmx
+      - name: Preserve corrected AUC visual evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: auc-typography-browser-evidence
+          path: test-results/tdm-targets*/**/mpa-auc-subscript.png
+          if-no-files-found: error
+          retention-days: 14
       # The source gate runs after local browser qualification so a pending
       # upstream scientific run cannot hide defects in the assembled candidate.
       # No Pages artifact is uploaded and nothing is deployed unless it passes.
