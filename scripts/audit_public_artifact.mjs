@@ -50,7 +50,7 @@ assert.ok(Object.keys(aihExpected).every(name => /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0
 const aihSeen = new Set();
 // Bm is an independent, exact curated mount; no global .mjs exception.
 const bmExpected = JSON.parse(await readFile(new URL('../integration/biomarkers-static.json', import.meta.url), 'utf8'));
-assert.equal(Object.keys(bmExpected).length, 67, 'Unexpected Bm inventory size');
+assert.equal(Object.keys(bmExpected).length, 69, 'Unexpected Bm inventory size');
 assert.ok(Object.values(bmExpected).every(hash => /^[a-f0-9]{64}$/.test(hash)), 'Invalid Bm SHA256');
 assert.ok(Object.keys(bmExpected).every(name => /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|css|mjs|json)$/.test(name) && !name.split('/').some(part=>/^(?:docs|tests?|scripts|coordination|data|raw|private|node_modules)$/i.test(part))), 'Invalid Bm path');
 const bmSeen = new Set();
