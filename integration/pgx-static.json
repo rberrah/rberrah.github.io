@@ -1,7 +1,7 @@
 {
   "actionability.mjs": "cfc1661492d7818a85d07a99836597499659933a164fcd0d1ee72d9a86086650",
   "actualites/index.html": "25ef497af5fb5b56d4839f298b737ab41327c276c3fa39e0a86f3729f7435a77",
-  "app.mjs": "2e38b7b5eeb51a2589a8b012262a84b4ab873e8f3ad58e3b10528a9c675a1b5a",
+  "app.mjs": "bc1bfd10aa1310a3f076b6e7f798f26ebed282462197924bc055d763eb50570c",
   "case-game.mjs": "1c8c73600b021ffc5714f9180937db4f1c34f56c284531ef4ffdef89d7fe72d7",
   "chapitres/actionnabilite/index.html": "c57a5d14aaa57971f4670346a6b2688ee75547745dc967e3d03486cecf191522",
   "chapitres/consensus-professionnels/index.html": "3cf7e0cf151336919a4fa76dd8f9e172e51f4b351b9b1a8ec2fa35cead4f55b4",
@@ -13,10 +13,10 @@
   "chapitres/pharmacogenes-transporteurs/index.html": "b556e904d277725baab86dd818a16f9544b3385b22c15d67887f603378d79fbb",
   "chapitres/phenoconversion-pk/index.html": "31685fb0daaa38de42eb1e4f490601fd2cd9d092569a0ede9eb5bbe8f70a9e98",
   "chapitres/phenotypage-applications/index.html": "5532efdb4a176e899cf3aded9bfa35e1fd988398bba6df3ef2f081e144f18b67",
-  "disposition.mjs": "50e46ec597b9a2c00c5e724f7936b3505d69120f3f6b4129afd04b8848467209",
-  "enzymes.mjs": "015aec16ae096156b0698f46ebceb3a9a00bb4dc0105fac00666581a14f36af4",
+  "disposition.mjs": "ffbe1a235a8cff96df821780686524643299d26c21363b4f2fcd07fe61864f4c",
+  "enzymes.mjs": "7b3fbf8c2d0f808db1990a18a854866d05b0a10a37ad3c3588bc3288086883db",
   "exercices/index.html": "d09d4e23af72d025a029a544882bccb05099abc54974b085a36a59d7e06e2ac6",
-  "foundations.mjs": "2bdf41de4f9fac7f64ac2be589c9ea10e80176f4e87eba02fbbcab31ad127b2f",
+  "foundations.mjs": "6c5e4f90995f2cbbbdb085e476eb57c54a9fb126e31d36f75c41f5cab84a943c",
   "game/index.html": "3821c38d816b5c2d545a79fffdc4f3f803ae892ac01c680eaf23ca1a753b0b21",
   "index.html": "c0f288cf4c3a6d28e6b427201554ca21bd12f24f9ebe067f8df1103b56dc93f2",
   "induction.mjs": "252cd4ee741acf620fd456d52ad7309d62f4e3c0fbc2ff5d29ee6baf17268e71",
@@ -28,7 +28,7 @@
   "mirror.mjs": "95c208ec76018a772dffd7fd4c326bea0bb3172006726694d500fe5e5515a0f1",
   "missions.mjs": "0cd6cc636c2459599afbce75fcc8b70a04842fb38e8665b73273b9fe09a81752",
   "model.mjs": "94f16717e4989761d6b176597a4c20d1d1af06a9d0f63e185c73d7aef483377a",
-  "omics-pgx.mjs": "935aa463877c9ee29ce64de77d44fe1477ebdf0d26a86ecf7b6ab92f33422bfb",
+  "omics-pgx.mjs": "de7fb5df1c537b64da60f503c20c7d85ca4486cdbff2d539c92e1ec97eba00d9",
   "outils/index.html": "6b07499c078c30337b531cbe3409c43f884321979d5bd1c6cd6022e16688b2fb",
   "panel-audit.mjs": "31dd28d061f59374adecde7c8a1af285616e8e70043fb251378f10727e0f6d43",
   "passport-game.mjs": "3298ed9e48f50faee7585bca23eb140abebd698bad2ffd78504031357f804946",
@@ -47,6 +47,6 @@
   "vendor/mirror.mjs": "f2f82f80b68763ae48c49999eb435dcf3f4c311f6ba5c84c8fbb830435ac46bd",
   "vendor/visual-pmx.css": "46ea80b4af04c08ba069774045c63bd0fe42efb4398cbd3c7e77684ba29a7606",
   "vendor/visual.css": "159215294c607d1c6806fa91d286e029281c4bea77488679636a5f5886b63287",
-  "workshop-core.mjs": "0a5170e5ab93ce49cad3d3a9df605cc30e7979ef47ad40f4fecaa78f08827f5f",
-  "workshop-ui.mjs": "37b4c9ad1cc517508c8b6619d727d9492d362769e7d3f0b2d8e009c792117a91"
+  "workshop-core.mjs": "f30253fbbc2988869abed668e370fbb8f38ad8ac1e43c79331939e494cbe2f10",
+  "workshop-ui.mjs": "64ebaf46495683099215e8ce0805c77d8dc5496c1fda3d48e76d7d68346c1ef5"
 }
