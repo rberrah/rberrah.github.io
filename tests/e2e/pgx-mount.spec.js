@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const origin = process.env.PORTAL_E2E_URL || 'http://127.0.0.1:4181';
@@ -357,5 +358,21 @@ test('PGx molecular dynamics: temporal lag, mechanistic consequences and respons
   await page.locator('#dyn-signal').selectOption('mixed');await page.locator('#dyn-half').selectOption('48');await setLang(page,lang==='fr'?'en':'fr');await expect(page.locator('#dyn-hour')).toHaveValue('72');await expect(page.locator('#dyn-half')).toHaveValue('48');await setTheme(page,'dark');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);await expect(page.locator('#dyn-output .pgx-dynamics-plot')).toHaveCount(2);
   await page.locator('#dyn-hour').focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#dyn-hour')).toHaveValue('73');await page.locator('#dyn-reset').click();await expect(page.locator('#dyn-hour')).toHaveValue('48');await expect(page.locator('#dyn-reset')).toBeFocused();
+ }
+});
+
+// Actual assembled-candidate visual and accessibility evidence; no simulated shell.
+test('PGx molecular dynamics visual acceptance evidence',async({page},testInfo)=>{
+ test.setTimeout(120000);
+ for(const [lang,width,theme] of [['fr',320,'light'],['en',390,'dark'],['fr',1440,'dark'],['en',1440,'light']]){
+  await page.setViewportSize({width,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);await setTheme(page,theme);
+  await page.locator('#dyn-signal').selectOption('mixed');await page.locator('[data-dyn-hour="72"]').click();
+  await expect(page.locator('#dyn-hour')).toHaveValue('72');await expect(page.locator('#dyn-output .pgx-dynamics-plot')).toHaveCount(2);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await page.evaluate(()=>document.fonts.ready);await page.locator('#dyn-output').scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath(lang+'-'+width+'-'+theme+'-viewport.png'),animations:'disabled'});
+  await page.locator('#dyn-output').screenshot({path:testInfo.outputPath(lang+'-'+width+'-'+theme+'-results.png'),animations:'disabled'});
+  const axe=await new AxeBuilder({page}).include('#mirror-content').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(axe.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))).toEqual([]);
  }
 });

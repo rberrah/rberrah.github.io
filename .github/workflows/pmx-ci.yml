@@ -122,6 +122,14 @@ jobs:
           path: test-results/aih-mount*/
           if-no-files-found: warn
           retention-days: 14
+      - name: Preserve PGx assembled visual evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pgx-mechanistic-browser-evidence
+          path: test-results/pgx-mount*/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve site-wide language inventory
         if: always()
         uses: actions/upload-artifact@v7
