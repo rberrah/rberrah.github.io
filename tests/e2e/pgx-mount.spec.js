@@ -272,7 +272,7 @@ test('PGx curriculum: chromosome copies, parent-metabolite and renal mechanisms'
  for(const lang of ['fr','en']){
   await page.setViewportSize({width:390,height:900});await direct(page,base+'chapitres/genetique-transmission/?lang='+lang);
   await page.locator('#inh-chrom-first').click();await expect(page.locator('#inh-chrom-result')).toContainText('AS = 1 + 0 = 1');await page.locator('#inh-chrom-second').click();await expect(page.locator('#inh-chrom-result')).toContainText('AS = 2 + 0 = 2');
-  await direct(page,base+'chapitres/pharmacogenes-transporteurs/?lang='+lang);await expect(page.locator('#enzyme-exposure-figure')).toBeVisible();await page.locator('#enzyme-fraction').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#enzyme-exposure-figure')).toContainText('0/0');
+  await direct(page,base+'chapitres/pharmacogenes-transporteurs/?lang='+lang);await expect(page.locator('#enzyme-exposure-figure')).toBeVisible();await page.locator('#enzyme-fraction').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(page.locator('#enzyme-pk')).toContainText(lang==='fr'?'Non définie (0/0)':'Undefined (0/0)');await expect(page.locator('#enzyme-exposure-figure')).toContainText(lang==='fr'?'Métabolite présent':'Metabolite present');
   await page.locator('#tis-course-mechanism').selectOption('uptake');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'0,69':'0.69');await page.locator('#tis-course-mechanism').selectOption('efflux');await expect(page.locator('#tis-course-values')).toContainText(lang==='fr'?'2,41':'2.41');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
  }
