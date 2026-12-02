@@ -7,6 +7,7 @@
   import { searchTdmMolecules } from '#lib/content/tdmSearchView.js';
   import { tdmBrowseCategories } from '#lib/content/tdmBrowseCategories.js';
   import { parseMic, formatMicCalculation, antibioticPdReference } from '#lib/content/tdmAntibioticPd.js';
+  import { formatAucInterval } from '#lib/content/aucNotation.js';
   import { tdmSafetyReferences } from '#lib/content/tdmSafetySignals.js';
   import { tdmPkReferences } from '#lib/content/tdmPharmacologyProfiles.js';
   import { page } from '$app/state';
@@ -241,7 +242,7 @@
                 <div class="pk-profile-grid">
                   <div class="pk-profile-item" data-testid="tdm-pk-index">
                     <span class="pk-profile-label">{en ? 'Relevant PK/PD index' : 'Indicateur PK/PD pertinent'}</span>
-                    <strong>{en ? group.pharmacology.index.en : group.pharmacology.index.fr}</strong>
+                    <strong>{formatAucInterval(en ? group.pharmacology.index.en : group.pharmacology.index.fr)}</strong>
                   </div>
                   <div class="pk-profile-item" data-testid="tdm-pk-sample">
                     <span class="pk-profile-label">{en ? 'Practical sampling' : 'Prélèvement pratique'}</span>
@@ -272,7 +273,7 @@
                     <dl>
                       <div>
                         <dt>{en ? 'Efficacy / exposure index' : 'Indice d’efficacité / exposition'}</dt>
-                        <dd>{en ? group.pharmacology.index.noteEn : group.pharmacology.index.noteFr}</dd>
+                        <dd>{formatAucInterval(en ? group.pharmacology.index.noteEn : group.pharmacology.index.noteFr)}</dd>
                       </div>
                       <div>
                         <dt>{en ? 'Sampling interpretation' : 'Interprétation du prélèvement'}</dt>
@@ -280,7 +281,7 @@
                       </div>
                       <div>
                         <dt>{en ? 'Dose–AUC relationship' : 'Relation dose–AUC'}</dt>
-                        <dd>{en ? group.pharmacology.proportionality.noteEn : group.pharmacology.proportionality.noteFr}</dd>
+                        <dd>{formatAucInterval(en ? group.pharmacology.proportionality.noteEn : group.pharmacology.proportionality.noteFr)}</dd>
                       </div>
                       <div>
                         <dt>{en ? 'Administration context' : 'Contexte d’administration'}</dt>
@@ -333,7 +334,7 @@
                   <div class="target-overview">
                     <div class="indication-label">
                       <h3>{en ? item.indicationEn : item.indicationFr}</h3>
-                      <span>{item.metric}</span>
+                      <span>{formatAucInterval(item.metric)}</span>
                     </div>
                     <p class="target-number"><strong>{formatTdmTarget(primary, en ? 'en' : 'fr')}</strong> <span>{item.unit}</span></p>
                     <div class="source-actions">
@@ -370,10 +371,10 @@
                     <summary>{en ? 'Details' : 'Détails'}{#if otherReferences.length} <span>· {otherReferences.length} {en ? 'other reference(s)' : 'autre(s) référence(s)'}</span>{/if}</summary>
                     <div class="detail-content">
                       <dl>
-                        <div><dt>{en ? 'Clinical context and limitations' : 'Contexte et limites'}</dt><dd>{en ? primary.contextEn : primary.contextFr}</dd></div>
+                        <div><dt>{en ? 'Clinical context and limitations' : 'Contexte et limites'}</dt><dd>{formatAucInterval(en ? primary.contextEn : primary.contextFr)}</dd></div>
                         <div><dt>{en ? 'Sample / analyte' : 'Prélèvement / analyte'}</dt><dd>{en ? primary.matrixEn : primary.matrixFr}</dd></div>
                         <div><dt>{en ? 'Evidence' : 'Niveau de preuve'}</dt><dd>{en ? primary.evidenceEn : primary.evidenceFr}</dd></div>
-                        <div><dt>{en ? 'Primary publication' : 'Publication principale'}</dt><dd>{source.title}<span class="reference-location">{source.evidenceSection}</span></dd></div>
+                        <div><dt>{en ? 'Primary publication' : 'Publication principale'}</dt><dd>{source.title}<span class="reference-location">{formatAucInterval(source.evidenceSection)}</span></dd></div>
                         <div><dt>{en ? 'Access' : 'Accès'}</dt><dd>{source.access === 'open_full_text'
                           ? (en ? 'Open full text' : 'Texte intégral accessible')
                           : (en ? 'Public abstract (full text may be restricted)' : 'Résumé public (texte intégral parfois réservé)')}</dd></div>
@@ -409,8 +410,8 @@
                                   {altSource.citation} <ExternalLink size={13} aria-hidden="true" />
                                 </a>
                               </div>
-                              <p>{en ? alternative.contextEn : alternative.contextFr}</p>
-                              <p class="alternative-evidence">{en ? alternative.evidenceEn : alternative.evidenceFr} · {altSource.evidenceSection}</p>
+                              <p>{formatAucInterval(en ? alternative.contextEn : alternative.contextFr)}</p>
+                              <p class="alternative-evidence">{en ? alternative.evidenceEn : alternative.evidenceFr} · {formatAucInterval(altSource.evidenceSection)}</p>
                               {#if alternative.matrixFr !== primary.matrixFr}
                                 <p class="matrix-warning">{en ? 'Different sample matrix: ' : 'Matrice de prélèvement différente : '}{en ? alternative.matrixEn : alternative.matrixFr}</p>
                               {/if}
@@ -434,9 +435,9 @@
                     <div class="target-overview">
                       <div class="indication-label">
                         <h3>{en ? pd.labelEn : pd.labelFr}</h3>
-                        <span>{pd.metric}</span>
+                        <span>{formatAucInterval(pd.metric)}</span>
                       </div>
-                      <p class="target-number"><strong>{en ? pd.criterionEn : pd.criterionFr}</strong></p>
+                      <p class="target-number"><strong>{formatAucInterval(en ? pd.criterionEn : pd.criterionFr)}</strong></p>
                       <div class="source-actions">
                         <a class="main-source" href={pdSource.url} target="_blank" rel="noopener noreferrer"
                           aria-label={(en ? 'Original PK/PD source: ' : 'Source PK/PD originale : ') + pdSource.citation}>
@@ -447,14 +448,14 @@
                     </div>
                     {#if micValue !== null}
                       <p class="mic-calculation" data-testid="tdm-mic-result">
-                        {formatMicCalculation(pd, micValue, en ? 'en' : 'fr')}
+                        {formatAucInterval(formatMicCalculation(pd, micValue, en ? 'en' : 'fr'))}
                       </p>
                     {/if}
                     <details class="detail-panel" data-testid="tdm-mic-details">
                       <summary>{en ? 'Details and limits' : 'Détails et limites'}</summary>
                       <div class="detail-content">
-                        <p>{en ? pd.contextEn : pd.contextFr}</p>
-                        <p class="pd-provenance">{pdSource.title} · {pd.evidenceSection}</p>
+                        <p>{formatAucInterval(en ? pd.contextEn : pd.contextFr)}</p>
+                        <p class="pd-provenance">{pdSource.title} · {formatAucInterval(pd.evidenceSection)}</p>
                         {#if pdSource.doi}
                           <a class="doi-link" href={'https://doi.org/' + pdSource.doi} target="_blank" rel="noopener noreferrer">DOI : {pdSource.doi}</a>
                         {/if}
@@ -493,7 +494,7 @@
                 <summary>{en ? 'Exposure interpretation and reference sources' : 'AUC / C₀ et références complémentaires'}</summary>
                 <div class="evidence-content">
                   {#if group.evidence.exposure}
-                    <h3>{en ? group.evidence.exposure.titleEn : group.evidence.exposure.titleFr}</h3>
+                    <h3>{formatAucInterval(en ? group.evidence.exposure.titleEn : group.evidence.exposure.titleFr)}</h3>
                     <p>{en ? group.evidence.exposure.detailEn : group.evidence.exposure.detailFr}
                       <a href={group.evidence.exposure.sourceUrl} target="_blank" rel="noopener noreferrer">
                         {group.evidence.exposure.sourceLabel} <ExternalLink size={13} aria-hidden="true" />
@@ -511,7 +512,7 @@
                                 {paper.citation} <ExternalLink size={13} aria-hidden="true" />
                               </a>
                               {#if paper.noteFr}
-                                <span>{en ? paper.noteEn : paper.noteFr}</span>
+                                <span>{formatAucInterval(en ? paper.noteEn : paper.noteFr)}</span>
                               {/if}
                             </li>
                           {/each}

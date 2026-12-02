@@ -165,9 +165,9 @@ test('MIC-aware aminoglycosides, quinolones and daptomycin preserve different PK
   await page.getByTestId('tdm-mic-input').fill('0,5');
   await expect(page.getByTestId('tdm-mic-result')).toContainText('Cmax ≥ 4–5 mg/L');
   await search.fill('ciprofloxacine');
-  await expect(page.getByTestId('tdm-mic-result')).toContainText('fAUC₀–₂₄ ≥ 40 mg·h/L');
+  await expect(page.getByTestId('tdm-mic-result')).toContainText('fAUC₀₋₂₄ ≥ 40 mg·h/L');
   await search.fill('daptomycine');
-  await expect(page.getByTestId('tdm-mic-result')).toContainText('AUC₀–₂₄ > 333 mg·h/L');
+  await expect(page.getByTestId('tdm-mic-result')).toContainText('AUC₀₋₂₄ > 333 mg·h/L');
 });
 
 test('Vancomycin does not extrapolate the AUC 400–600 window linearly to MIC above 1', async ({ page }) => {
@@ -176,7 +176,7 @@ test('Vancomycin does not extrapolate the AUC 400–600 window linearly to MIC a
   await expect(page.getByTestId('tdm-target-card')).toHaveCount(1);
   await expect(page.getByTestId('tdm-mic-card')).toHaveCount(1);
   await page.getByTestId('tdm-mic-input').fill('1');
-  await expect(page.getByTestId('tdm-mic-result')).toContainText('AUC₀–₂₄ : 400–600 mg·h/L');
+  await expect(page.getByTestId('tdm-mic-result')).toContainText('AUC₀₋₂₄ : 400–600 mg·h/L');
   await page.getByTestId('tdm-mic-input').fill('2');
   await expect(page.getByTestId('tdm-mic-result')).toContainText('Pas de recalcul linéaire');
   await expect(page.getByTestId('tdm-target-card').getByText('400–600', { exact: true })).toBeVisible();
@@ -207,7 +207,7 @@ test('Collapsible home categories select the molecule and reveal AUC context wit
   await expect(page.getByTestId('tdm-target-card')).toHaveCount(7);
   await expect(page.getByTestId('tdm-exposure-tag')).toContainText('AUC informative, C₀ en routine');
   await expect(page.getByTestId('tdm-target-card').first().getByText('160', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('tdm-target-card').first().getByText('AUC₀–₁₂', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('tdm-target-card').first().getByText('AUC₀₋₁₂', { exact: true })).toBeVisible();
   const details = page.getByTestId('tdm-evidence-details');
   await details.locator('summary').click();
   await expect(details.getByRole('link', { name: /Marquet · 2025/ })).toHaveAttribute('href', /39357034/);
@@ -500,7 +500,7 @@ test('Vancomycin uses AUC rather than trough-only; aminoglycoside has AUC/peak a
   await page.goto('/pharmacometrie/cibles-tdm/?lang=fr');
   const search = page.getByTestId('tdm-target-search');
   await search.fill('vancomycine');
-  await expect(page.getByTestId('tdm-pk-index')).toContainText('AUC₀–₂₄');
+  await expect(page.getByTestId('tdm-pk-index')).toContainText('AUC₀₋₂₄');
   await expect(page.getByTestId('tdm-pk-sample')).toContainText('AUC bayésienne');
   await page.getByTestId('tdm-pk-details').locator('summary').click();
   await expect(page.getByText(/résiduel seul déconseillée/)).toBeVisible();
@@ -521,7 +521,7 @@ test('Vori and phenytoin show nonlinear dose/AUC and MPA shows AUC preferred ove
   await search.fill('phénytoïne');
   await expect(page.getByTestId('tdm-pk-linearity')).toContainText('métabolisme saturable');
   await search.fill('MPA');
-  await expect(page.getByTestId('tdm-pk-index')).toContainText('AUC₀–₁₂');
+  await expect(page.getByTestId('tdm-pk-index')).toContainText('AUC₀₋₁₂');
   await expect(page.getByTestId('tdm-pk-sample')).toContainText('prélèvements limités');
   await expect(page.getByTestId('tdm-pk-linearity')).toContainText('sous-proportionnelle');
   await search.fill('évérolimus');
