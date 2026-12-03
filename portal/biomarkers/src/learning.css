@@ -73,3 +73,47 @@
 
 /* Bounded-error comparison in the existing mechanistic investigation. */
 .bm-identification-sensitivity{margin-block:1rem;padding:.75rem;border:1px solid var(--ex-hairline);border-radius:var(--ex-radius);min-width:0}.bm-identification-band-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.bm-identification-band-case{min-width:0;padding:.6rem;border:1px solid var(--ex-hairline);border-radius:var(--ex-radius)}.bm-identification-band-case h5{font-size:.875rem;line-height:1.4;margin:0 0 .65rem}.bm-identification-band-case .bm-quantity-label strong{white-space:normal;overflow-wrap:anywhere}.bm-identification-band-case .bm-quantity-row{margin-bottom:.5rem}.bm-identification-band{position:absolute;height:100%;background:var(--a);border-inline:1px solid currentColor}.bm-identification-band-b{background:var(--b)}@media(max-width:700px){.bm-identification-band-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Guided creatinine pilot only — the independent case, FIT, troponin and courses are unchanged. */
+#assay-case .bm-cr-progress{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:0 0 .65rem}
+#assay-case .bm-cr-progress .bm-case-progress{margin:0;white-space:nowrap;font-size:.85rem}
+#assay-case .bm-cr-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.2rem;margin:0;flex:1;min-width:132px}
+#assay-case .bm-cr-steps li{position:relative;text-align:center;padding:.15rem .1rem;line-height:1.45;font-size:.8rem;border-radius:4px;min-width:0}
+#assay-case .bm-cr-steps li[aria-current=step]{background:var(--ex-subtle);border:2px solid var(--ex-focus);font-weight:700}
+#assay-case .bm-cr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#assay-case .bm-case-body>h3{margin:.65rem 0;scroll-margin-top:96px}
+#assay-case .bm-cr-vignette,#assay-case .bm-cr-action,#assay-case .bm-cr-observation,#assay-case .bm-cr-decision,#assay-case .bm-cr-summary>section{min-width:0;border:1px solid var(--ex-hairline);border-radius:8px;padding:.65rem}
+#assay-case .bm-cr-vignette p,#assay-case .bm-cr-action p,#assay-case .bm-cr-observation p,#assay-case .bm-cr-decision p,#assay-case .bm-cr-summary p{margin:.25rem 0 .55rem}
+#assay-case .bm-cr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+#assay-case .bm-cr-pair p{background:var(--ex-subtle);padding:.45rem;border-radius:5px;margin:0}
+#assay-case .bm-cr-pair span,#assay-case .bm-cr-pair strong{display:block}
+#assay-case .bm-cr-pair strong{font-size:clamp(1.05rem,3vw,1.35rem);font-variant-numeric:tabular-nums}
+#assay-case .bm-cr-pair small{font-size:.72rem;white-space:nowrap;font-weight:400}
+#assay-case .bm-cr-bridge,#assay-case .bm-cr-context,#assay-case .bm-cr-note{font-size:.875rem;line-height:1.4;margin:.65rem 0}
+#assay-case .bm-cr-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;align-items:start}
+#assay-case .bm-cr-workspace.has-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+#assay-case .bm-cr-model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .4rem;background:var(--ex-subtle);padding:.45rem;border-radius:5px;margin:.55rem 0}
+#assay-case .bm-cr-model p{margin:0;font-size:.875rem;line-height:1.35}
+#assay-case .bm-cr-model p:last-child{grid-column:1/-1}
+#assay-case .bm-cr-action .bm-case-field,#assay-case .bm-cr-decision .bm-case-field{margin:.5rem 0;gap:.15rem;font-size:.9rem;line-height:1.4}
+#assay-case .bm-cr-action button{min-height:44px;width:100%;margin-top:.3rem}
+#assay-case .bm-cr-observation h4{margin:0 0 .5rem;scroll-margin-top:96px}
+#assay-case .bm-cr-observation h4:focus{outline:2px solid var(--ex-focus);outline-offset:3px}
+#assay-case .bm-cr-observation details,#assay-case .bm-cr-disclosure{margin:.6rem 0}
+#assay-case .bm-cr-observation summary,#assay-case .bm-cr-disclosure>summary{cursor:pointer;min-height:44px;padding:.35rem 0;box-sizing:border-box;font-weight:600;line-height:1.4}
+#assay-case .bm-cr-decision{margin:.65rem 0}
+#assay-case .bm-cr-protocol{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.55rem}
+#assay-case .bm-cr-protocol .bm-case-field{font-size:.9rem}
+#assay-case .bm-cr-table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--ex-hairline);border-radius:6px;margin:.6rem 0}
+#assay-case .bm-cr-table-scroll:focus-visible{outline:2px solid var(--ex-focus);outline-offset:3px}
+#assay-case .bm-cr-table-scroll .bm-case-table{table-layout:auto;min-width:28rem;margin:0;font-size:.875rem}
+#assay-case .bm-cr-table-scroll :is(th,td){overflow-wrap:normal;word-break:normal;padding:.5rem;white-space:normal}
+#assay-case .bm-cr-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem;margin:.75rem 0}
+#assay-case .bm-cr-summary h4{margin:0 0 .5rem;font-size:1rem}
+#assay-case .bm-cr-summary dl{display:grid;gap:.25rem;margin:0}
+#assay-case .bm-cr-summary dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem}
+#assay-case .bm-cr-summary dt{font-size:.875rem;min-width:0}
+#assay-case .bm-cr-summary dd{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;margin:0}
+#assay-case .bm-cr-summary p{margin:.4rem 0 0;font-size:.875rem}
+@media(max-width:720px){#assay-case .bm-cr-workspace.has-result{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){#assay-case .bm-cr-progress{gap:.4rem}#assay-case .bm-cr-protocol{grid-template-columns:repeat(2,minmax(0,1fr))}#assay-case .bm-cr-protocol>.bm-case-field:nth-last-child(-n+2){grid-column:1/-1}#assay-case .bm-case-actions{flex-direction:row;gap:.4rem}#assay-case .bm-case-actions>button{width:auto;flex:1 1 40%;min-height:44px;text-align:center}#assay-case .bm-case-actions>button[data-case-reset]{flex:1 1 100%}}
