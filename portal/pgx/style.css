@@ -210,3 +210,10 @@ html{scroll-padding-top:80px}
 .pgx-mechanism-record dt{font-size:.84rem;line-height:1.35;overflow-wrap:normal;min-width:0}
 .pgx-mechanism-record dd{margin:0;text-align:right;font-size:.92rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
 @media(max-width:390px){.pgx-mechanism-record{padding:10px}.pgx-mechanism-record dl>div{gap:6px}.pgx-mechanism-record dt{font-size:.8rem}}
+
+/* CYP2D6 only: compact touch-friendly progress; full stage names remain accessible. */
+.pgx-mechanism-report-detail{margin:12px 0}.pgx-mechanism-report-detail>summary{min-height:44px;display:list-item;padding:8px 0;cursor:pointer}
+@media(max-width:850px){.pgx-campaign-mechanistic .pgx-sidebar{padding:10px 12px}.pgx-campaign-mechanistic .pgx-sidebar h2{font-size:1rem;margin:4px 0 8px;line-height:1.35}.pgx-campaign-mechanistic .pgx-sidebar .pgx-kicker{display:none}.pgx-campaign-mechanistic .pgx-sidebar progress{height:8px;width:100%}.pgx-campaign-mechanistic .pgx-sidebar p{margin:4px 0;font-size:.8rem}.pgx-campaign-mechanistic .pgx-sidebar nav{grid-template-columns:repeat(7,minmax(44px,1fr));gap:4px;margin:8px 0}.pgx-campaign-mechanistic .pgx-sidebar nav button{display:flex;justify-content:center;align-items:center;padding:4px;min-height:44px;min-width:44px}.pgx-campaign-mechanistic .pgx-sidebar nav button span:last-child{display:none}.pgx-campaign-mechanistic .pgx-sidebar nav button span:first-child{width:26px;height:26px;min-height:26px}.pgx-campaign-mechanistic #case-reset{min-height:44px;font-size:.8rem}}
+@media(max-width:460px){.pgx-campaign-mechanistic .pgx-sidebar nav{grid-template-columns:repeat(4,minmax(44px,1fr))}}
+
+@media(max-width:460px){.pgx-campaign-mechanistic .pgx-mechanism-record dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.pgx-campaign-mechanistic .pgx-mechanism-record dd{text-align:left;white-space:normal;overflow-wrap:normal}.pgx-campaign-mechanistic .pgx-mechanism-record dd:where(:not(:empty)){max-width:100%}}

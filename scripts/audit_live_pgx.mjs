@@ -74,14 +74,15 @@ const pick=async (site,c,scan,filename)=>{
    await page.locator('#case-heading').waitFor({state:'visible'});
    await page.locator('#case-reset').click();
    async function prepareStage(i){
-    if(c.dossier!=='mechanistic')return;
+    if(c.dossier==='prepare'){if(i===2)await page.locator('#case-preparePrediction').selectOption('lower');if(i===5)await page.locator('#case-prepareTransport').selectOption('larger');if(i===6)await page.locator('#case-prepareVerdict').selectOption('context');return;}
+    if(c.dossier==='phenotype'){if(i===2)await page.locator('#case-phenPrediction').selectOption('lower');if(i===4)await page.locator('#case-phenRecovery').selectOption('higher');if(i===6)await page.locator('#case-phenVerdict').selectOption('compatible');return;}if(c.dossier!=='mechanistic')return;
     if(i===0){await page.locator('#case-buildA').selectOption('2');await page.locator('#case-buildB').selectOption('1');}
     if(i===2)await page.locator('#case-prediction').selectOption('higher');
     if(i===4)await page.locator('#case-recoveryPrediction').selectOption('lower');
     if(i===6)await page.locator('#case-verdict').selectOption('uncertain');
    }
    for(let i=0;i<c.stage;i++){await prepareStage(i);await page.locator('#case-next').click();}
-   if(c.dossier==='mechanistic'&&c.stage>0)await prepareStage(c.stage);
+   if(c.stage>0)await prepareStage(c.stage);
    assert.equal(await page.locator('[data-case-step="'+c.stage+'"]').getAttribute('aria-current'),'step');
    if(c.stage===6){await page.locator('#case-next').click();assert.equal(await page.locator('.pgx-sidebar progress').getAttribute('value'),'7')}
    if(filename)await page.locator('#case-heading').scrollIntoViewIfNeeded();
