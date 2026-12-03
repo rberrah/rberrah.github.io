@@ -24,7 +24,9 @@ const pairs=[
  ['chapitres/regression-lab/','chapitres/clairance-volume-demi-vie/'],
  ['chapitres/neural-module/','chapitres/clairance-volume-demi-vie/'],
  ['chapitres/ensemble-module/','chapitres/clairance-volume-demi-vie/'],
- ['chapitres/calibration-audit/','chapitres/clairance-volume-demi-vie/']
+ ['chapitres/calibration-audit/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/pmx-bridges/','chapitres/clairance-volume-demi-vie/'],
+ ['chapitres/importance-module/','chapitres/clairance-volume-demi-vie/']
 ];
 const assets=[],errors=[],states=[],comparisons=[];
 for(const [path,hash] of Object.entries(manifest)){
@@ -39,7 +41,8 @@ for(const [path,hash] of Object.entries(manifest)){
 }
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
-for(const route of ['chapitres/regression-lab/','chapitres/neural-module/','chapitres/ensemble-module/','chapitres/calibration-audit/','game/development/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:320,theme});
+for(const route of ['chapitres/regression-lab/','chapitres/neural-module/','chapitres/ensemble-module/','chapitres/calibration-audit/','chapitres/pmx-bridges/','chapitres/importance-module/','game/development/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:320,theme});
+assert.equal(cases.length,206);
 const browser=await chromium.launch({headless:true});
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
