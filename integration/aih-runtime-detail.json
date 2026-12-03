@@ -120,9 +120,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "5c0081ab32d3597e8bec16c8a9889f76c355de34",
-    "sha256": "bb4f12ee9b8481e998863c777811aaf916afc1bd4480919be4df84a07da46f18",
-    "size": 30009
+    "git": "634a2e5d5d347033879123ef5e31ede77d99a5b8",
+    "sha256": "b374b151f99df6c8ea3e4a6079d1df551066bb9ec7000d38e932a45940e5b46d",
+    "size": 33425
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -555,9 +555,9 @@
     "size": 8438
   },
   "src/wisconsin-ui.mjs": {
-    "git": "b88c018fef9bba2cc9b7d218a10d280efe6a81b6",
-    "sha256": "f221fd952bce5266f35990bd2dd210bec7420e3547767667c4416082a5ae7328",
-    "size": 34672
+    "git": "e8137a3cd06366f744471ab027f64fc35b7dfaac",
+    "sha256": "e7388a4de08f43651495c887dbe94c2c8eed44a463f050323435e3623763167e",
+    "size": 45743
   },
   "style.css": {
     "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",
