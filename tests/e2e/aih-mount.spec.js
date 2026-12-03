@@ -280,7 +280,7 @@ test('AIH cumulative traces '+width+' '+lang+' '+theme,async({page},testInfo)=>{
  }
  await route('regression-lab');
  await page.locator('#opt-many').click();
- const current=await page.locator('#optimization-workbench .metrics').first().innerText();
+ const current=await page.locator('#optimization-workbench .metrics').first().textContent();
  const slider=page.locator('#opt-inspect');await slider.press('Home');
  await expect(slider).toHaveValue('0');await expect(page.locator('#optimization-workbench .metrics').first()).toHaveText(current);
  await expect(page.locator('#opt-replay .aih-trace-card')).toHaveCount(2);
@@ -292,7 +292,7 @@ test('AIH cumulative traces '+width+' '+lang+' '+theme,async({page},testInfo)=>{
  const path=await page.locator('#tree-workbench svg').first().evaluate(e=>e.outerHTML);
  await page.locator('#tw-candidate').selectOption('1');expect(await page.locator('#tree-workbench svg').first().evaluate(e=>e.outerHTML)).toBe(path);
  await expect(split.locator('.aih-split-result strong')).toHaveCount(3);await evidence('ensemble-module','#tree-workbench');
- await route('neural-module');const weights=await page.locator('#nn-results > .scroll tbody').innerText();
+ await route('neural-module');const weights=await page.locator('#nn-results > .scroll tbody').textContent();
  for(const phase of [0,1,2]){
   const button=page.locator('[data-nn-phase="'+phase+'"]');await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.aih-neural-chain .aih-trace-card')).toHaveCount(6);
