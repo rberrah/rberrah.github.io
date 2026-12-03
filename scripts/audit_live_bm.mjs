@@ -36,7 +36,7 @@ const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 for(const route of ['outils/accord/','outils/roc/','chapitres/m09/','game/troponine/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 // Add the actual manipulated Game states, not just the initial catalogue or step.
-for(const [kind,route,fragment] of [['cr','game/','#assay-study'],['fit','game/','#fit-study'],['tro','game/troponine/','#troponin-guided']])
+for(const [kind,route,fragment] of [['cr','game/','#assay-study'],['cr-independent','game/','#assay-interpret'],['fit','game/','#fit-study'],['tro','game/troponine/','#troponin-guided']])
  for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
   cases.push({route,lang,width,theme,kind,fragment});
 const browser=await chromium.launch({headless:true});
@@ -44,8 +44,19 @@ async function activeInvestigation(page,kind){
  let root,selector,choice;
  if(kind==='cr'){
   root=page.locator('#assay-case');await root.locator('[data-case-reset]').click();
-  await root.locator('[data-case-field="mechanism"]').selectOption('signal');
-  await root.locator('[data-case-nav="1"]').click();
+  const field=k=>root.locator('[data-case-field="'+k+'"]');
+  await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await root.locator('[data-case-run]').click();
+  const panel=root.locator('[data-case-observation]').locator('..');
+  await panel.locator('details summary').click();
+  const lang=await page.locator('html').getAttribute('lang');
+  const text=await panel.innerText();
+  assert(text.includes(lang==='fr'?'87,27':'87.27')&&text.includes(lang==='fr'?'Plages disjointes':'Disjoint ranges')&&text.includes(lang==='fr'?'Plages superposées ou jointives':'Overlapping or touching ranges'),'Missing guided calculated results or sensitivity');
+  const bars=panel.locator('.bm-quantity-fill');assert.equal(await bars.count(),2);
+  assert(await bars.evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1})),'Guided comparison bar outside scale');
+  return root;
+ }else if(kind==='cr-independent'){
+  root=page.locator('#assay-review');await root.locator('[data-case-reset]').click();
+  await root.locator('.bm-identification summary').click();
   selector='[data-case-field="investigation"]';choice='controlled';
  }else if(kind==='fit'){
   root=page.locator('#fit-case');await root.locator('[data-fit-reset]').click();
@@ -118,4 +129,4 @@ try{
 const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,investigationStates:states.filter(x=>x.kind).length,investigationStatesWithViolations:states.filter(x=>x.kind&&x.violations.length).length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for responsive UI states, legacy bookmarks, full dossiers and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('BM_AUDIT_SUMMARY '+JSON.stringify(summary));
-if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length||states.filter(x=>x.kind).length!==36||states.some(x=>x.kind&&x.violations.length))process.exitCode=1;
+if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length||states.filter(x=>x.kind).length!==48||states.some(x=>x.kind&&x.violations.length))process.exitCode=1;

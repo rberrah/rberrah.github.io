@@ -133,6 +133,18 @@ test('Bm native reload, same-tab state, independent reset and CSV',async({page})
   await ready(page,'exercices/','en');await expect(page.locator('#bm-ex-progress')).toContainText('1/8');expect(errors).toEqual([]);
 });
 
+// Guided creatinine pilot: prediction precedes action; independent review unchanged.
+async function runCreatinineControl(root,{wrong=false}={}){
+ const field=k=>root.locator('[data-case-field="'+k+'"]'),run=root.locator('[data-case-run]'),next=root.locator('[data-case-nav="1"]');
+ await expect(field('cv')).toHaveCount(0);await expect(next).toBeDisabled();
+ await field('hypothesis').selectOption('uncertain');
+ if(wrong){await field('experiment').selectOption('repeat');await expect(run).toBeDisabled();await field('prediction').selectOption('different');await run.click();await expect(next).toBeDisabled();}
+ await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();
+ await expect(root.locator('[data-case-observation]')).toBeVisible();
+ if(wrong){await field('mechanism').selectOption('filtration');await expect(next).toBeDisabled();}
+ await field('mechanism').selectOption('signal');await expect(next).toBeEnabled();
+}
+
 for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, independent review and state '+width, async({page})=>{
  test.setTimeout(90000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -140,10 +152,10 @@ for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, in
  const c=page.locator('#assay-case'),r=page.locator('#assay-review'),next=c.locator('[data-case-nav="1"]'),prev=c.locator('[data-case-nav="-1"]');
  await focusPanel(page,'assay-interpret');await r.locator('[data-case-reset]').click();await focusPanel(page,'assay-study');await c.locator('[data-case-reset]').click();await expect(r).toBeHidden();
  await expect(c.locator('.bm-case-progress')).toContainText('1/6');
+ await runCreatinineControl(c,{wrong:true});await next.click();
  await c.locator('[data-case-field="factor"]').selectOption('8');
  await c.locator('[data-case-field="context"]').selectOption('interference');
- await expect(next).toBeDisabled();await c.locator('[data-case-field="mechanism"]').selectOption('filtration');await expect(next).toBeDisabled();await c.locator('[data-case-field="mechanism"]').selectOption('signal');await next.click();await c.locator('[data-case-field="design"]').selectOption('correlation');
- await expect(next).toBeDisabled();await c.locator('[data-case-field="design"]').selectOption('complete');await next.click();
+ await c.locator('[data-case-field="designChoice"]').selectOption('correlation');await expect(next).toBeDisabled();await c.locator('[data-case-field="designChoice"]').selectOption('complete');await next.click();
  await expect(c.locator('.bm-case-progress')).toContainText('3/6');await next.click();
  await expect(c.locator('.bm-case-progress')).toContainText('4/6');
  const f=c.locator('[data-case-calculation]');await f.locator('input[name=bias]').fill('1');await f.locator('button[type=submit]').click();
@@ -168,7 +180,7 @@ for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, in
  await expectNoOverflow(page);
  await c.locator('[data-case-reset]').click();await expect(c.locator('.bm-case-progress')).toContainText('Step 1/6');
  await expect(r.locator('[data-case-field="bias"]')).toHaveValue('3');
- await c.locator('[data-case-field="mechanism"]').selectOption('signal');await next.click();await next.click();await next.click();await c.locator('[data-case-worked]').click();await next.click();
+ await runCreatinineControl(c);await next.click();await c.locator('[data-case-field="designChoice"]').selectOption('complete');await next.click();await next.click();await c.locator('[data-case-worked]').click();await next.click();
  await expect(c.locator('.bm-case-progress')).toContainText('Step 5/6');
  await ready(page,'game/','en','synthetic-missions');await expect(page).toHaveURL(base+'exercices/?lang=en#synthetic-missions');await expect(page.locator('#synthetic-missions')).toBeVisible();
  expect(errors).toEqual([]);
@@ -208,7 +220,7 @@ for(const width of [320,1440])test('Bm mechanism-led course, local paired tool a
  await tool.locator('[data-pair-file]').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('method_a,method_b\n10,12\n20,22\n30,32\n')});await expect(tool.locator('[data-pair-field="unit"]')).toBeEnabled();await expect(tool.locator('[data-pair-export]')).toBeDisabled();await tool.locator('[data-pair-field="unit"]').selectOption('umol');await expect(tool).toContainText('2,00 µmol/L');await expect(tool.locator('[data-pair-export]')).toBeEnabled();await expectNoOverflow(page);
  const download=page.waitForEvent('download');await tool.locator('[data-pair-export]').click();await expect((await download).suggestedFilename()).toBe('bm-creatinine-agreement.json');
  await tool.locator('[data-pair-file]').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('id,a,b\n1,2,3')});await expect(tool.locator('[data-pair-field="unit"]')).toBeEnabled();await tool.locator('[data-pair-field="unit"]').selectOption('umol');await expect(tool).toContainText('Analyse indisponible');await expect(tool.locator('[data-pair-export]')).toBeDisabled();
- await page.goto(base+'game/?lang=fr#assay-study');const c=page.locator('#assay-case'),next=c.locator('[data-case-nav="1"]');await c.locator('[data-case-reset]').click();await expect(next).toBeDisabled();await c.locator('[data-case-field="mechanism"]').selectOption('filtration');await expect(next).toBeDisabled();await c.locator('[data-case-field="mechanism"]').selectOption('signal');await expect(next).toBeEnabled();await next.click();await expect(c.locator('.bm-case-progress')).toContainText('2/6');expect(errors).toEqual([]);
+ await page.goto(base+'game/?lang=fr#assay-study');const c=page.locator('#assay-case'),next=c.locator('[data-case-nav="1"]');await c.locator('[data-case-reset]').click();await runCreatinineControl(c,{wrong:true});await next.click();await expect(c.locator('.bm-case-progress')).toContainText('2/6');expect(errors).toEqual([]);
 });
 
 // Proposed assembled portal test, not yet executed in Chromium.
@@ -232,7 +244,7 @@ test('reasoned analytical and FIT dossiers, source counts and explicit draft sta
  const field=(root,prefix,k)=>root.locator('[data-'+prefix+'-field="'+k+'"]');
  const next=(root,prefix)=>root.locator('[data-'+prefix+'-nav="1"]');
  async function download(root,prefix){const p=page.waitForEvent('download');await root.locator('[data-'+prefix+'-export]').click();const d=await p;return JSON.parse(readFileSync(await d.path(),'utf8'));}
- await a.locator('[data-case-reset]').click();await field(a,'case','mechanism').selectOption('signal');await field(a,'case','factor').selectOption('8');await field(a,'case','context').selectOption('interference');await next(a,'case').click();await field(a,'case','design').selectOption('complete');await next(a,'case').click();await expect(a.getByRole('img',{name:'CV totaux et exigence'})).toBeVisible();await next(a,'case').click();await a.locator('[data-case-worked]').click();await next(a,'case').click();await next(a,'case').click();await field(a,'case','conclusion').selectOption('conditional');await field(a,'case','plan').selectOption('correlation');await expect(a).toContainText('Dossier à compléter');await field(a,'case','plan').selectOption('paired');await expect(a).toContainText('Dossier pédagogique argumenté');let r=await download(a,'case');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.criteria.factor).toBe('8');expect(r.results.contextualCandidates).toEqual(['open']);await field(a,'case','conclusion').selectOption('unconditional');expect((await download(a,'case')).status).toBe('draft');
+ await a.locator('[data-case-reset]').click();await runCreatinineControl(a);await next(a,'case').click();await field(a,'case','factor').selectOption('8');await field(a,'case','context').selectOption('interference');await field(a,'case','designChoice').selectOption('complete');await next(a,'case').click();await expect(a.getByRole('img',{name:'CV totaux et exigence'})).toBeVisible();await next(a,'case').click();await a.locator('[data-case-worked]').click();await next(a,'case').click();await next(a,'case').click();await field(a,'case','conclusion').selectOption('conditional');await field(a,'case','plan').selectOption('correlation');await expect(a).toContainText('Dossier à compléter');await field(a,'case','plan').selectOption('paired');await expect(a).toContainText('Dossier pédagogique argumenté');let r=await download(a,'case');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.criteria.factor).toBe('8');expect(r.results.contextualCandidates).toEqual(['open']);await field(a,'case','conclusion').selectOption('unconditional');expect((await download(a,'case')).status).toBe('draft');
  await focusPanel(page,'fit-study');await f.locator('[data-fit-reset]').click();await next(f,'fit').click();await field(f,'fit','measurement').selectOption('signal');await field(f,'fit','verification').selectOption('partial');await next(f,'fit').click();await f.locator('[data-fit-worked]').click();await next(f,'fit').click();await expect(f.getByRole('img',{name:'Tests positifs et cancers connus manqués par seuil'})).toBeVisible();await field(f,'fit','candidate').selectOption('20');await field(f,'fit','inspect').selectOption('50');await next(f,'fit').click();await next(f,'fit').click();await field(f,'fit','conclusion').selectOption('conditional');await field(f,'fit','plan').selectOption('independent');await expect(f).toContainText('Dossier pédagogique argumenté');r=await download(f,'fit');expect(r.observed.selected).toBe(20);expect(r.observed.reviewed.positive).toBe(341);expect(r.hypothetical.n).toBe(1000);await field(f,'fit','conclusion').selectOption('approve');expect((await download(f,'fit')).status).toBe('draft');
 });
 

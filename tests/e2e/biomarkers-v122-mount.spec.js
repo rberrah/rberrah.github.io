@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'faf5315212691e3c6739ac29fda6356f90b6c3d2d2fb989628e73536fa451dc4', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(manifest)).toHaveLength(69);
@@ -103,26 +103,37 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
  test('Bm v1.2.2 creatinine investigation '+suffix,async({page},testInfo)=>{
   test.setTimeout(120000);const errors=errorsFor(page);await prepare(page,width,theme);
   await open(page,'game/',lang,'#assay-study');const root=page.locator('#assay-case'),next=step(root,'case'),field=k=>opts(root,'case',k);
-  await root.locator('[data-case-reset]').click();await field('biologicalScenario').selectOption('mixed');
-  await field('mechanism').selectOption('signal');await field('context').selectOption('interference');
-  await next.click();await field('design').selectOption('complete');
-  const panel=await chooseExperiment(page,root,'[data-case-field="investigation"]','cr',lang,'controlled');
-  await capture(panel,testInfo,'creatinine-bounded-error');
+  await root.locator('[data-case-reset]').click();await expect(field('cv')).toHaveCount(0);
+  await field('hypothesis').selectOption('production');await field('experiment').selectOption('repeat');await field('prediction').selectOption('different');await root.locator('[data-case-run]').click();
+  await expect(root.locator('[data-case-observation]')).toBeVisible();await expect(next).toBeDisabled();
+  await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await root.locator('[data-case-run]').click();
+  await expect(root.locator('.bm-identification-chart')).toContainText(loc('87,27','87.27',lang));
+  const result=root.locator('[data-case-observation]').locator('..');
+  await result.locator('details summary').click();await expect(result).toContainText(loc('Plages disjointes','Disjoint ranges',lang));await expect(result).toContainText(loc('Plages superposées ou jointives','Overlapping or touching ranges',lang));
+  const bars=result.locator('.bm-quantity-fill');await expect(bars).toHaveCount(2);
+  expect(await bars.evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1}))).toBe(true);
+  await noOverflow(page);
+  const capturePath=testInfo.outputPath('creatinine-bounded-error.png');await result.screenshot({path:capturePath,animations:'disabled'});await testInfo.attach('creatinine-bounded-error',{path:capturePath,contentType:'image/png'});
+  const scan=await new AxeBuilder({page}).include('#assay-case').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze();await testInfo.attach('creatinine-bounded-error-axe',{body:JSON.stringify({violations:scan.violations,incomplete:scan.incomplete},null,2),contentType:'application/json'});expect(scan.violations).toEqual([]);
+  await field('mechanism').selectOption('signal');await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('complete');
   await next.click();await next.click();
   await calculate(root,'[data-case-calculation]','7.37e-2',dec('0.07'),next);
   await next.click();await next.click();await field('conclusion').selectOption('conditional');await field('plan').selectOption('paired');
   let r=await download(page,root.locator('[data-case-export]'));
   assertExperiment(r,'cr','controlled');expect(r.status).toBe('reasoned-teaching-assessment');
-  expect(r.syntheticMechanism.scenario).toBe('mixed');expect(r.publishedAggregates.qc).toHaveLength(4);
+  expect(r.syntheticMechanism.scenario).toBe('interference');expect(r.publishedAggregates.qc).toHaveLength(4);
   expect(r.results.contextualCandidates).not.toContain('matched');
-  await page.reload();await expect(field('investigation')).toHaveValue('controlled');
-  await clearExperiment(root,'[data-case-field="investigation"]');
-  r=await download(page,root.locator('[data-case-export]'));expect(r.mechanisticInvestigation.sensitivity).toBeNull();expect(r.status).toBe('reasoned-teaching-assessment');
+  expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);
+  await page.reload();await expect(root.locator('[data-case-export]')).toBeVisible();
+  expect((await download(page,root.locator('[data-case-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);
   await open(page,'game/',lang,'#assay-interpret');const review=page.locator('#assay-review');
   await review.locator('[data-case-reset]').click();await opts(review,'case','biologicalScenario').selectOption('reference');
   await chooseExperiment(page,review,'[data-case-field="investigation"]','cr',lang,'controlled');
   await opts(review,'case','conclusion').selectOption('defer');await opts(review,'case','plan').selectOption('paired');
   r=await download(page,review.locator('[data-case-export]'));assertExperiment(r,'cr','controlled');expect(r.syntheticMechanism.scenario).toBe('reference');expect(r.mode).toBe('independent');
+  // The independent panel still supports clearing the experiment, retaining original regression.
+  await clearExperiment(review,'[data-case-field="investigation"]');
+  r=await download(page,review.locator('[data-case-export]'));expect(r.mechanisticInvestigation.sensitivity).toBeNull();expect(r.status).toBe('reasoned-teaching-assessment');
   await noOverflow(page);expect(errors).toEqual([]);
  });
  test('Bm v1.2.2 FIT investigation '+suffix,async({page},testInfo)=>{
@@ -198,9 +209,35 @@ for(const width of [320,1440])test('Bm v1.2.2 keyboard destination and history '
  const target=page.locator('#assay-study :focus');await expect(target).toHaveCount(1);
  const pos=await target.evaluate(e=>({top:e.getBoundingClientRect().top,header:document.querySelector('.mirror-header').getBoundingClientRect().bottom}));
  expect(pos.top).toBeGreaterThanOrEqual(pos.header-1);
- await opts(page.locator('#assay-case'),'case','biologicalScenario').selectOption('mixed');
+ await opts(page.locator('#assay-case'),'case','hypothesis').selectOption('production');
  await link.focus();await page.keyboard.press('Enter');await expect(page.locator('#assay-study :focus')).toHaveCount(1);
  const fit=page.locator('.bm-focus-nav a[href="#fit-study"]');await fit.focus();await page.keyboard.press('Enter');await expect(page.locator('#fit-study')).toBeVisible();
- await page.goBack();await expect(page.locator('#assay-study')).toBeVisible();await expect(opts(page.locator('#assay-case'),'case','biologicalScenario')).toHaveValue('mixed');
+ await page.goBack();await expect(page.locator('#assay-study')).toBeVisible();await expect(opts(page.locator('#assay-case'),'case','hypothesis')).toHaveValue('production');
  await page.goForward();await expect(page.locator('#fit-study')).toBeVisible();await noOverflow(page);
 });
+
+// Add the pilot's first-minute, keyboard, protocol-lock and direct-success walkthroughs.
+for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark']){
+ test('creatinine investigation-first '+width+' '+lang+' '+theme,async({page},info)=>{
+  test.setTimeout(120000);
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:theme});
+  await page.addInitScript(t=>localStorage.setItem('pk-theme',t),theme);
+  await page.goto(base+'game/?lang='+lang+'#assay-study');
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  const root=page.locator('#assay-case'),field=k=>root.locator('[data-case-field="'+k+'"]'),next=root.locator('[data-case-nav="1"]'),back=root.locator('[data-case-nav="-1"]'),run=root.locator('[data-case-run]');
+  const checkLayout=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  const capture=async name=>{await checkLayout();const path=info.outputPath(name+'.png');await root.screenshot({path,animations:'disabled'});await info.attach(name,{path,contentType:'image/png'});const scan=await new AxeBuilder({page}).include('#assay-case').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze();expect(scan.violations).toEqual([])};
+  await root.locator('[data-case-reset]').click();await expect(field('cv')).toHaveCount(0);await expect(field('experiment')).toHaveCount(0);await expect(next).toBeDisabled();await capture('01-opening');
+  await field('hypothesis').selectOption('production');await field('experiment').selectOption('repeat');await expect(run).toBeDisabled();await field('prediction').selectOption('different');await expect(root.locator('.bm-identification-chart')).toHaveCount(0);
+  await run.focus();await page.keyboard.press('Enter');await expect(root.locator('[data-case-observation]')).toBeFocused();await expect(next).toBeDisabled();await expect(root.locator('.bm-identification-chart')).toContainText(lang==='fr'?'69,82':'69.82');await capture('02-repeat');
+  await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await expect(root.locator('.bm-identification-chart')).toContainText(lang==='fr'?'87,27':'87.27');await root.locator('details summary').click();await capture('03-control');
+  await field('mechanism').selectOption('filtration');await expect(next).toBeDisabled();await field('mechanism').selectOption('signal');await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('correlation');await expect(next).toBeDisabled();await field('designChoice').selectOption('complete');await capture('04-protocol');await next.click();
+  await expect(root).toContainText('He et al.');await capture('05-published-evidence');await back.click();await expect(field('cv')).toBeDisabled();await next.click();await next.click();
+  const form=root.locator('[data-case-calculation]');await form.locator('input').fill('7.37e-2');await form.locator('button[type=submit]').click();await expect(next).toBeDisabled();await form.locator('input').fill(lang==='fr'?'0,07':'0.07');await form.locator('button[type=submit]').click();await expect(next).toBeEnabled();await next.click();await next.click();await field('conclusion').selectOption('conditional');await field('plan').selectOption('paired');
+  const [d]=await Promise.all([page.waitForEvent('download'),root.locator('[data-case-export]').click()]);const r=JSON.parse(readFileSync(await d.path(),'utf8'));
+  expect(r.status).toBe('reasoned-teaching-assessment');expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);expect(r.publishedAggregates.qc).toHaveLength(4);expect(r.results.contextualCandidates).not.toContain('matched');
+  await page.reload();await expect(root.locator('[data-case-export]')).toBeVisible();await capture('06-report');
+  await root.locator('[data-case-reset]').click();await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await field('mechanism').selectOption('signal');await expect(next).toBeEnabled();await next.click();await checkLayout();expect(errors).toEqual([]);
+ });
+}
