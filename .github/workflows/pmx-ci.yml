@@ -138,6 +138,14 @@ jobs:
           path: test-results/pgx-mount*/**/*.png
           if-no-files-found: warn
           retention-days: 14
+      - name: Preserve Bm v1.2.2 mounted investigation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bm-v122-browser-evidence
+          path: test-results/biomarkers-v122-mount*/
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve site-wide language inventory
         if: always()
         uses: actions/upload-artifact@v7

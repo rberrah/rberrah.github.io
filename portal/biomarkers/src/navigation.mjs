@@ -7,7 +7,7 @@ export function resolveFragment(hash,doc){
  const id=fragmentId(hash);return id?doc.getElementById(id):null;
 }
 export function restoreFragment(hash,doc){
- const target=resolveFragment(hash,doc);if(!target)return false;
+ const target=resolveFragment(hash,doc);if(!target||target.closest?.('[hidden]'))return false;
  target.scrollIntoView({block:'start',behavior:'instant'});return true;
 }
 // Do not change hash, history or focus; normal in-page link navigation stays native.

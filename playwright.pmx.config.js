@@ -15,7 +15,8 @@ export default defineConfig({
     // PGx belongs to the assembled portal suite, not the PMx-only server.
     '**/pgx-mount.spec.js',
     '**/aih-mount.spec.js',
-    '**/biomarkers-mount.spec.js'
+    '**/biomarkers-mount.spec.js',
+    '**/biomarkers-v122-mount.spec.js'
   ],
   timeout: 30_000,
   fullyParallel: true,

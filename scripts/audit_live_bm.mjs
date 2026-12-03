@@ -11,7 +11,8 @@ await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/biomarkers-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
 assert.equal(routes.length,22);
-assert.equal(Object.keys(manifest).length,67);
+assert.equal(Object.keys(manifest).length,69);
+assert.equal(manifest['src/mechanism-identifiability.mjs'],'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf');
 const pairs=[
  ['',''],
  ['chapitres/','chapitres/'],
@@ -34,7 +35,37 @@ for(const [path,hash] of Object.entries(manifest)){
 const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,theme:'light'})));
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 for(const route of ['outils/accord/','outils/roc/','chapitres/m09/','game/troponine/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
+// Add the actual manipulated Game states, not just the initial catalogue or step.
+for(const [kind,route,fragment] of [['cr','game/','#assay-study'],['fit','game/','#fit-study'],['tro','game/troponine/','#troponin-guided']])
+ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
+  cases.push({route,lang,width,theme,kind,fragment});
 const browser=await chromium.launch({headless:true});
+async function activeInvestigation(page,kind){
+ let root,selector,choice;
+ if(kind==='cr'){
+  root=page.locator('#assay-case');await root.locator('[data-case-reset]').click();
+  await root.locator('[data-case-field="mechanism"]').selectOption('signal');
+  await root.locator('[data-case-nav="1"]').click();
+  selector='[data-case-field="investigation"]';choice='controlled';
+ }else if(kind==='fit'){
+  root=page.locator('#fit-case');await root.locator('[data-fit-reset]').click();
+  await root.locator('[data-fit-nav="1"]').click();
+  selector='[data-fit-field="investigation"]';choice='controlled';
+ }else{
+  root=page.locator('[data-tro-game]');await root.locator('[data-tro-clear]').click();
+  await root.locator('[data-tro-answer][value="0"]').check();
+  await root.locator('[data-tro-next]').click();
+  selector='[data-tro-investigation]';choice='serial';
+ }
+ const panel=root.locator('.bm-identification'),select=root.locator(selector);
+ await select.waitFor({state:'visible'});
+ await select.selectOption(choice);
+ await panel.locator('.bm-identification-band-case').nth(1).waitFor({state:'visible'});
+ assert.equal(await panel.locator('.bm-identification-band').count(),4,'Missing four bounded-error bands');
+ assert(await panel.locator('.bm-identification-band').evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1})),'Band outside scale');
+ return panel;
+}
+
 const pick=async (site,c,scan,filename)=>{
  const ctx=await browser.newContext({viewport:{width:c.width,height:900},colorScheme:c.theme});
  const external=new Set(),pageErrors=[];
@@ -43,13 +74,14 @@ const pick=async (site,c,scan,filename)=>{
   await ctx.addInitScript(theme=>{try{localStorage.setItem('skipgc','t');localStorage.setItem('pk-theme',theme)}catch{}},c.theme);
   const page=await ctx.newPage();page.on('pageerror',e=>pageErrors.push(e.message));
   const path=site==='biomarkers'?'/biomarkers/'+c.route:'/pharmacometrie/'+c.route;
-  const url=origin+path+'?lang='+c.lang;
+  const url=origin+path+'?lang='+c.lang+(site==='biomarkers'?(c.fragment||''):'');
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
   assert(response?.ok(),'HTTP failure '+url);
   const h=page.locator(site==='biomarkers'?'#main-content h1:visible':'h1:visible').first();
   await h.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(lang=>document.documentElement.lang===lang,c.lang);
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
+  const panel=site==='biomarkers'&&c.kind?await activeInvestigation(page,c.kind):null;
   const data=await page.evaluate(site=>{
    const style=e=>{if(!e)return null;const s=getComputedStyle(e),r=e.getBoundingClientRect();return {background:s.backgroundColor,color:s.color,font:s.fontFamily,fontSize:s.fontSize,lineHeight:s.lineHeight,borderRadius:s.borderRadius,width:Math.round(r.width),height:Math.round(r.height)}};
    const visible=e=>e.getClientRects().length>0;
@@ -66,16 +98,16 @@ const pick=async (site,c,scan,filename)=>{
    violations=a.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,failureSummary:n.failureSummary}))}));
    incomplete=a.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}));
   }
-  if(filename)await page.screenshot({path:output+'/'+filename+'.png',animations:'disabled',fullPage:false});
+  if(filename){if(panel)await panel.screenshot({path:output+'/'+filename+'.png',animations:'disabled'});else await page.screenshot({path:output+'/'+filename+'.png',animations:'disabled',fullPage:false})}
   return {site,...c,url,computed:data,violations,incomplete,external:[...external],pageErrors,screenshot:filename?filename+'.png':null};
  }finally{await ctx.close()}
 };
 try{
  for(const c of cases){
-  try{const id=(c.route||'home').replaceAll('/','-').replace(/-$/,'')+'-'+c.lang+'-'+c.width+'-'+c.theme;
+  try{const id=(c.route||'home').replaceAll('/','-').replace(/-$/,'')+'-'+c.lang+'-'+c.width+'-'+c.theme+(c.kind?'-investigation-'+c.kind:'');
    const pair=pairs.find(x=>x[0]===c.route);
-   const screenshot=!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
-   const biomarkers=await pick('biomarkers',c,true,screenshot?'biomarkers-'+id:null);states.push(biomarkers);
+   const screenshot=!c.kind&&!!pair&&(c.width===1440&&c.lang==='fr'&&c.theme==='light'||c.width===390&&c.lang==='en'&&c.theme==='dark');
+   const biomarkers=await pick('biomarkers',c,true,(screenshot||c.kind)?'biomarkers-'+id:null);states.push(biomarkers);
    if(screenshot){const pmx=await pick('pmx',{...c,route:pair[1]},false,'pmx-'+id);
     comparisons.push({biomarkers:biomarkers.screenshot,pmx:pmx.screenshot,route:c.route,reference:pair[1],lang:c.lang,width:c.width,theme:c.theme,biomarkersComputed:biomarkers.computed,pmxComputed:pmx.computed,backgroundMatch:biomarkers.computed.body.background===pmx.computed.body.background,textColorMatch:biomarkers.computed.body.color===pmx.computed.body.color});
    }
@@ -83,7 +115,7 @@ try{
   }catch(error){errors.push({...c,error:String(error)})}
  }
 }finally{await browser.close()}
-const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for responsive UI states, legacy bookmarks, full dossiers and session storage.']};
+const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,investigationStates:states.filter(x=>x.kind).length,investigationStatesWithViolations:states.filter(x=>x.kind&&x.violations.length).length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for responsive UI states, legacy bookmarks, full dossiers and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('BM_AUDIT_SUMMARY '+JSON.stringify(summary));
-if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length)process.exitCode=1;
+if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length||states.filter(x=>x.kind).length!==36||states.some(x=>x.kind&&x.violations.length))process.exitCode=1;

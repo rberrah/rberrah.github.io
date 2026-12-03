@@ -36,3 +36,10 @@ export const rangeChoices=(from,to,step=1)=>Array.from({length:Math.round((to-fr
 export function setPressed(root,selector,datasetKey,answer){
  for(const b of root.querySelectorAll(selector))b.setAttribute('aria-pressed',String(answer!==undefined&&b.dataset[datasetKey]===String(answer)));
 }
+
+// Decimal answer, French comma or English dot. No coercion of empty or non-decimal strings.
+export function parseDecimalAnswer(input){
+ if(typeof input!=='string')return NaN;
+ const raw=input.trim().replace(',','.');
+ return /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(raw)&&Number.isFinite(Number(raw))?Number(raw):NaN;
+}
