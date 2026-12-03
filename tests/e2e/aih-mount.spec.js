@@ -290,7 +290,7 @@ test('AIH Wisconsin investigation '+width+' '+lang+' '+theme,async({page},testIn
   expect(violations,id).toEqual([]);
  }
  await expect(g.locator('h2')).toHaveText(lang==='fr'?'Votre mission':'Your mission');
- const source=g.locator('details').filter({has:g.locator('.aih-study-dossier')});
+ const source=g.locator('details').filter({has:page.locator('.aih-study-dossier')});
  await expect(source.locator('.aih-study-dossier')).toBeHidden();
  await source.locator('summary').focus();await source.locator('summary').press('Enter');
  await expect(source.locator('a')).toHaveCount(3);await expect(source.locator('.aih-study-dossier')).toBeVisible();
@@ -329,7 +329,7 @@ test('AIH Wisconsin investigation '+width+' '+lang+' '+theme,async({page},testIn
  await expect(q('family')).toHaveCount(0);await expect(q('threshold')).toHaveCount(0);await expect(q('prev')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('aih-wisconsin-test-exposed-v1'))).toBe('1');
  await evidence('08-test');
- const errorDetail=g.locator('details').filter({has:g.locator('#wd-fp-pattern')});
+ const errorDetail=g.locator('details').filter({has:page.locator('#wd-fp-pattern')});
  await errorDetail.locator('summary').click();await expect(g.locator('.aih-error-legend span')).toHaveCount(4);await evidence('09-errors');
  await wdNext(page,testInfo,'07-report');await q('conclusion').fill('Conclusion pédagogique / educational conclusion.');
  const json=await wdExports(page,family,threshold,false);
