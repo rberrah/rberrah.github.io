@@ -26,7 +26,7 @@ import {mountRmt} from './rmt-ui.mjs';
 import {journeyRoute,courseLink,addGameCourseLinks,mountInterpretationGame,mountInterpretationLesson,journeyQuestions} from './journeys.mjs';
 import {ecosystemLinks} from './ecosystem.mjs';
 import {ecosystemMenu,portalLink,explicitLanguageUrl,objectiveMenu,resourceMenu,wireNavigation} from './navigation.mjs';
-import {editionMarkup} from './edition.mjs';
+import {editionMarkup,attachGuidedTrial} from './edition.mjs';
 import {AIH_BASE,AIH_TOOLS,AIH_LABS,aihRoute,aihHref,aihLegacy,aihTitle,aihHeader,aihHome,aihCatalogue,aihNews,aihContextHref,aihLearningLinks,wireMirrorHeader} from './mirror-aih.mjs';
 const $=id=>document.getElementById(id);
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -75,8 +75,8 @@ function showLesson(section){const el=$(section);if(!el)throw Error('Lesson miss
 function learningGuide(section){
  const links=aihLearningLinks(section,lang),main=$('main-content'),heading=main.querySelector('h1');
  if(!heading)return;
- const html='<nav class="aih-learning-guide" aria-label="'+tr('Activités associées','Related activities')+'">'+links.map(({href,label,kind})=>'<a class="'+(kind==='lab'?'aih-guide-main':'')+'" href="'+href+'">'+label+'</a>').join('')+'</nav>';
- if(links.length)heading.insertAdjacentHTML('afterend',html);
+ const html='<nav id="aih-related-activities" class="aih-learning-guide" aria-label="'+tr('Activités associées','Related activities')+'">'+links.map(({href,label,kind})=>'<a class="'+(kind==='lab'?'aih-guide-main':'')+'" href="'+href+'">'+label+'</a>').join('')+'</nav>';
+ if(links.length){main.insertAdjacentHTML('beforeend',html);const parts=(LAB_SECTIONS[section]||[]).filter(([id])=>$(id)).map(([id,fr,en])=>'<a href="#'+id+'">'+tr(fr,en)+'</a>');heading.insertAdjacentHTML('afterend','<nav class="aih-course-jumps" aria-label="'+tr('Dans ce cours','In this lesson')+'">'+parts.join('')+'<a href="#aih-related-activities">'+tr('Activités associées','Related activities')+'</a></nav>');}
 }
 const LAB_SECTIONS={
  'regression-lab':[['optimization-workbench','Optimisation','Optimization'],['regression-lab','Régression','Regression']],
@@ -119,7 +119,7 @@ function renderPage(){
  if(id==='learn'&&route.section){
   const lessons={'selection-module':mountSelection,'validation-module':mountValidation,'split-audit':mountSplitAudit,'pmx-bridges':mountPmxBridges,'importance-module':mountImportance,'causal-module':mountCausal,'causal-paths':mountCausalPaths,'symbolic-module':mountSymbolic,'unsupervised-module':mountUnsupervised,'rmt-module':mountRmt,'interpretation-course':mountInterpretationLesson};
   const mount=lessons[route.section];if(!mount)throw Error('Missing lesson '+route.section);
-  $('main-content').replaceChildren();mount($('main-content'),lang,'learn');showLesson(route.section);return;
+  $('main-content').replaceChildren();mount($('main-content'),lang,['importance-module','symbolic-module'].includes(route.section)?'explore':'learn');if(['importance-module','symbolic-module'].includes(route.section)){const main=$('main-content');main.insertAdjacentHTML('afterbegin',backLink('learn')+'<h1>'+aihTitle(route.section,lang)+'</h1>');return;}showLesson(route.section);if(['validation-module','split-audit'].includes(route.section)){const lesson=$(route.section);lesson.id=route.section+'-lesson';const target=document.createElement('div');lesson.querySelector('h1').after(target);mount(target,lang,'explore');}return;
  }
  if(id==='game')game();
  if(id==='game-comparison')gameComparison();
@@ -134,7 +134,7 @@ function question(q,i,chosen,kind){
 }
 function game(){
  const main=$('main-content');
- main.innerHTML=head('GAME',tr('Parcours méthodologiques','Methodological journeys'),tr('Suivez un cas de bout en bout : protocole, manipulation, évaluation et conclusion.','Follow a case from protocol through experimentation, evaluation and conclusion.'))+ '<aside class="notice">'+tr('Chaque dossier indique si les données sont simulées ou mesurées. Aucun usage clinique.','Each case identifies simulated or measured data. No clinical use.')+'</aside><div class="grid"><article class="card"><h2>'+tr('1 · Auditer un modèle de risque','1 · Audit a risk model')+'</h2><p>'+tr('Interpréter discrimination, calibration, décalage externe et bénéfice net.','Interpret discrimination, calibration, external shift and net benefit.')+'</p><a class="mirror-btn mirror-primary" href="#game-interpret">'+tr('Commencer','Start')+'</a></article><article class="card"><h2>'+tr('2 · Comparer des modèles de risque','2 · Compare risk models')+'</h2><p>'+tr('De la régression additive à la sélection et au test indépendant, avec interaction simulée.','From additive regression to selection and independent testing, with a simulated interaction.')+'</p><a id="start-ensemble" class="mirror-btn mirror-primary" href="#game-comparison">'+tr('Commencer','Start')+'</a></article><article class="card"><h2>'+tr('3 · Développer un modèle clinique','3 · Develop a clinical model')+'</h2><p>'+tr('Étude Wisconsin sur données publiques : exploration, fuite, modèles, diagnostics et rapport.','Wisconsin public data study: exploration, leakage, models, diagnostics and reporting.')+'</p><a class="mirror-btn mirror-primary" href="#game-development">'+tr('Commencer','Start')+'</a></article></div><p>'+tr('Les expériences indépendantes sont dans les laboratoires et les QCM dans les exercices.','Independent experiments are in the laboratories and quizzes in the practice section.')+'</p>'+related();
+ main.innerHTML=head('GAME',tr('Parcours méthodologiques','Methodological journeys'),tr('Suivez un cas de bout en bout : protocole, manipulation, évaluation et conclusion.','Follow a case from protocol through experimentation, evaluation and conclusion.'))+ '<aside class="notice">'+tr('Chaque dossier indique si les données sont simulées ou mesurées. Aucun usage clinique.','Each case identifies simulated or measured data. No clinical use.')+'</aside><div class="grid"><article class="card"><p class="eyebrow">'+tr('Simulation · 4 étapes','Simulation · 4 stages')+'</p><h2>'+tr('1 · Auditer un modèle de risque','1 · Audit a risk model')+'</h2><p>'+tr('Interpréter discrimination, calibration, décalage externe et bénéfice net.','Interpret discrimination, calibration, external shift and net benefit.')+'</p><a class="mirror-btn mirror-primary" href="#game-interpret">'+tr('Commencer','Start')+'</a></article><article class="card"><p class="eyebrow">'+tr('Simulation · 4 étapes','Simulation · 4 stages')+'</p><h2>'+tr('2 · Comparer des modèles de risque','2 · Compare risk models')+'</h2><p>'+tr('De la régression additive à la sélection et au test indépendant, avec interaction simulée.','From additive regression to selection and independent testing, with a simulated interaction.')+'</p><a id="start-ensemble" class="mirror-btn mirror-primary" href="#game-comparison">'+tr('Commencer','Start')+'</a></article><article class="card"><p class="eyebrow">'+tr('Données mesurées · 7 étapes','Measured data · 7 stages')+'</p><h2>'+tr('3 · Développer un modèle clinique','3 · Develop a clinical model')+'</h2><p>'+tr('Étude Wisconsin : 569 observations publiques. Explorer, prévenir les fuites, choisir, figer le protocole et reproduire le rapport.','Wisconsin study: 569 public observations. Explore, prevent leakage, select, freeze the protocol and reproduce the report.')+'</p><a class="mirror-btn mirror-primary" href="#game-development">'+tr('Commencer','Start')+'</a></article></div><p>'+tr('Les expériences indépendantes sont dans les laboratoires et les QCM dans les exercices.','Independent experiments are in the laboratories and quizzes in the practice section.')+'</p>'+related();
 }
 function gameComparison(){
  const main=$('main-content');main.innerHTML=head('GAME',tr('Comparer des modèles de risque','Compare risk models'),tr('Un protocole unique, sept modèles, un test indépendant.','One protocol, seven models, one independent test.'))+notice()+'<p><a href="#game">'+tr('Tous les parcours','All journeys')+'</a></p>';
@@ -188,7 +188,7 @@ function updateLab(){
 // Local lesson headings are not legacy application routes.
 function focusCourseAnchor(hash){
  const local=(LAB_SECTIONS[currentRoute().section]||[]).map(([id])=>'#'+id);
- if(!/^#foundation-[0-3]$/.test(hash)&&!local.includes(hash))return false;
+ if(hash!=='#aih-related-activities'&&!/^#foundation-[0-3]$/.test(hash)&&!local.includes(hash))return false;
  const el=$('main-content').querySelector(hash);
  if(!el)return false;
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'});return true;
@@ -208,6 +208,7 @@ document.addEventListener('click',e=>{const shell=$('shell-header');if(!e.compos
 window.addEventListener('popstate',()=>{lang=resolveLanguage({search:location.search,stored:read(PREFS.language)});render();focusRoute()});
 window.addEventListener('hashchange',()=>{if(location.hash==='#main-content'||focusCourseAnchor(location.hash))return;render();focusRoute()});
 function normalizeInternalLinks(){for(const a of $('main-content').querySelectorAll('a[href^="#"]')){const url=aihContextHref(a.getAttribute('href'),lang,a.closest('.card[id]')?.id,currentRoute().section);if(url)a.setAttribute('href',url)}}
-function render(){renderPage();const route=currentRoute();if(route.page==='learn'&&route.section)learningGuide(route.section);normalizeInternalLinks();}
-new MutationObserver(normalizeInternalLinks).observe($('main-content'),{childList:true,subtree:true});
+function refreshGuidedTrials(){for(const host of $('main-content').querySelectorAll('[data-aih-trial]'))attachGuidedTrial(host,lang);}
+function render(){renderPage();const route=currentRoute();if(route.page==='learn'&&route.section)learningGuide(route.section);normalizeInternalLinks();refreshGuidedTrials();}
+new MutationObserver(()=>{normalizeInternalLinks();refreshGuidedTrials()}).observe($('main-content'),{childList:true,subtree:true});
 render();normalizeInternalLinks();if(currentRoute().section)focusRoute();
