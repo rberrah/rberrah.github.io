@@ -1,4 +1,9 @@
 {
+  "NOTICE.txt": {
+    "git": "7bea1e0889a195506e2cffab15f9eaf5cdfd9d91",
+    "sha256": "89888f9f65686bcb289ca58380fa874dfe4237d752d8cf8acb08422ebeeeffed",
+    "size": 1255
+  },
   "actualites/index.html": {
     "git": "feeb92e167828dd0202a14e8b263f8798b6ed082",
     "sha256": "11f90e7fcf0da92c1f42e4423299e2bfe15f341a86b474a99c0c8d4a490e36a5",
@@ -115,9 +120,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "3b395eeea524bd6bacf9277bb7e776df76ac96c1",
-    "sha256": "4057cef428a4ba3d397044b2032f19d680d8b4c8efe62f8cf20501d3c8b063e7",
-    "size": 11348
+    "git": "5c0081ab32d3597e8bec16c8a9889f76c355de34",
+    "sha256": "bb4f12ee9b8481e998863c777811aaf916afc1bd4480919be4df84a07da46f18",
+    "size": 30009
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -234,11 +239,6 @@
     "sha256": "dcc304845d25fa51134babaa703820619015489e52be05ffc71fe275745c1995",
     "size": 1466
   },
-  "NOTICE.txt": {
-    "git": "7bea1e0889a195506e2cffab15f9eaf5cdfd9d91",
-    "sha256": "89888f9f65686bcb289ca58380fa874dfe4237d752d8cf8acb08422ebeeeffed",
-    "size": 1255
-  },
   "outils/calibration-audit/index.html": {
     "git": "2f41d4a83556f73289b57a919d65ba33c251053a",
     "sha256": "f5c4f7d6499d70ee0f0711269cf70b6d0b70f5cd7308ae9e596d453cf4d0c320",
@@ -315,14 +315,14 @@
     "size": 1386
   },
   "src/app.mjs": {
-    "git": "ec9175b14deac9fd9612f2208fb9977d93384225",
-    "sha256": "ff619157be99b4a34053b9872d4633cccd4ecbf8121ed59757974245563a37e3",
-    "size": 44195
+    "git": "67d8a202d40fd1a715db18a75115701dc4809efc",
+    "sha256": "bab41c867511029a50188e99bac374b9dfdf4dca8b6d365a854fb9be33c1fe18",
+    "size": 45669
   },
   "src/boost-workshop.mjs": {
-    "git": "0bf6cf38c13d43d4f34a675e3694ceb956e85813",
-    "sha256": "64563ca1c8b3b6422aa2dc6651cdad539556f38bf7fe0776ebe1cecc945cd76e",
-    "size": 5875
+    "git": "470d8934d882e94b142bdabc349bc8145e529230",
+    "sha256": "98dd4175371edffa8f6f3a162d252af1b2a59e415f2d9764015edf1c9437e2e6",
+    "size": 6906
   },
   "src/calibration-ui.mjs": {
     "git": "414bd315afeeaa2bbce8d934df53fafa5efb54ac",
@@ -330,9 +330,9 @@
     "size": 8487
   },
   "src/calibration-workshop.mjs": {
-    "git": "6b94cacb803f344926e510280133749724a2e183",
-    "sha256": "d5122ddc77d23fbc7895e7368404aef20b6c3d86e8fcd548e420d743f78d3cd5",
-    "size": 17248
+    "git": "82c5baf8632c4b471de9512581b84218b3f1fc1e",
+    "sha256": "2742eb81d4397b78c141e448a45c4b45a1bce1912ac0ed7df657c190016e0106",
+    "size": 21596
   },
   "src/calibration.mjs": {
     "git": "8fc77e29d7f9faa470b2f0388c097a0de76360ef",
@@ -370,9 +370,9 @@
     "size": 1541
   },
   "src/edition.mjs": {
-    "git": "5a9cd63a7ca84555386be8e7958958e582e0172d",
-    "sha256": "851b27e87eeab30a2a91fdab9b7db38673d9e858a19e35f68343bfc7b666d5f6",
-    "size": 4475
+    "git": "ba4e3d19fddb22b01beea1b3914de7969cb44bb1",
+    "sha256": "7a2d13c5f7f11d16c48d60afc1e53c26dd788262a81b1af132dd5e756544f83f",
+    "size": 14186
   },
   "src/ensemble-ui.mjs": {
     "git": "40f35d39b2d8145ea14b40828343615df0abc8ef",
@@ -390,9 +390,9 @@
     "size": 17769
   },
   "src/importance-ui.mjs": {
-    "git": "a285454fc93e90c6a0625b3312260d0d1401e171",
-    "sha256": "5da5e43fcb722a37109201fa10eafdcf28ab39a0eaa4ab7cc3c412cc8388a22c",
-    "size": 15265
+    "git": "9f1f3a9f3402dfa229e21c50ca39b0a1b3b3c8db",
+    "sha256": "9420b6beb40b2eeb76a5ab7ec1cc04fd33b65b4f9fd80175c6f1cb62be6b72fe",
+    "size": 20519
   },
   "src/importance.mjs": {
     "git": "9252d6d02d2bc8174b9a6d4b7dba5371664f1657",
@@ -405,9 +405,9 @@
     "size": 22541
   },
   "src/mirror-aih.mjs": {
-    "git": "f6cf044f1dadb29f0b643a4a3760719e5665d37e",
-    "sha256": "1becbad7041a7fccbfb24bfe19132da1f082acce232b5c47a16725d862289ded",
-    "size": 17699
+    "git": "6336b806d58223053bba12940215226c4b5ff18d",
+    "sha256": "48f811b7dbe4d0a868d4235dca209acf03e2a070155796c9f4eb57609f6c3d0b",
+    "size": 22386
   },
   "src/model.mjs": {
     "git": "5e45758d6d7feacdf36f8dfb428d20b8aa708d25",
@@ -420,9 +420,9 @@
     "size": 3097
   },
   "src/neural-ui.mjs": {
-    "git": "967697a3fef744d57e1266300ce17b4078846b3f",
-    "sha256": "438af1c88e3096cabe1a48e5f3f96882f73c12b4027a2298cac248edc304ec8a",
-    "size": 23127
+    "git": "cab10786f321351bff51cca78577db922b5f78e9",
+    "sha256": "61507de993221de22c70eb99a492b725e87ff3a3c18211902a81c501c119e358",
+    "size": 26717
   },
   "src/neural.mjs": {
     "git": "5951f84b76afc8054b2ddba8bade5cf0baad254d",
@@ -430,9 +430,9 @@
     "size": 5301
   },
   "src/optimization-ui.mjs": {
-    "git": "804cb13deca185c10d7424171d5e7628e693b54c",
-    "sha256": "0a4fc6d589bdd53d82dd2eeb6adb00e6340e546437fdf76fdc2feb0e5c762fbf",
-    "size": 15465
+    "git": "7d774886a294eac6c817adca176357b65915fe1c",
+    "sha256": "861556391e9a8a21c4812834a58c1bb8502b3a35c48bdb5faf6c31935ca8a8f5",
+    "size": 19768
   },
   "src/pmx-attention.mjs": {
     "git": "23f5fe4a6c3611815caa3eb97612d67070590513",
@@ -440,9 +440,9 @@
     "size": 939
   },
   "src/pmx-bridges-ui.mjs": {
-    "git": "8c2eb3ba6adf76eb11c1ace583aab9d1865fad31",
-    "sha256": "227b470a2d324ce17facd09c8dbe9dc4bd08156fb1950e61cbb8a815e5261025",
-    "size": 20856
+    "git": "b3b2bc882b8a91c685273ded146df3a9455398e1",
+    "sha256": "134ad93699a9f463fdc9a2d94e5325eb7d9006e97c1785bc216ad64599682184",
+    "size": 24617
   },
   "src/pmx-bridges.mjs": {
     "git": "a80950ea8f981e5726a36b9422259ee1ba0ae6eb",
@@ -500,9 +500,9 @@
     "size": 1308
   },
   "src/split-audit-ui.mjs": {
-    "git": "6e9e5645649db306f5bbe35975252a95caf7757f",
-    "sha256": "ff32e9c539a1fc67ab967a8b6231ae1d2f55640cf7cc0e2a1a8cd5851bb55678",
-    "size": 9252
+    "git": "f825b7e8c284fdb583e4a548853aa9d09ff0a75e",
+    "sha256": "0a194a59fee07e82ffb0fff6950d20be3834ac20e7540dc4fde59d84c710b61a",
+    "size": 11615
   },
   "src/split-audit.mjs": {
     "git": "9427c51c7978cb89f09c7d722c7e4fbf19da764b",
@@ -510,9 +510,9 @@
     "size": 2833
   },
   "src/symbolic-ui.mjs": {
-    "git": "0dfcd92e8310df8e4660b6783ab90ff358ddc87a",
-    "sha256": "7af4e4034953e96382512ca1aa1e6559642a5f4991090b07e513887a223d442f",
-    "size": 15489
+    "git": "19cd7bacb3c79d558e99f74caca1bb4ed979def3",
+    "sha256": "9b0ee759287e847323f560083db950d6848ea825d0e87cbc097629d6f521352a",
+    "size": 18682
   },
   "src/symbolic.mjs": {
     "git": "9b14a85a678e250c28e69cd3f8060a8d05c6c486",
@@ -520,9 +520,9 @@
     "size": 5943
   },
   "src/tree-workshop.mjs": {
-    "git": "80184e73868ccec617de5e81a9b6789617ad5ecb",
-    "sha256": "982a7ea3a511439179215836a9cc359b6390841f74df34178beebb6c38ab48fb",
-    "size": 14852
+    "git": "10134d9a2b44aa34ed14a4fc324451dac541f768",
+    "sha256": "590c6698239cbdc3ad25804fc4a60a30d77d45fb8b345cce8ea7b0515f2e3fd9",
+    "size": 17844
   },
   "src/unsupervised-ui.mjs": {
     "git": "b77ab75876b64865d05ab7b33507f35f47ec5e4d",
@@ -535,9 +535,9 @@
     "size": 3984
   },
   "src/validation-ui.mjs": {
-    "git": "7aad734d47d61fe53385c3439613b359040e494f",
-    "sha256": "d8cfeb4a57e532db4b6651f9530adbf3860fcad13b003f879b7f89af410cf568",
-    "size": 7001
+    "git": "9980771f7eae25f079baa0b8faebe376370fcb74",
+    "sha256": "954b8c1288cf9443b3c6a71c2d49b76fb1afdf1fd907e3978ff41c72fdf6da11",
+    "size": 9176
   },
   "src/validation.mjs": {
     "git": "5242096455537f02fb318be7af421ad01becb7c6",
@@ -555,9 +555,9 @@
     "size": 8438
   },
   "src/wisconsin-ui.mjs": {
-    "git": "1e1c46b50b19c5fb8a6338af7b596a999f3f1304",
-    "sha256": "44aeda049891015a51a9d73be4fe4043c056e7009247c5d3806e4d70a15471bc",
-    "size": 29269
+    "git": "b88c018fef9bba2cc9b7d218a10d280efe6a81b6",
+    "sha256": "f221fd952bce5266f35990bd2dd210bec7420e3547767667c4416082a5ae7328",
+    "size": 34672
   },
   "style.css": {
     "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",

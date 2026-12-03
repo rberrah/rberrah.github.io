@@ -14,3 +14,21 @@ for(const seed of [20261128,42,123])for(const rho of [0,.5,.95,1]){
  if(rho===1)check('identical proxies '+seed,()=>{near(a.w[1],a.w[2]);near(a.importance[0].mean,a.importance[1].mean);assert.ok(a.importance[3].mean>a.importance[0].mean)});
 }
 console.log(n+' checks passed');
+
+import {importanceMechanism} from '../../portal/aih/src/importance.mjs';
+import {sigmoid} from '../../portal/aih/src/model.mjs';
+import {IMP_SEED as mechanismSeed} from '../../portal/aih/src/importance.mjs';
+import checkMechanism from 'node:assert/strict';
+{let n=0;const ck=v=>{checkMechanism.ok(v);n++};
+
+for(const rho of [0,.5,.95,1])for(const seed of [mechanismSeed,42,123]){
+ const r=importanceExperiment({rho,seed});
+ for(const feature of [0,1,2]){
+ const c=importanceMechanism(r.w,r.background,rho,feature);
+ ck(c.length===49);
+ for(const row of c){ck([row.pdp,row.observed,row.causal].every(v=>v>=0&&v<=1));if(feature===0)ck(row.observed===row.causal);else ck(row.causal===c[0].causal);if(feature===2||rho===0&&feature===1)ck(Math.abs(row.observed-row.causal)<1e-12);if(rho===1&&feature===1)ck(Math.abs(row.observed-sigmoid(-.5+2*row.x))<1e-12);}
+ ck(feature!==1||rho===0||c[48].observed>c[0].observed);
+ }
+}
+
+console.log(n+' mechanism checks passed');}

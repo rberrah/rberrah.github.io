@@ -262,3 +262,60 @@ for(const width of [320,390])test('AIH course return target mobile '+width,async
   expect(axe.violations,id+' '+lang+' '+theme).toEqual([]);
  }
 });
+
+
+// Cumulative mechanism traces: real HTTP, interaction invariants, scoped accessibility.
+for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
+test('AIH cumulative traces '+width+' '+lang+' '+theme,async({page},testInfo)=>{
+ test.setTimeout(240000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:theme});
+ async function route(id){await direct(page,'chapitres/'+id+'/',lang);await setTheme(page,theme);}
+ async function evidence(id,selector){
+  await shape(page,'chapitres/'+id+'/',lang);
+  const violations=(await new AxeBuilder({page}).include(selector).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations;
+  await testInfo.attach(id+'-axe',{body:JSON.stringify(violations,null,2),contentType:'application/json'});
+  await page.locator(selector).screenshot({path:testInfo.outputPath(id+'.png')});
+  expect(violations,id).toEqual([]);
+ }
+ await route('regression-lab');
+ await page.locator('#opt-many').click();
+ const current=await page.locator('#optimization-workbench .metrics').first().innerText();
+ const slider=page.locator('#opt-inspect');await slider.press('Home');
+ await expect(slider).toHaveValue('0');await expect(page.locator('#optimization-workbench .metrics').first()).toHaveText(current);
+ await expect(page.locator('#opt-replay .aih-trace-card')).toHaveCount(2);
+ await evidence('regression-lab','#optimization-workbench');
+ await page.locator('#opt-follow').click();await expect(slider).toHaveValue('25');
+ await page.locator('#opt-reset').click();await expect(slider).toHaveValue('0');await expect(slider).toBeDisabled();
+ await route('ensemble-module');await page.locator('#tw-depth').selectOption('1');
+ const split=page.locator('.aih-split-explanation');await expect(split).toBeVisible();await expect(split.locator('.aih-split-children > div')).toHaveCount(2);
+ const path=await page.locator('#tree-workbench svg').first().evaluate(e=>e.outerHTML);
+ await page.locator('#tw-candidate').selectOption('1');expect(await page.locator('#tree-workbench svg').first().evaluate(e=>e.outerHTML)).toBe(path);
+ await expect(split.locator('.aih-split-result strong')).toHaveCount(3);await evidence('ensemble-module','#tree-workbench');
+ await route('neural-module');const weights=await page.locator('#nn-results > .scroll tbody').innerText();
+ for(const phase of [0,1,2]){
+  const button=page.locator('[data-nn-phase="'+phase+'"]');await button.click();await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.aih-neural-chain .aih-trace-card')).toHaveCount(6);
+  await expect(page.locator('#nn-results > .scroll tbody')).toHaveText(weights);
+ }
+ await page.locator('[data-nn-step="1"]').click();await expect(page.locator('#nn-results > .scroll tbody')).not.toHaveText(weights);
+ await evidence('neural-module','#nn-results');
+ await route('pmx-bridges');await page.locator('#at-stage').selectOption('2');await page.locator('#at-query').selectOption('0');
+ expect(await page.locator('[data-at-weight]').allInnerTexts()).toEqual(['1','0','0','0']);await expect(page.locator('.aih-masked')).toHaveCount(3);
+ await page.locator('#at-mask').selectOption('no');await expect(page.locator('.aih-masked')).toHaveCount(0);
+ const old=await page.locator('[data-at-weight]').allInnerTexts();await page.locator('#at-valueGain').press('Home');expect(await page.locator('[data-at-weight]').allInnerTexts()).toEqual(old);
+ await page.locator('#at-stage').selectOption('3');await expect(page.locator('[data-at-contribution]')).toHaveCount(4);await expect(page.locator('#at-summary')).toContainText('[0 ;');
+ await evidence('pmx-bridges','#attention-trace');
+ await route('calibration-audit');
+ async function counts(){const result={};for(const k of ['bothNegative','bothPositive','toPositive','toNegative'])result[k]=Number(await page.locator('[data-cm-transition="'+k+'"]').innerText());return result;}
+ let c=await counts();expect(Object.values(c).reduce((a,b)=>a+b,0)).toBe(600);expect(c.toNegative).toBe(0);expect(c.toPositive).toBe(0);
+ await page.locator('#cm-decision-threshold').selectOption('0.2');c=await counts();expect(c.toNegative).toBe(99);expect(c.toPositive).toBe(0);
+ await evidence('calibration-audit','#calibration-workbench');await page.locator('#cm-scale').selectOption('1');c=await counts();expect(c.toNegative).toBe(0);expect(c.toPositive).toBe(0);
+ await expect(page.locator('#cm-decision-threshold')).toHaveValue('0.2');
+ await route('importance-module');await page.locator('#im-feature').selectOption('1');await page.locator('#imp-rho').selectOption('1');await page.locator('#im-probe').press('End');
+ await expect(page.locator('.aih-signal-row').first()).toContainText('μ = 3 · σ = 0');await expect(page.locator('.aih-signal-row').last()).toContainText('μ = 0 · σ = 1');
+ let values=await page.locator('#im-inspected .aih-trace-card strong').allInnerTexts();expect(values[1]).not.toBe(values[2]);
+ await page.keyboard.press('Home');await expect(page.locator('#im-inspected .aih-trace-card strong').last()).toHaveText(values[2]);
+ await page.locator('#im-feature').selectOption('0');values=await page.locator('#im-inspected .aih-trace-card strong').allInnerTexts();expect(values[1]).toBe(values[2]);
+ await evidence('importance-module','#im-inspected');expect(errors).toEqual([]);
+});
