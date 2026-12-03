@@ -170,38 +170,175 @@ async function pilotStage(page,testInfo,route,lang,label){
  await testInfo.attach(label+'-screen',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
  expect(violations,label).toEqual([]);
 }
+// Wisconsin investigation: retain the original registered test, now exercising real experiments.
+async function wdNext(page,testInfo,label){
+ const next=page.locator('#wd-next'),heading=page.locator('#wisconsin-game > h2');
+ await next.focus();await next.press('Enter');
+ await expect(heading).toBeFocused();
+ await expect.poll(()=>heading.evaluate(h=>{
+  const r=h.getBoundingClientRect(),header=document.querySelector('#shell-header').getBoundingClientRect();
+  return r.top>=header.bottom-1&&r.bottom<=innerHeight+1;
+ }),{message:'Focused Wisconsin heading must clear sticky shell'}).toBe(true);
+ if(testInfo&&label)await page.screenshot({path:testInfo.outputPath(label+'-entry-viewport.png'),fullPage:false,animations:'disabled'});
+}
+async function wdTrial(page,family,forecast='low'){
+ await page.locator('#wd-family').selectOption(family);
+ await page.locator('#wd-modelPrediction').selectOption(forecast);
+ await page.locator('#wd-fit').click();
+}
+async function wdProbe(page,probe){
+ const detail=page.locator('#wisconsin-game details').filter({has:page.locator('#wd-probe')});
+ if(!await detail.evaluate(e=>e.open))await detail.locator('summary').click();
+ await page.locator('#wd-probe').selectOption(probe);
+ await expect(page.locator('.aih-model-explanation')).toBeVisible();
+}
+async function wdExports(page,family,threshold,replay){
+ const [report]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-export').click()]);
+ expect(report.suggestedFilename()).toBe('aih-wisconsin-report.json');
+ const json=JSON.parse(readFileSync(await report.path(),'utf8'));
+ expect(json.family).toBe(family);expect(json.threshold).toBe(Number(threshold));expect(json.replay).toBe(replay);
+ expect(json.caseRows).toEqual([{label:'A',sourceRowIndex:208},{label:'B',sourceRowIndex:105}]);
+ expect(json.modelsCompared).toContain(family);
+ expect(json.thresholdTrials).toContainEqual({family,threshold:Number(threshold)});
+ const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);
+ expect(script.suggestedFilename()).toBe('aih-wisconsin-reproduction.mjs');
+ const actual=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{input:readFileSync(await script.path(),'utf8'),encoding:'utf8',timeout:30000}));
+ expect(actual.family).toBe(json.family);expect(actual.threshold).toBe(json.threshold);expect(actual.n).toBe(json.metrics.n??115);
+ // Keep the original strict metric/baseline comparisons and tight coefficient tolerance.
+ expect(actual.metrics).toEqual(json.metrics);expect(actual.baseline).toEqual(json.baseline);
+ if(family.startsWith('tree-'))expect(actual.tree).toEqual(json.tree);
+ else for(const key of ['coefficients','centers','scales']){
+  expect(actual[key]).toHaveLength(json[key].length);
+  for(let i=0;i<json[key].length;i++){
+   expect(Number.isFinite(actual[key][i])&&Number.isFinite(json[key][i]),key+' '+i).toBe(true);
+   expect(Math.abs(actual[key][i]-json[key][i]),key+' '+i).toBeLessThanOrEqual(1e-12*Math.max(1,Math.abs(json[key][i])));
+  }
+ }
+ return json;
+}
+async function wdStart(page,lang){
+ await direct(page,'game/development/',lang);
+ if(!await page.locator('#wisconsin-game').isVisible())await page.locator('#development-measured').click();
+ await page.locator('#wd-reset').click();
+}
+async function wdExplore(page,lang,testInfo){
+ const q=id=>page.locator('#wd-'+id);
+ await q('casePrediction').selectOption('A');await wdNext(page,testInfo,'02-exploration');
+ await expect(q('next')).toBeDisabled();await expect(q('axis')).toHaveCount(0);
+ await q('edaPrediction').selectOption('texture');await q('axis').selectOption('2');
+ await expect(q('next')).toBeEnabled();
+}
+async function wdLeak(page,lang,testInfo){
+ const q=id=>page.locator('#wd-'+id);
+ await wdNext(page,testInfo,'03-leak');
+ expect(await page.locator('.aih-partition-labels strong').allInnerTexts()).toEqual(['341','113','115']);
+ await expect(q('leak')).toHaveCount(0);await q('leakPrediction').selectOption('same');await q('leak').click();
+ await expect(q('next')).toBeDisabled();await expect(page.locator('#wisconsin-game')).toContainText(lang==='fr'?'1,000':'1.000');
+}
+async function wdThreshold(page,threshold,testInfo){
+ const q=id=>page.locator('#wd-'+id);
+ await wdNext(page,testInfo,'05-threshold');await expect(q('threshold')).toHaveCount(0);await expect(q('next')).toBeDisabled();
+ await q('thresholdPrediction').selectOption('less');await expect(q('next')).toBeDisabled();
+ await q('threshold-run').click();
+ const alternative=threshold==='0.7'?'0.3':'0.7';
+ await q('threshold').selectOption(alternative);await q('threshold-run').click();
+ await q('threshold').selectOption(threshold);await q('threshold-run').click();
+ await expect(page.locator('#wisconsin-game .aih-wd-experiment .aih-wd-readout')).toHaveCount(2);
+ await expect(q('next')).toBeEnabled();
+}
 test('AIH measured Wisconsin: recovery, alternate models, native reproduction',async({page},testInfo)=>{
  test.setTimeout(240000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const [family,threshold,lang,width] of [['three','0.7','fr',320],['radius','0.3','en',1440]]){
-  await page.setViewportSize({width,height:900});await direct(page,'game/development/',lang);await setTheme(page,lang==='fr'?'dark':'light');
-  await page.locator('#wd-reset').click();await pilotStage(page,testInfo,'game/development/',lang,family+'-dossier');
-  await page.locator('#wd-casePrediction').selectOption('A');await page.locator('#wd-next').click();await expect(page.locator('#wd-next')).toBeDisabled();await expect(page.locator('#wd-axis')).toHaveCount(0);await page.locator('#wd-edaPrediction').selectOption('texture');
-  await page.locator('#wd-axis').selectOption('2');await pilotStage(page,testInfo,'game/development/',lang,family+'-exploration');
-  await page.locator('#wd-next').click();await page.locator('#wd-leakPrediction').selectOption('same');await page.locator('#wd-leak').click();await expect(page.locator('#wd-next')).toBeDisabled();
-  await pilotStage(page,testInfo,'game/development/',lang,family+'-leak');
-  await page.locator('#wd-leak').click();await page.locator('#wd-next').click();await expect(page.locator('#wd-probe')).toHaveCount(0);await page.locator('#wd-family').selectOption(family==='radius'?'three':'radius');await page.locator('#wd-modelPrediction').selectOption('low');await page.locator('#wd-fit').click();await expect(page.locator('#wd-next')).toBeDisabled();await page.locator('#wd-family').selectOption(family);await page.locator('#wd-modelPrediction').selectOption('high');await page.locator('#wd-fit').click();await expect(page.locator('.aih-wd-experiment .aih-wd-readout')).toHaveCount(2);await page.locator('#wisconsin-game details').filter({hasText:lang==='fr'?'Suivre une prédiction pas à pas':'Follow one prediction step by step'}).locator('summary').click();await page.locator('#wd-probe').selectOption('300');
+ for(const [family,threshold,lang,width,replay] of [['three','0.7','fr',320,false],['radius','0.3','en',1440,true]]){
+  await page.setViewportSize({width,height:900});await wdStart(page,lang);await setTheme(page,lang==='fr'?'dark':'light');
+  await pilotStage(page,testInfo,'game/development/',lang,family+'-dossier');
+  await wdExplore(page,lang);await pilotStage(page,testInfo,'game/development/',lang,family+'-exploration');
+  await wdLeak(page,lang);await pilotStage(page,testInfo,'game/development/',lang,family+'-leak');
+  await page.locator('#wd-leak').click();await wdNext(page);
+  await expect(page.locator('#wd-probe')).toHaveCount(0);
+  await wdTrial(page,family==='three'?'tree-5':'three','high');
+  await expect(page.locator('#wd-next')).toBeDisabled();
+  await wdTrial(page,family);await wdProbe(page,'300');
   await pilotStage(page,testInfo,'game/development/',lang,family+'-fit');
-  await page.locator('#wd-next').click();await expect(page.locator('#wd-threshold')).toHaveCount(0);await page.locator('#wd-thresholdPrediction').selectOption('less');await page.locator('#wd-threshold-run').click();await page.locator('#wd-threshold').selectOption(threshold);await page.locator('#wd-threshold-run').click();await pilotStage(page,testInfo,'game/development/',lang,family+'-threshold');await page.locator('#wd-next').click();await expect(page.locator('#wd-family')).toHaveCount(0);
+  await wdThreshold(page,threshold);
+  await wdNext(page);await expect(page.locator('#wd-family')).toHaveCount(0);
   await pilotStage(page,testInfo,'game/development/',lang,family+'-test');
-  await page.locator('#wd-next').click();await page.reload();await expect(page.locator('#wd-conclusion')).toBeVisible();
+  await wdNext(page);await page.reload();await expect(page.locator('#wd-conclusion')).toBeVisible();
   await pilotStage(page,testInfo,'game/development/',lang,family+'-report');
-  const [report]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-export').click()]);
-  const json=JSON.parse(readFileSync(await report.path(),'utf8'));expect(json.family).toBe(family);expect(json.threshold).toBe(Number(threshold));expect(json.modelsCompared).toHaveLength(2);expect(json.casePrediction).toBe('A');expect(json.caseRows.map(x=>x.sourceRowIndex)).toEqual([208,105]);expect(json.replay).toBe(family==='radius');
-  const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);
-  const actual=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{input:readFileSync(await script.path(),'utf8'),encoding:'utf8',timeout:30000}));
-  expect(actual.family).toBe(json.family);expect(actual.threshold).toBe(json.threshold);expect(actual.n).toBe(json.metrics.n??115);
-  expect(actual.metrics).toEqual(json.metrics);expect(actual.baseline).toEqual(json.baseline);
-  // Node and Chromium may differ by a few ULPs in Math.exp during fitting.
-  // Preserve strict shape, finite values and a tight relative/absolute numerical bound.
-  for(const key of ['coefficients','centers','scales']){
-   expect(actual[key]).toHaveLength(json[key].length);
-   for(let i=0;i<json[key].length;i++){
-    expect(Number.isFinite(actual[key][i])&&Number.isFinite(json[key][i]),key+' '+i).toBe(true);
-    expect(Math.abs(actual[key][i]-json[key][i]),key+' '+i).toBeLessThanOrEqual(1e-12*Math.max(1,Math.abs(json[key][i])));
-   }
-  }
+  await wdExports(page,family,threshold,replay);
  }
+ expect(errors).toEqual([]);
+});
+
+// Twelve independent contexts exercise the investigation with unmodified viewport screenshots.
+// The older registered Wisconsin test remains above and the rest of the portal spec is unchanged.
+for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
+test('AIH Wisconsin investigation '+width+' '+lang+' '+theme,async({page},testInfo)=>{
+ test.setTimeout(300000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:theme});
+ await wdStart(page,lang);await setTheme(page,theme);
+ const q=id=>page.locator('#wd-'+id),g=page.locator('#wisconsin-game'),route='game/development/';
+ const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('aih-wisconsin-study-v1')));
+ async function evidence(id){
+  await shape(page,route,lang);
+  const violations=(await new AxeBuilder({page}).include('#wisconsin-game').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze()).violations;
+  await testInfo.attach(id+'-axe',{body:JSON.stringify(violations,null,2),contentType:'application/json'});
+  // Capture ordinary viewport before any element screenshot can scroll or stitch.
+  await page.screenshot({path:testInfo.outputPath(id+'-viewport.png'),fullPage:false,animations:'disabled'});
+  await g.screenshot({path:testInfo.outputPath(id+'-game.png'),animations:'disabled'});
+  expect(violations,id).toEqual([]);
+ }
+ await expect(g.locator('h2')).toHaveText(lang==='fr'?'Votre mission':'Your mission');
+ const source=g.locator('details').filter({has:g.locator('.aih-study-dossier')});
+ await expect(source.locator('.aih-study-dossier')).toBeHidden();
+ await source.locator('summary').focus();await source.locator('summary').press('Enter');
+ await expect(source.locator('a')).toHaveCount(3);await expect(source.locator('.aih-study-dossier')).toBeVisible();
+ await source.locator('summary').press('Enter');await expect(source.locator('.aih-study-dossier')).toBeHidden();
+ expect(await g.locator('.aih-wd-initial .aih-wd-scroll').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+ await g.locator('h2').scrollIntoViewIfNeeded();await evidence('01-dossier');
+ await wdExplore(page,lang,testInfo);await evidence('02-exploration');
+ await wdLeak(page,lang,testInfo);await evidence('03-invalid-leak');
+ await q('leak').click();await expect(q('next')).toBeEnabled();await wdNext(page,testInfo,'04-models');
+ await expect(q('fit')).toBeDisabled();await expect(q('probe')).toHaveCount(0);
+ await wdTrial(page,'radius','high');await expect(q('next')).toBeDisabled();
+ const readout=g.locator('.aih-wd-experiment').first();
+ const same=lang==='fr'?'19,586 %':'19.586 %';
+ expect((await readout.innerText()).split(same).length-1).toBe(2);
+ await evidence('04-radius');
+ await wdTrial(page,'radius-texture','low');
+ for(const p of (lang==='fr'?['32,100 %','10,026 %']:['32.100 %','10.026 %']))await expect(readout).toContainText(p);
+ await wdTrial(page,'tree-5','high');await wdProbe(page,'56');await wdProbe(page,'302');
+ await expect(g.locator('.aih-model-explanation svg')).toBeVisible();await evidence('05-cart');
+ await wdTrial(page,'three');
+ for(const p of (lang==='fr'?['49,799 %','85,711 %']:['49.799 %','85.711 %']))await expect(readout).toContainText(p);
+ await expect(g.locator('.aih-brier-row')).toHaveCount(5);
+ expect((await stored()).trialForecasts['tree-5']).toBe('high');
+ await wdProbe(page,'56');await wdProbe(page,'302');await evidence('06-logit');
+ const family=theme==='dark'?'tree-5':'three',threshold=family==='three'?'0.7':'0.3';
+ await q('family').selectOption(family);await wdThreshold(page,threshold,testInfo);
+ if(family==='three'){
+  await expect(g.locator('.aih-wd-experiment')).toContainText('1 FN · 4 FP');
+  await expect(g.locator('.aih-wd-experiment')).toContainText('7 FN · 1 FP');
+ }
+ await expect(g.getByText(lang==='fr'?'Test interne indépendant':'Independent internal test',{exact:true})).toHaveCount(0);
+ await evidence('07-threshold');await page.reload();
+ await expect(q('family')).toHaveValue(family);await expect(q('threshold')).toHaveValue(threshold);
+ await expect(g.locator('.aih-wd-experiment .aih-wd-readout')).toHaveCount(2);
+ await wdNext(page,testInfo,'06-test');
+ await expect(q('family')).toHaveCount(0);await expect(q('threshold')).toHaveCount(0);await expect(q('prev')).toHaveCount(0);
+ expect(await page.evaluate(()=>localStorage.getItem('aih-wisconsin-test-exposed-v1'))).toBe('1');
+ await evidence('08-test');
+ const errorDetail=g.locator('details').filter({has:g.locator('#wd-fp-pattern')});
+ await errorDetail.locator('summary').click();await expect(g.locator('.aih-error-legend span')).toHaveCount(4);await evidence('09-errors');
+ await wdNext(page,testInfo,'07-report');await q('conclusion').fill('Conclusion pédagogique / educational conclusion.');
+ const json=await wdExports(page,family,threshold,false);
+ expect(json.modelsCompared).toHaveLength(4);expect(json.thresholdTrials).toHaveLength(2);expect(json.casePrediction).toBe('A');
+ expect(json.metrics.brier).toBeCloseTo(family==='three'?.04292247571209137:.05237640919087937,12);
+ await evidence('10-report');await page.reload();
+ await expect(q('conclusion')).toHaveValue('');await expect(q('family')).toHaveCount(0);
+ await q('reset').click();await expect(g.locator('h2')).toBeFocused();await expect(g).toContainText(lang==='fr'?'Mode rejeu':'Replay mode');
+ expect(await page.evaluate(()=>localStorage.getItem('aih-wisconsin-test-exposed-v1'))).toBe('1');
  expect(errors).toEqual([]);
 });
 test('AIH four mechanism lessons at 320px and 1440px',async({page},testInfo)=>{
@@ -318,16 +455,4 @@ test('AIH cumulative traces '+width+' '+lang+' '+theme,async({page},testInfo)=>{
  await page.keyboard.press('Home');await expect(page.locator('#im-inspected .aih-trace-card strong').last()).toHaveText(values[2]);
  await page.locator('#im-feature').selectOption('0');values=await page.locator('#im-inspected .aih-trace-card strong').allInnerTexts();expect(values[1]).toBe(values[2]);
  await evidence('importance-module','#im-inspected');expect(errors).toEqual([]);
-});
-
-for(const lang of ['fr','en'])for(const width of [320,390,1440])for(const theme of ['light','dark'])test('AIH Wisconsin investigation '+lang+' '+width+' '+theme,async({page},testInfo)=>{
- test.setTimeout(180000);
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.setViewportSize({width,height:900});await direct(page,'game/development/',lang);await setTheme(page,theme);await page.locator('#wd-reset').click();
- const capture=async label=>{await shape(page,'game/development/',lang);await page.locator('#wisconsin-game h2').scrollIntoViewIfNeeded();await page.screenshot({path:testInfo.outputPath(label+'.png'),animations:'disabled'});const v=(await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations;expect(v,label).toEqual([]);};
- await capture('dossier');await page.locator('#wd-casePrediction').selectOption('A');await page.locator('#wd-next').click();await page.locator('#wd-edaPrediction').selectOption('texture');await page.locator('#wd-axis').selectOption('2');await page.locator('#wd-next').click();await page.locator('#wd-leakPrediction').selectOption('same');await page.locator('#wd-leak').click();await expect(page.locator('#wd-next')).toBeDisabled();await capture('leak');await page.locator('#wd-leak').click();await page.locator('#wd-next').click();
- await page.locator('#wd-modelPrediction').selectOption('low');await page.locator('#wd-fit').click();await expect(page.locator('#wd-next')).toBeDisabled();await page.locator('#wd-family').selectOption('tree-5');await page.locator('#wd-modelPrediction').selectOption('high');await page.locator('#wd-fit').click();await expect(page.locator('.aih-wd-experiment .aih-wd-readout')).toHaveCount(2);await capture('models');await page.locator('#wd-next').click();
- await page.locator('#wd-thresholdPrediction').selectOption('less');await expect(page.locator('#wd-next')).toBeDisabled();await page.locator('#wd-threshold-run').click();await page.locator('#wd-threshold').selectOption('0.7');await page.locator('#wd-threshold-run').click();await expect(page.locator('.aih-wd-experiment .aih-wd-readout')).toHaveCount(2);await capture('threshold');await page.locator('#wd-next').click();await expect(page.locator('#wd-family')).toHaveCount(0);await page.locator('#wd-next').click();await expect(page.locator('#wd-conclusion')).toBeVisible();await capture('report');await page.reload();await expect(page.locator('#wd-conclusion')).toBeVisible();
- const [report]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-export').click()]);const json=JSON.parse(readFileSync(await report.path(),'utf8'));expect(json.family).toBe('tree-5');expect(json.threshold).toBe(0.7);expect(json.modelsCompared).toEqual(['radius','tree-5']);expect(json.replay).toBe(false);expect(json.tree).not.toBeNull();
- const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);const replay=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{input:readFileSync(await script.path(),'utf8'),encoding:'utf8',timeout:30000}));expect(replay.metrics).toEqual(json.metrics);expect(replay.baseline).toEqual(json.baseline);await page.locator('#wd-reset').click();await expect(page.locator('#wisconsin-game')).toContainText(lang==='fr'?'Mode rejeu':'Replay mode');expect(errors).toEqual([]);
 });

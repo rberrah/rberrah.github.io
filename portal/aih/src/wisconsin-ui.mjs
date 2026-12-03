@@ -30,6 +30,7 @@ export function mountWisconsin(parent,lang){
  const steps=[t('Votre mission','Your mission'),t('Explorer les données','Explore data'),t('Prévenir les fuites','Prevent leakage'),t('Ajuster et comparer','Fit and compare'),t('Figer le protocole','Freeze protocol'),t('Diagnostics indépendants','Independent diagnostics'),t('Rapport scientifique','Scientific report')];
  const sec=document.createElement('section');sec.id='wisconsin-game';sec.className='card aih-study';parent.append(sec);
  const q=id=>sec.querySelector('#'+id),p=cached??(cached=wdbcPreview());
+ const focusStage=()=>{const h=sec.querySelector('h2');h.focus({preventScroll:true});h.scrollIntoView?.({block:'start',inline:'nearest',behavior:'instant'});};
  const table=(title,headers,rows)=>'<div class="scroll aih-wd-scroll" tabindex="0" role="region" aria-label="'+title+'"><table><caption>'+title+'</caption><thead><tr>'+headers.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map((v,i)=>i===0?'<th scope="row">'+v+'</th>':'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  const select=(key,label,options)=>'<label for="wd-'+key+'">'+label+'</label><select id="wd-'+key+'">'+options.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select>';
  const detail=(label,content)=>'<details class="aih-investigation-detail"><summary>'+label+'</summary>'+content+'</details>';
@@ -134,10 +135,10 @@ export function mountWisconsin(parent,lang){
   if(q('wd-probe')){q('wd-probe').value=String(st.probe);q('wd-probe').onchange=()=>{st.probe=+q('wd-probe').value;draw();const probe=q('wd-probe');probe.closest('details').open=true;probe.focus()};}
   if(q('wd-code'))q('wd-code').onclick=()=>{const url=URL.createObjectURL(new Blob([wdbcReproductionScript(st.report.family,st.report.threshold)],{type:'text/javascript'})),a=document.createElement('a');a.href=url;a.download='aih-wisconsin-reproduction.mjs';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
   if(q('wd-leak'))q('wd-leak').onclick=()=>{st.leakActive=!st.leakActive;st.leakSeen=true;draw();q('wd-leak').focus()};
-  if(q('wd-prev'))q('wd-prev').onclick=()=>{st.step--;draw();sec.querySelector('h2').focus()};
-  if(q('wd-next')){q('wd-next').disabled=blocked;if(q('wd-next').disabled)q('wd-next').setAttribute('aria-describedby','wd-gate');q('wd-next').onclick=()=>{if(blocked)return;if(k===4){st.replay=st.testSeen||previouslyExposed();st.report=wdbcFinal(st.family,st.threshold);st.testSeen=true;}st.step++;draw();sec.querySelector('h2').focus()};}
+  if(q('wd-prev'))q('wd-prev').onclick=()=>{st.step--;draw();focusStage()};
+  if(q('wd-next')){q('wd-next').disabled=blocked;if(q('wd-next').disabled)q('wd-next').setAttribute('aria-describedby','wd-gate');q('wd-next').onclick=()=>{if(blocked)return;if(k===4){st.replay=st.testSeen||previouslyExposed();st.report=wdbcFinal(st.family,st.threshold);st.testSeen=true;}st.step++;draw();focusStage()};}
   if(q('wd-conclusion')){q('wd-conclusion').value=st.conclusion;q('wd-conclusion').oninput=()=>{st.conclusion=q('wd-conclusion').value};q('wd-export').onclick=()=>{const r=st.report,url=URL.createObjectURL(new Blob([JSON.stringify({dataset:'10.24432/C5DW2B',seed:20261129,family:r.family,reason:st.reason,threshold:r.threshold,centers:r.centers,scales:r.scales,coefficients:r.w,tree:r.tree,metrics:r.m,baseline:r.ref,calibration:r.cal,delta:r.ci,conclusion:st.conclusion,replay:st.replay,modelsCompared:st.tried,casePrediction:st.casePrediction,caseRows:cases.map(x=>({label:x.label,sourceRowIndex:x.row.id})),modelForecasts:st.trialForecasts,thresholdTrials:st.thresholdTrials},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='aih-wisconsin-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};}
-  q('wd-reset').onclick=()=>{state={...initial(),testSeen:st.testSeen||previouslyExposed()};draw();sec.querySelector('h2').focus()};
+  q('wd-reset').onclick=()=>{state={...initial(),testSeen:st.testSeen||previouslyExposed()};draw();focusStage()};
  }
  draw();
 }

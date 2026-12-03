@@ -224,3 +224,6 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 #wisconsin-game .aih-wd-initial th:first-child {width:44%;}
 #wisconsin-game .aih-wd-initial caption {white-space:normal;overflow-wrap:normal;}
 @media(max-width:480px){#wisconsin-game .aih-wd-initial th,#wisconsin-game .aih-wd-initial td {font-size:.84rem;line-height:1.35;}}
+
+/* Keep the focused Game stage below the sticky shell after keyboard navigation. */
+#wisconsin-game > h2 {scroll-margin-top:100px;}
