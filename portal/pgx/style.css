@@ -200,3 +200,13 @@ html{scroll-padding-top:80px}
 .pgx-flux-track{display:flex;height:18px;border:1px solid var(--ex-border);border-radius:4px;overflow:hidden;margin:6px 0}.pgx-flux-track i{background:var(--ex-accent)}.pgx-flux-track b{background:var(--ex-secondary)}#case-clearance-flux article{margin:12px 0;min-width:0}#case-clearance-flux article p{font-size:.85rem}
 
 .pgx-case-copies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:12px 0}.pgx-case-copies article{min-width:0;border:1px solid var(--ex-border);border-radius:5px;padding:12px}.pgx-case-copies>p{grid-column:1/-1;margin:0}.pgx-homolog{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:8px;margin:10px 0}.pgx-homolog>span{font-size:.8rem;color:var(--ex-secondary)}.pgx-homolog>div{display:flex;gap:5px;align-items:center;padding:5px 8px;border-block:1px solid var(--ex-border);min-width:0}.pgx-homolog b{padding:3px 8px;border:1px solid var(--ex-border);border-radius:4px;font-variant-numeric:tabular-nums}.pgx-homolog .pgx-functional-copy{background:var(--ex-subtle);border-color:var(--ex-accent)}.pgx-homolog .pgx-null-copy{border-style:dashed;color:var(--ex-secondary)}
+
+/* CYP2D6 investigation: compact labelled readouts; no changes to other games. */
+.pgx-mechanism-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:12px 0 18px;min-width:0}
+.pgx-mechanism-record{border:1px solid var(--ex-decorative-border);border-radius:5px;padding:12px;background:var(--ex-surface);min-width:0}
+.pgx-mechanism-record h4{font:inherit;font-weight:700;margin:0 0 8px;overflow-wrap:normal}
+.pgx-mechanism-record dl{margin:0;min-width:0}
+.pgx-mechanism-record dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--ex-hairline)}
+.pgx-mechanism-record dt{font-size:.84rem;line-height:1.35;overflow-wrap:normal;min-width:0}
+.pgx-mechanism-record dd{margin:0;text-align:right;font-size:.92rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+@media(max-width:390px){.pgx-mechanism-record{padding:10px}.pgx-mechanism-record dl>div{gap:6px}.pgx-mechanism-record dt{font-size:.8rem}}
