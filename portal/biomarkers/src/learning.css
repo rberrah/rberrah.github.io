@@ -117,3 +117,49 @@
 #assay-case .bm-cr-summary p{margin:.4rem 0 0;font-size:.875rem}
 @media(max-width:720px){#assay-case .bm-cr-workspace.has-result{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){#assay-case .bm-cr-progress{gap:.4rem}#assay-case .bm-cr-protocol{grid-template-columns:repeat(2,minmax(0,1fr))}#assay-case .bm-cr-protocol>.bm-case-field:nth-last-child(-n+2){grid-column:1/-1}#assay-case .bm-case-actions{flex-direction:row;gap:.4rem}#assay-case .bm-case-actions>button{width:auto;flex:1 1 40%;min-height:44px;text-align:center}#assay-case .bm-case-actions>button[data-case-reset]{flex:1 1 100%}}
+
+/* FIT guided investigation only; preserve independent review and creatinine. */
+#fit-case .bm-fit-progress{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.65rem}
+#fit-case .bm-fit-progress .bm-case-progress{margin:0;white-space:nowrap;font-size:.85rem}
+#fit-case .bm-fit-progress .bm-case-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.2rem;margin:0;flex:1;min-width:132px}
+#fit-case .bm-fit-progress li{position:relative;text-align:center;padding:.15rem .1rem;line-height:1.45;font-size:.8rem;min-width:0}
+#fit-case .bm-fit-progress li[aria-current=step]{background:var(--ex-subtle);border:2px solid var(--ex-focus);font-weight:700}
+#fit-case .bm-fit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#fit-case .bm-fit-workspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.65rem;align-items:start}
+#fit-case .bm-fit-workspace>section{min-width:0;padding:.65rem;border:1px solid var(--ex-hairline);border-radius:8px}
+#fit-case .bm-fit-workspace button{width:100%;min-height:44px}
+#fit-case .bm-fit-observation h4{margin:0 0 .5rem;scroll-margin-top:96px}
+#fit-case .bm-fit-observation h4:focus{outline:2px solid var(--ex-focus);outline-offset:3px}
+#fit-case .bm-fit-observation .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+#fit-case .bm-fit-observation .metric{min-width:0;font-size:.875rem}
+#fit-case .bm-fit-observation .metric strong{font-size:1rem;overflow-wrap:normal}
+#fit-case .bm-fit-workspace .bm-case-field{margin:.5rem 0;font-size:.9rem}
+#fit-case details>summary{cursor:pointer;min-height:44px;padding:.35rem 0;box-sizing:border-box;font-weight:600}
+#fit-case .bm-fit-table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--ex-hairline);border-radius:6px;margin:.6rem 0}
+#fit-case .bm-fit-table-scroll:focus-visible{outline:2px solid var(--ex-focus);outline-offset:3px}
+#fit-case .bm-fit-table-scroll table{table-layout:auto;min-width:25rem;margin:0;font-size:.875rem}
+#fit-case .bm-fit-table-scroll :is(th,td){overflow-wrap:normal;word-break:normal;padding:.5rem}
+@media(max-width:420px){#fit-case .bm-case-actions>button{min-height:44px;word-break:normal;overflow-wrap:normal}#fit-case .bm-case-actions>button[data-fit-reset]{flex-basis:100%}}
+
+/* Troponin guided investigation only; previous Game and independent review unaffected. */
+[data-tro-game] .bm-tro-progress{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.65rem}
+[data-tro-game] .bm-tro-progress .bm-case-progress{margin:0;white-space:nowrap;font-size:.85rem}
+[data-tro-game] .bm-tro-progress .bm-case-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem;margin:0;flex:1;min-width:110px}
+[data-tro-game] .bm-tro-progress li{position:relative;text-align:center;padding:.15rem .1rem;line-height:1.45;font-size:.8rem;min-width:0}
+[data-tro-game] .bm-tro-progress li[aria-current=step]{background:var(--ex-subtle);border:2px solid var(--ex-focus);font-weight:700}
+[data-tro-game] .bm-tro-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-tro-game] .bm-tro-workspace{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.65rem;align-items:start}
+[data-tro-game] .bm-tro-workspace>section{min-width:0;padding:.65rem;border:1px solid var(--ex-hairline);border-radius:8px}
+[data-tro-game] .bm-tro-workspace .bm-case-field,[data-tro-game] .bm-tro-assay .bm-case-field{margin:.5rem 0;font-size:.9rem}
+[data-tro-game] .bm-tro-workspace button,[data-tro-game] .bm-tro-assay button{min-height:44px;width:100%}
+[data-tro-game] .bm-tro-observation h4{margin:0 0 .5rem;scroll-margin-top:96px}
+[data-tro-game] .bm-tro-observation h4:focus{outline:2px solid var(--ex-focus);outline-offset:3px}
+[data-tro-game] .bm-tro-observation .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+[data-tro-game] .bm-tro-observation .metric{min-width:0;font-size:.85rem}
+[data-tro-game] .bm-tro-observation .metric strong{font-size:1rem}
+[data-tro-game] details>summary{cursor:pointer;min-height:44px;padding:.35rem 0;box-sizing:border-box;font-weight:600}
+[data-tro-game] .bm-tro-table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--ex-hairline);border-radius:6px;margin:.6rem 0}
+[data-tro-game] .bm-tro-table-scroll:focus-visible{outline:2px solid var(--ex-focus);outline-offset:3px}
+[data-tro-game] .bm-tro-table-scroll table{table-layout:auto;min-width:25rem;margin:0;font-size:.875rem}
+[data-tro-game] .bm-tro-table-scroll :is(th,td){overflow-wrap:normal;word-break:normal;padding:.5rem}
+@media(max-width:420px){[data-tro-game] .bm-case-actions>button{min-height:44px;word-break:normal;overflow-wrap:normal}[data-tro-game] .bm-case-actions>button[data-tro-clear]{flex-basis:100%}}

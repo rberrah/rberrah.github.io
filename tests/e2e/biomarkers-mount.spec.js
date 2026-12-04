@@ -189,12 +189,22 @@ for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, in
 // Handoff proposal: append to the existing assembled portal Bm spec after mounting FIT.
 
 
+async function runFitControl(root,{wrong=false}={}){
+ const field=k=>root.locator('[data-fit-field="'+k+'"]'),run=root.locator('[data-fit-run]'),next=root.locator('[data-fit-nav="1"]');
+ await expect(field('minSe')).toHaveCount(0);await expect(next).toBeDisabled();
+ await field('hypothesis').selectOption('uncertain');
+ if(wrong){await field('experiment').selectOption('repeat');await expect(run).toBeDisabled();await field('prediction').selectOption('different');await run.click();await expect(next).toBeDisabled();}
+ await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();
+ await expect(root.locator('[data-fit-observation]')).toBeVisible();
+ if(wrong){await field('measurement').selectOption('cancer');await expect(next).toBeDisabled();}
+ await field('measurement').selectOption('signal');await expect(next).toBeEnabled();
+}
 for(const width of [320,1440])test('Bm FIT continuous measured case and independent interpretation '+width,async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width,height:900});await page.goto(base+'game/?lang=fr#fit-study');
  const c=page.locator('#fit-case'),r=page.locator('#fit-review'),next=c.locator('[data-fit-nav="1"]'),field=k=>c.locator('[data-fit-field="'+k+'"]');
  await focusPanel(page,'fit-interpret');await r.locator('[data-fit-reset]').click();await focusPanel(page,'fit-study');await c.locator('[data-fit-reset]').click();await expect(r).toBeHidden();await expect(c.locator('.bm-case-progress')).toContainText('1/6');
- await next.click();await field('verification').selectOption('complete');await expect(next).toBeDisabled();await field('verification').selectOption('partial');await field('measurement').selectOption('signal');await next.click();
+ await runFitControl(c,{wrong:true});await next.click();await field('verification').selectOption('complete');await expect(next).toBeDisabled();await field('verification').selectOption('partial');await expect(field('measurement')).toBeDisabled();await next.click();
  const f=c.locator('[data-fit-calculation]');await f.locator('input').fill('85');await f.locator('button[type=submit]').click();await expect(next).toBeDisabled();await f.locator('input').fill('91,7');await f.locator('button[type=submit]').click();await expect(next).toBeEnabled();await next.click();
  await field('candidate').selectOption('10');await expect(next).toBeDisabled();await field('candidate').selectOption('20');await expect(next).toBeEnabled();await field('inspect').selectOption('50');await expect(c).toContainText('Effectifs publiés au seuil 50');await next.click();
  await expect(c).toContainText('Seuil examiné : 20');await field('prevalence').selectOption('0.1');await expect(c).toContainText('Transport hypothétique');await next.click();await expect(c).toContainText('Sélection : 20');await field('conclusion').selectOption('approve');await expect(c).toContainText('Conclusion excessive');await field('conclusion').selectOption('conditional');await expect(c).toContainText('Conclusion défendable');
@@ -203,7 +213,7 @@ for(const width of [320,1440])test('Bm FIT continuous measured case and independ
  if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();const theme=page.locator('.mirror-theme');for(let i=0;i<3&&await theme.getAttribute('data-theme-mode')!=='dark';i++)await theme.click();if(width<=1100)await page.keyboard.press('Escape');await page.reload();
  await expect(c.locator('.bm-case-progress')).toContainText('Step 6/6');await expect(c).toContainText('Selection: 20');await expect(theme).toHaveAttribute('data-theme-mode','dark');await expect(r).toContainText('Compatible thresholds: none');await expectNoOverflow(page);
  await c.locator('[data-fit-reset]').click();await expect(c.locator('.bm-case-progress')).toContainText('Step 1/6');await expect(r).toContainText('Compatible thresholds: none');
- await field('basis').selectOption('lower95');await next.click();await field('verification').selectOption('partial');await field('measurement').selectOption('signal');await next.click();await c.locator('[data-fit-worked]').click();await next.click();await field('candidate').selectOption('none');await next.click();await next.click();
+ await runFitControl(c);await field('basis').selectOption('lower95');await next.click();await field('verification').selectOption('partial');await next.click();await c.locator('[data-fit-worked]').click();await next.click();await field('candidate').selectOption('none');await next.click();await next.click();
  await field('conclusion').selectOption('conditional');await expect(c).toContainText('No compatible threshold was selected');await field('conclusion').selectOption('defer');await expect(c).toContainText('Defensible conclusion');expect(errors).toEqual([]);
 });
 
@@ -231,7 +241,7 @@ for(const width of [320,1440])test('FIT biology, observed evidence and distinct 
  const lab=page.locator('[data-fit-chain]'),obs=page.locator('[data-fit-observed]');await lab.locator('[data-fit-chain-preset="reference"]').click();await expect(lab).toContainText('15,0 µg/g');await lab.locator('[data-fit-chain-preset="storage"]').click();await expect(lab).toContainText('5,3 µg/g');await expect(obs).toContainText('515 / 2 029');await obs.locator('[data-fit-observed-threshold]').selectOption('20');await expect(obs).toContainText('341 / 2 029');await expect(obs).toContainText('-174 tests positifs');await page.reload();await expect(obs.locator('[data-fit-observed-threshold]')).toHaveValue('20');await expect(lab).toContainText('5,3 µg/g');
  await expectNoOverflow(page);
  await page.goto(base+'outils/roc/?lang=fr#fit-observed-tool');const tool=page.locator('[data-fit-observed]');await expect(tool.locator('[data-fit-observed-threshold]')).toHaveValue('10');await tool.locator('[data-fit-observed-threshold]').selectOption('50');await expect(tool).toContainText('208 / 2 029');const download=page.waitForEvent('download');await tool.locator('[data-fit-observed-export]').click();expect((await download).suggestedFilename()).toBe('bm-fit-observed.json');
- await page.goto(base+'game/?lang=fr#fit-study');const c=page.locator('#fit-case'),next=c.locator('[data-fit-nav="1"]');await c.locator('[data-fit-reset]').click();await next.click();await c.locator('[data-fit-field="verification"]').selectOption('partial');await expect(next).toBeDisabled();await c.locator('[data-fit-field="measurement"]').selectOption('cancer');await expect(next).toBeDisabled();await c.locator('[data-fit-field="measurement"]').selectOption('signal');await expect(next).toBeEnabled();await next.click();await expect(c.locator('.bm-case-progress')).toContainText('3/6');expect(errors).toEqual([]);
+ await page.goto(base+'game/?lang=fr#fit-study');const c=page.locator('#fit-case'),next=c.locator('[data-fit-nav="1"]');await c.locator('[data-fit-reset]').click();await runFitControl(c,{wrong:true});await next.click();await expect(next).toBeDisabled();await c.locator('[data-fit-field="verification"]').selectOption('partial');await expect(next).toBeEnabled();await next.click();await expect(c.locator('.bm-case-progress')).toContainText('3/6');expect(errors).toEqual([]);
 });
 
 // Proposed Playwright assessment export test, not yet run in native browser.
@@ -245,7 +255,7 @@ test('reasoned analytical and FIT dossiers, source counts and explicit draft sta
  const next=(root,prefix)=>root.locator('[data-'+prefix+'-nav="1"]');
  async function download(root,prefix){const p=page.waitForEvent('download');await root.locator('[data-'+prefix+'-export]').click();const d=await p;return JSON.parse(readFileSync(await d.path(),'utf8'));}
  await a.locator('[data-case-reset]').click();await runCreatinineControl(a);await next(a,'case').click();await field(a,'case','factor').selectOption('8');await field(a,'case','context').selectOption('interference');await field(a,'case','designChoice').selectOption('complete');await next(a,'case').click();await expect(a.getByRole('img',{name:'CV totaux et exigence'})).toBeVisible();await next(a,'case').click();await a.locator('[data-case-worked]').click();await next(a,'case').click();await next(a,'case').click();await field(a,'case','conclusion').selectOption('conditional');await field(a,'case','plan').selectOption('correlation');await expect(a).toContainText('Dossier à compléter');await field(a,'case','plan').selectOption('paired');await expect(a).toContainText('Dossier pédagogique argumenté');let r=await download(a,'case');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.criteria.factor).toBe('8');expect(r.results.contextualCandidates).toEqual(['open']);await field(a,'case','conclusion').selectOption('unconditional');expect((await download(a,'case')).status).toBe('draft');
- await focusPanel(page,'fit-study');await f.locator('[data-fit-reset]').click();await next(f,'fit').click();await field(f,'fit','measurement').selectOption('signal');await field(f,'fit','verification').selectOption('partial');await next(f,'fit').click();await f.locator('[data-fit-worked]').click();await next(f,'fit').click();await expect(f.getByRole('img',{name:'Tests positifs et cancers connus manqués par seuil'})).toBeVisible();await field(f,'fit','candidate').selectOption('20');await field(f,'fit','inspect').selectOption('50');await next(f,'fit').click();await next(f,'fit').click();await field(f,'fit','conclusion').selectOption('conditional');await field(f,'fit','plan').selectOption('independent');await expect(f).toContainText('Dossier pédagogique argumenté');r=await download(f,'fit');expect(r.observed.selected).toBe(20);expect(r.observed.reviewed.positive).toBe(341);expect(r.hypothetical.n).toBe(1000);await field(f,'fit','conclusion').selectOption('approve');expect((await download(f,'fit')).status).toBe('draft');
+ await focusPanel(page,'fit-study');await f.locator('[data-fit-reset]').click();await runFitControl(f);await next(f,'fit').click();await field(f,'fit','verification').selectOption('partial');await next(f,'fit').click();await f.locator('[data-fit-worked]').click();await next(f,'fit').click();await expect(f.getByRole('img',{name:'Tests positifs et cancers connus manqués par seuil'})).toBeVisible();await field(f,'fit','candidate').selectOption('20');await field(f,'fit','inspect').selectOption('50');await next(f,'fit').click();await next(f,'fit').click();await field(f,'fit','conclusion').selectOption('conditional');await field(f,'fit','plan').selectOption('independent');await expect(f).toContainText('Dossier pédagogique argumenté');r=await download(f,'fit');expect(r.observed.selected).toBe(20);expect(r.observed.reviewed.positive).toBe(341);expect(r.hypothetical.n).toBe(1000);await field(f,'fit','conclusion').selectOption('approve');expect((await download(f,'fit')).status).toBe('draft');
 });
 
 
@@ -262,9 +272,10 @@ test('Bm troponin full dossier: calculation guards, controlled assay and defensi
  const root=page.locator('[data-tro-game]'),next=root.locator('[data-tro-next]');
  const answer=v=>root.locator('[data-tro-answer][value="'+v+'"]').check();
  await root.locator('[data-tro-clear]').click();
+ const pilot=k=>root.locator('[data-tro-pilot="'+k+'"]'),run=root.locator('[data-tro-run]');await expect(next).toBeDisabled();await pilot('hypothesis').selectOption('uncertain');await pilot('choice').selectOption('serial');await pilot('prediction').selectOption('different');await run.click();
  await answer(1);await expect(next).toBeDisabled();await answer(0);await next.click();
- await answer(1);await expect(next).toBeDisabled();
- await root.locator('[data-tro-exp-select]').selectOption('90');await root.locator('[data-tro-exp-record]').click();await expect(next).toBeEnabled();await next.click();
+ await expect(next).toBeDisabled();
+ await root.locator('[data-tro-exp-select]').selectOption('90');await expect(root.locator('[data-tro-exp-record]')).toBeDisabled();await pilot('assayPrediction').selectOption('lower');await root.locator('[data-tro-exp-record]').click();await expect(next).toBeDisabled();await answer(1);await expect(next).toBeEnabled();await next.click();
  await answer(1);await expect(next).toBeDisabled();
  await root.locator('[data-tro-calc] input').fill('0x11');await root.locator('[data-tro-calc] button').click();await expect(next).toBeDisabled();
  await root.locator('[data-tro-calc] input').fill('17,09');await root.locator('[data-tro-calc] button').click();await expect(next).toBeEnabled();await next.click();

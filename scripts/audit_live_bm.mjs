@@ -36,7 +36,7 @@ const cases=routes.flatMap(route=>['fr','en'].map(lang=>({route,lang,width:1440,
 for(const [route] of pairs)for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 for(const route of ['outils/accord/','outils/roc/','chapitres/m09/','game/troponine/'])for(const lang of ['fr','en'])for(const theme of ['light','dark'])cases.push({route,lang,width:390,theme});
 // Add the actual manipulated Game states, not just the initial catalogue or step.
-for(const [kind,route,fragment] of [['cr','game/','#assay-study'],['cr-independent','game/','#assay-interpret'],['fit','game/','#fit-study'],['tro','game/troponine/','#troponin-guided']])
+for(const [kind,route,fragment] of [['cr','game/','#assay-study'],['cr-independent','game/','#assay-interpret'],['fit','game/','#fit-study'],['fit-independent','game/','#fit-interpret'],['tro','game/troponine/','#troponin-guided'],['tro-independent','game/troponine/','#troponin-interpret']])
  for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
   cases.push({route,lang,width,theme,kind,fragment});
 const browser=await chromium.launch({headless:true});
@@ -60,13 +60,36 @@ async function activeInvestigation(page,kind){
   selector='[data-case-field="investigation"]';choice='controlled';
  }else if(kind==='fit'){
   root=page.locator('#fit-case');await root.locator('[data-fit-reset]').click();
-  await root.locator('[data-fit-nav="1"]').click();
+  const field=k=>root.locator('[data-fit-field="'+k+'"]');
+  await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await root.locator('[data-fit-run]').click();
+  await root.locator('.bm-fit-observation > details > summary').click();
+  const panel=root.locator('.bm-identification'),lang=await page.locator('html').getAttribute('lang');
+  const text=await panel.innerText();assert(text.includes(lang==='fr'?'Plages disjointes':'Disjoint ranges')&&text.includes(lang==='fr'?'Plages superposées ou jointives':'Overlapping or touching ranges'),'Missing guided FIT bounded error');
+  assert.equal(await panel.locator('.bm-identification-band').count(),4,'Missing four bounded-error bands');
+  assert(await panel.locator('.bm-identification-band').evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1})),'Band outside scale');
+  return root;
+ }else if(kind==='fit-independent'){
+  root=page.locator('#fit-review');await root.locator('[data-fit-reset]').click();
   selector='[data-fit-field="investigation"]';choice='controlled';
- }else{
+  if(!await root.locator(selector).isVisible())await root.locator('.bm-identification summary').click();
+ }else if(kind==='tro'){
   root=page.locator('[data-tro-game]');await root.locator('[data-tro-clear]').click();
-  await root.locator('[data-tro-answer][value="0"]').check();
-  await root.locator('[data-tro-next]').click();
+  const pilot=k=>root.locator('[data-tro-pilot="'+k+'"]');
+  await pilot('hypothesis').selectOption('uncertain');await pilot('choice').selectOption('serial');await pilot('prediction').selectOption('different');await root.locator('[data-tro-run]').click();
+  await root.locator('.bm-tro-observation > details > summary').click();
+  const panel=root.locator('.bm-identification'),lang=await page.locator('html').getAttribute('lang');
+  const cards=panel.locator('.bm-identification-band-case');assert.equal(await cards.count(),2);
+  for(const card of await cards.all())assert((await card.innerText()).includes(lang==='fr'?'Plages disjointes':'Disjoint ranges'),'Serial bounded-error separation missing');
+  assert.equal(await panel.locator('.bm-identification-band').count(),4,'Missing four bounded-error bands');
+  assert(await panel.locator('.bm-identification-band').evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1})),'Band outside scale');
+  return root;
+ }else{
+  root=page.locator('[data-tro-review]');await root.locator('[data-tro-clear]').click();
+  const answer=v=>root.locator('[data-tro-answer][value="'+v+'"]').check(),next=root.locator('[data-tro-next]');
+  await answer(1);await root.locator('[data-tro-worked]').click();await next.click();await answer(0);await root.locator('[data-tro-worked]').click();await next.click();
+  await answer(1);await root.locator('[data-tro-plan]').selectOption('defer');await next.click();
   selector='[data-tro-investigation]';choice='serial';
+  if(!await root.locator(selector).isVisible())await root.locator('.bm-identification summary').click();
  }
  const panel=root.locator('.bm-identification'),select=root.locator(selector);
  await select.waitFor({state:'visible'});
@@ -129,4 +152,4 @@ try{
 const summary={origin,assetChecks:assets.length,expectedAssets:Object.keys(manifest).length,expectedStates:cases.length,scannedStates:states.length,statesWithViolations:states.filter(x=>x.violations.length).length,comparisonPairs:comparisons.length,investigationStates:states.filter(x=>x.kind).length,investigationStatesWithViolations:states.filter(x=>x.kind&&x.violations.length).length,errors,notes:['Automated axe findings are not full WCAG certification. Screenshots require human visual review. Third-party requests were blocked and logged; no analytics were allowed. Run the existing full Bm Playwright regression separately for responsive UI states, legacy bookmarks, full dossiers and session storage.']};
 await writeFile(output+'/results.json',JSON.stringify({summary,assets,states,comparisons},null,2));
 console.log('BM_AUDIT_SUMMARY '+JSON.stringify(summary));
-if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length||states.filter(x=>x.kind).length!==48||states.some(x=>x.kind&&x.violations.length))process.exitCode=1;
+if(errors.length||assets.length!==Object.keys(manifest).length||states.length!==cases.length||states.filter(x=>x.kind).length!==72||states.some(x=>x.kind&&x.violations.length))process.exitCode=1;
