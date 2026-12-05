@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/troponin-ui.mjs':'3fe3549ba37efaf1ae5902451552ec54f5ff72aa23e262f525ca19ba440bc4ad', 'src/fit-validation-ui.mjs':'fc2ee231d08c3d024392618d31d09937a45902f3b502fc2446616794fc1d98e2', 'src/learning.css':'58ed54cc8ab74815a613dc679dca02071989fc55f40378487a089e63df7a17b1', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'1fc1f1ac5ec4125e8097761361b4a7200b577cc3b3782bf1066a6b84ddc5fd94', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'src/troponin-ui.mjs':'4fcff97849050327cff610d15f486d4a107bf34b9e1a946135a900b3ca4d68e7', 'src/fit-validation-ui.mjs':'2a0833d5a2e8e40f55762286a073df316e628cf6b1055d9aab611f5e4c06ec4d', 'src/learning.css':'aeb8d5de6f703363b998aec6e7ca956db2fce040e2f2ddd4cfaec5ad0eb1238c', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'1fc1f1ac5ec4125e8097761361b4a7200b577cc3b3782bf1066a6b84ddc5fd94', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(manifest)).toHaveLength(69);
@@ -97,6 +97,38 @@ async function capture(panel,testInfo,name){
  await testInfo.attach(name+'-axe',{body:JSON.stringify({violations:scan.violations,incomplete:scan.incomplete},null,2),contentType:'application/json'});
  expect(scan.violations,JSON.stringify(scan.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})))).toEqual([]);
 }
+
+// Measured correction only. Reference component PNG dimensions from exact
+// 1bf520c0 artifact15819472260 (FR320 light, content width254px).
+const compactReference={fitControl:6192,fitReport:6292,troSerial:5818,troReport:3884};
+async function compactGeometry(root,testInfo,kind,state,width,lang,theme,{expanded=false,baseline=null,limit=null}={}){
+ const page=root.page(),g=await root.evaluate(el=>{
+  const r=el.getBoundingClientRect(),visible=n=>n.getClientRects().length&&n.checkVisibility();
+  const overlaps=[...el.querySelectorAll('.bm-compact-numbers>div')].filter(visible).filter(n=>{const a=n.querySelector('dt').getBoundingClientRect(),b=n.querySelector('dd').getBoundingClientRect();return a.right>b.left+1||b.right>r.right+1}).length;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),choices=[...el.querySelectorAll('select')].filter(visible).map(n=>{const st=getComputedStyle(n);ctx.font=st.fontWeight+' '+st.fontSize+' '+st.fontFamily;const t=n.selectedOptions[0]?.textContent||'',available=n.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-24;return {field:n.dataset.fitField||n.dataset.troPilot||n.getAttribute('aria-label')||n.outerHTML.slice(0,90),text:t,needed:Math.ceil(ctx.measureText(t).width),available:Math.floor(available)}});
+  return {height:Math.round(r.height),width:Math.round(r.width),viewport:innerWidth,overlaps,choices};
+ });
+ expect(g.overlaps).toBe(0);
+ if(width<=390&&!expanded)for(const item of g.choices)expect(item.needed,JSON.stringify(item)).toBeLessThanOrEqual(item.available+8);
+ const comparable=width===320&&lang==='fr'&&theme==='light';
+ if(comparable&&baseline!==null){expect(g.width).toBe(254);if(limit!==null)expect(g.height,kind+' '+state).toBeLessThan(baseline*limit);}
+ const evidence={kind,state,width,lang,theme,expanded,referenceHeight:comparable?baseline:null,ratio:comparable&&baseline?g.height/baseline:null,...g};
+ console.log('BM_COMPACT_GEOMETRY '+JSON.stringify(evidence));await testInfo.attach(kind+'-'+state+'-geometry',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
+ const heading=root.locator('h3').first();await heading.evaluate(n=>{n.focus({preventScroll:true});const h=document.querySelector('.mirror-header')?.getBoundingClientRect().bottom??0;n.style.scrollMarginTop=Math.ceil(h+12)+'px';n.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'})});
+ const viewport=testInfo.outputPath(kind+'-'+state+'-top-viewport.png');await page.screenshot({path:viewport,fullPage:false,animations:'disabled'});await testInfo.attach(kind+'-'+state+'-top-viewport',{path:viewport,contentType:'image/png'});
+ const component=testInfo.outputPath(kind+'-'+state+'-component.png');await root.screenshot({path:component,animations:'disabled'});await testInfo.attach(kind+'-'+state+'-component',{path:component,contentType:'image/png'});
+ return evidence;
+}
+async function stageFocus(root){
+ const h=root.locator('h3').first();await expect(h).toBeFocused();
+ const geometry=await h.evaluate(n=>{const r=n.getBoundingClientRect(),header=document.querySelector('.mirror-header')?.getBoundingClientRect();return {top:r.top,bottom:r.bottom,header:header?.bottom??0,viewport:innerHeight}});
+ expect(geometry.top).toBeGreaterThanOrEqual(geometry.header-1);expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport);
+}
+async function expandAll(root){
+ const details=root.locator('details');
+ await details.evaluateAll(nodes=>{for(const n of nodes)n.open=true});
+}
+
 for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark']){
  const suffix=width+' '+lang+' '+theme;
  const dec=v=>lang==='fr'?v.replace('.',','):v;
@@ -154,11 +186,13 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await field('hypothesis').selectOption('sampling');await field('experiment').selectOption('repeat');await expect(run).toBeDisabled();await field('prediction').selectOption('different');await expect(root.locator('[data-fit-observation]')).toHaveCount(0);await run.focus();await page.keyboard.press('Enter');
   await expect(root.locator('[data-fit-observation]')).toBeFocused();await expect(next).toBeDisabled();await expect(root).toContainText(loc('Votre prédiction est contredite','Your prediction is contradicted',lang));await snapshot('fit-02-repeat',true);
   await root.locator('.bm-fit-observation > details > summary').click();const repeat=root.locator('.bm-identification');for(const card of await repeat.locator('.bm-identification-band-case').all())await expect(card).toContainText(loc('Plages superposées ou jointives','Overlapping or touching ranges',lang));await expect(repeat.locator('.bm-identification-band')).toHaveCount(4);
-  await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await root.locator('.bm-fit-observation > details > summary').click();
+  await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();
+  await expect(root.locator('.bm-fit-observation > details')).not.toHaveAttribute('open','');await compactGeometry(root,testInfo,'fit','control-collapsed',width,lang,theme,{baseline:compactReference.fitControl,limit:.65});
+  await root.locator('.bm-fit-observation > details > summary').click();
   const panel=root.locator('.bm-identification'),cards=panel.locator('.bm-identification-band-case');await expect(cards.nth(0)).toContainText(loc('Plages disjointes','Disjoint ranges',lang));await expect(cards.nth(1)).toContainText(loc('Plages superposées ou jointives','Overlapping or touching ranges',lang));await expect(panel.locator('.bm-identification-band')).toHaveCount(4);
   expect(await panel.locator('.bm-identification-band').evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1}))).toBe(true);
-  await capture(panel,testInfo,'fit-bounded-error');await snapshot('fit-03-control');
-  await field('measurement').selectOption('cancer');await expect(next).toBeDisabled();await field('measurement').selectOption('signal');await snapshot('fit-04-protocol');await next.click();await expect(root).toContainText('10.1155/2024/4849620');
+  await capture(panel,testInfo,'fit-bounded-error');await snapshot('fit-03-control');await expandAll(root.locator('.bm-fit-observation'));await compactGeometry(root,testInfo,'fit','control-expanded',width,lang,theme,{expanded:true,baseline:compactReference.fitControl,limit:1});await root.locator('.bm-fit-observation > details > summary').click();
+  await field('measurement').selectOption('cancer');await expect(next).toBeDisabled();await field('measurement').selectOption('signal');await snapshot('fit-04-protocol');await next.click();await stageFocus(root);await expect(root).toContainText('10.1155/2024/4849620');
   await back.click();await expect(field('basis')).toBeDisabled();await next.click();await field('verification').selectOption('complete');await expect(next).toBeDisabled();await field('verification').selectOption('partial');await next.click();await calculate(root,'[data-fit-calculation]','9.167e1',dec('91.67'),next);await next.click();
   await field('candidate').selectOption('20');await snapshot('fit-05-thresholds');await next.click();await next.click();
   await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');await field('followup').selectOption('close');
@@ -166,7 +200,7 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await field('followup').selectOption('review');r=await download(page,root.locator('[data-fit-export]'));
   assertExperiment(r,'fit','controlled');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.guidedInvestigation.hypothesis).toBe('sampling');expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);
   expect(r.observed.counts[0].tp).toBe(22);expect(r.observed.counts[0].fn).toBe(2);expect(r.observed.reviewed.threshold).toBe(20);
-  await page.reload();expect((await download(page,root.locator('[data-fit-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('fit-06-report');
+  await page.reload();expect((await download(page,root.locator('[data-fit-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('fit-06-report');await expect(root.locator('.bm-compact-numbers')).toBeVisible();await expect(field('conclusion')).toBeVisible();await expect(field('followup')).toBeVisible();await expect(field('plan')).toBeVisible();await compactGeometry(root,testInfo,'fit','report-collapsed',width,lang,theme,{baseline:compactReference.fitReport,limit:.75});await expandAll(root);await compactGeometry(root,testInfo,'fit','report-expanded',width,lang,theme,{expanded:true,baseline:compactReference.fitReport});
   await root.locator('[data-fit-reset]').click();await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await field('measurement').selectOption('signal');await expect(next).toBeEnabled();await next.click();
   await open(page,'game/',lang,'#fit-interpret');const review=page.locator('#fit-review');
   await review.locator('[data-fit-reset]').click();await opts(review,'fit','biologicalScenario').selectOption('sampling');
@@ -198,11 +232,11 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await expect(root.locator('[data-tro-observation]')).toBeFocused();await expect(next).toBeDisabled();await snapshot('tro-02-repeat',true);
   await root.locator('.bm-tro-observation > details > summary').click();const repeat=root.locator('.bm-identification');await expect(repeat.locator('.bm-identification-band-case')).toHaveCount(2);for(const card of await repeat.locator('.bm-identification-band-case').all())await expect(card).toContainText(loc('Plages superposées ou jointives','Overlapping or touching ranges',lang));
   await pilot('choice').selectOption('controlled');await pilot('prediction').selectOption('same');await run.click();await expect(next).toBeDisabled();
-  await pilot('choice').selectOption('serial');await pilot('prediction').selectOption('different');await run.click();await root.locator('.bm-tro-observation > details > summary').click();
+  await pilot('choice').selectOption('serial');await pilot('prediction').selectOption('different');await run.click();await expect(root.locator('.bm-tro-observation > details')).not.toHaveAttribute('open','');await compactGeometry(root,testInfo,'tro','serial-collapsed',width,lang,theme,{baseline:compactReference.troSerial,limit:.65});await root.locator('.bm-tro-observation > details > summary').click();
   const panel=root.locator('.bm-identification'),cards=panel.locator('.bm-identification-band-case');await expect(cards).toHaveCount(2);for(const card of await cards.all())await expect(card).toContainText(loc('Plages disjointes','Disjoint ranges',lang));await expect(panel.locator('.bm-identification-band')).toHaveCount(4);
   expect(await panel.locator('.bm-identification-band').evaluateAll(nodes=>nodes.every(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return r.width>0&&r.left>=p.left-1&&r.right<=p.right+1}))).toBe(true);
-  await capture(panel,testInfo,'troponin-bounded-error');await snapshot('tro-03-serial');
-  await answer(root,1);await expect(next).toBeDisabled();await answer(root,0);await next.click();await root.locator('[data-tro-scenario]').selectOption('late');
+  await capture(panel,testInfo,'troponin-bounded-error');await snapshot('tro-03-serial');await expandAll(root.locator('.bm-tro-observation'));await compactGeometry(root,testInfo,'tro','serial-expanded',width,lang,theme,{expanded:true,baseline:compactReference.troSerial,limit:1});await root.locator('.bm-tro-observation > details > summary').click();
+  await answer(root,1);await expect(next).toBeDisabled();await answer(root,0);await next.click();await stageFocus(root);await root.locator('[data-tro-scenario]').selectOption('late');
   await root.locator('[data-tro-exp-select]').selectOption('50');await expect(root.locator('[data-tro-exp-record]')).toBeDisabled();await pilot('assayPrediction').selectOption('lower');await root.locator('[data-tro-exp-record]').click();await snapshot('tro-04-assay');
   await answer(root,1);await next.click();await expect(root).not.toContainText(loc('OR ajusté publié','Published adjusted OR',lang));await answer(root,1);
   await calculate(root,'[data-tro-calc]','1.709e1',dec('17.09'),next);await next.click();await answer(root,0);
@@ -211,7 +245,7 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   let r=await download(page,root.locator('[data-tro-export]'));assertExperiment(r,'tro','serial');
   expect(r.syntheticExperiment.scenario).toBe('late');expect(r.syntheticExperiment.recovery).toBe(50);expect(r.syntheticExperiment.biologicalChange).toBeLessThan(0);
   expect(r.study.reclassified).toBe(1771);expect(r.validationPlan).toBe('conditional');expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','not-discriminating','discriminating-under-model']);expect(r.guidedInvestigation.assayPrediction).toBe('lower');
-  await page.reload();expect((await download(page,root.locator('[data-tro-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('tro-06-report');
+  await page.reload();expect((await download(page,root.locator('[data-tro-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('tro-06-report');await expect(root.locator('.bm-compact-numbers').first()).toBeVisible();await expect(root.locator('[data-tro-plan]')).toBeVisible();await compactGeometry(root,testInfo,'tro','report-collapsed',width,lang,theme,{baseline:compactReference.troReport,limit:.75});await expandAll(root);await compactGeometry(root,testInfo,'tro','report-expanded',width,lang,theme,{expanded:true,baseline:compactReference.troReport});
   await root.locator('[data-tro-clear]').click();await pilot('hypothesis').selectOption('uncertain');await pilot('choice').selectOption('serial');await pilot('prediction').selectOption('different');await run.click();await answer(root,0);await next.click();await expect(pilot('assayPrediction')).toBeVisible();
   await open(page,'game/troponine/',lang,'#troponin-interpret');const review=page.locator('[data-tro-review]'),rn=review.locator('[data-tro-next]');
   await review.locator('[data-tro-clear]').click();await answer(review,1);await review.locator('[data-tro-worked]').click();await rn.click();
