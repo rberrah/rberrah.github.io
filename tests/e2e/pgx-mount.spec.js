@@ -472,3 +472,25 @@ for(const lang of ['fr','en'])for(const width of [320,390,1440])for(const theme 
  await page.locator('[data-geneva="single"]').click();await expect(page.locator('#pgxv-parent')).toHaveValue('1000');await expect(page.locator('#pgxv-met')).toHaveValue('0.01');await expect(page.locator('#pgxv-output')).toContainText('1E-5');
  await page.locator('[data-tool="inverse"]').click();await page.locator('#pgxv-kind').selectOption('cl');await page.locator('#pgxv-fm').fill('0');await page.locator('#pgxv-tol').fill('0');await page.locator('#pgxv-obs').fill('10');await expect(page.locator('[data-inverse-no-information]')).toBeVisible();await expect(page.locator('.pgx-interval-track .compatible')).toHaveCount(13);await page.locator('#pgxv-obs').fill('6');await expect(page.locator('.pgx-interval-track .compatible')).toHaveCount(0);await page.locator('#pgxv-output').scrollIntoViewIfNeeded();await page.screenshot({path:testInfo.outputPath('inverse-zero-fm.png'),animations:'disabled'});await page.locator('#pgxv-kind').selectOption('activity');await expect(page.locator('[data-inverse-no-information]')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);await expect((await new AxeBuilder({page}).include('#pgx-tool-view').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze()).violations).toEqual([]);
 });
+
+
+// Choice-specific semantic feedback, not merely a visible feedback element.
+for(const lang of ['fr','en'])for(const width of [320,1440])test('PGx case-specific explanatory feedback '+lang+' '+width,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});
+ const check=async(k,v,fr,en)=>{await page.locator('#case-'+(k==='evidence'?'scope':k)).selectOption(v);await expect(page.locator('[data-case-feedback="'+k+'"]')).toContainText(lang==='fr'?fr:en);};
+ await direct(page,base+'game/?lang='+lang+'#case-mechanistic');await page.locator('#case-reset').click();
+ await check('buildA','3','signature *4','detected *4 signature');await check('buildA','0','signature *2','detected *2 signature');await check('buildA','2','deux signatures','both signatures');
+ await check('buildB','1','deux signatures','both signatures');await page.locator('#case-next').click();
+ await check('assignment','assume','surestimer','overestimate');await check('assignment','assumeOther','sous-estimer','underestimate');await check('assignment','unresolved','deux possibilités','Retaining both');
+ await check('qc','pool','résidu artificiel','artificial residual');await check('qc','exclude','même instant','same instant');
+ await page.screenshot({path:testInfo.outputPath('mechanistic-feedback.png'),animations:'disabled'});
+ await direct(page,base+'game/?lang='+lang+'#case-phenotype');await page.locator('#case-reset').click();await page.locator('#case-next').click();
+ await check('qc','pool','confondre horaire et activité','confound timing with activity');await check('qc','visit','perd ici une CL','discards an independently measured CL');await check('qc','ratio-only','limite la perte','limits information loss');
+ await page.screenshot({path:testInfo.outputPath('phenotype-feedback.png'),animations:'disabled'});
+ await direct(page,base+'game/?lang='+lang+'#case-prepare');await page.locator('#case-reset').click();await page.locator('#case-next').click();await check('pop','all','question secondaire','secondary question');
+ await page.locator('#case-next').click();await page.locator('#case-preparePrediction').selectOption('higher');await check('effect','rr','probabilités','probabilities');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText(lang==='fr'?'proportion événements/dénominateur':'event count divided by its denominator');
+ await page.locator('#case-next').click();await check('design','independent','grappes et périodes','clusters and crossover periods');await expect(page.locator('#case-next')).toBeDisabled();await check('design','cluster','analyse publiée','published analysis');await expect(page.locator('#case-next')).toBeEnabled();
+ await page.locator('#case-next').click();await check('prepareTransport','same','proportionnelle au risque initial','proportional to baseline risk');await check('prepareTransport','smaller','multiplie aussi','also multiplies');await check('prepareTransport','larger','transportabilité','transportability');
+ await page.locator('#case-next').click();await check('prepareVerdict','universal','bénéfice individuel','individual or universal benefit');await check('prepareVerdict','mechanism','activité enzymatique mesurée','measured enzyme activity');await check('prepareVerdict','context','contexte étudié','studied context');await expect(page.locator('#case-next')).toBeEnabled();
+ await page.screenshot({path:testInfo.outputPath('prepare-feedback.png'),animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});

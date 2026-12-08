@@ -174,14 +174,225 @@ export function advance(id,s){
 const tr=(lang,a)=>a[lang==='fr'?0:1],t=(lang,fr,en)=>lang==='fr'?fr:en,fmt=(l,x,d=2)=>Number(x).toLocaleString(l,{maximumFractionDigits:d});
 const metric=(label,value)=>`<div class="pgx-metric"><span>${label}</span><strong>${value}</strong></div>`;
 const field=(key,label,options,val)=>`<label class="pgx-field" for="case-${key==='evidence'?'scope':key}">${label}<select id="case-${key==='evidence'?'scope':key}" data-case-key="${key}">${options.map(([v,l])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${l}</option>`).join('')}</select></label>`;
+
+// Choice-specific feedback. Predictions retain their existing delayed evidence reveal.
+const choiceExplanations = {
+  "mechanistic": {
+    "assignment": {
+      "unresolved": [
+        "Deux signatures et trois copies ne désignent pas l’allèle dupliqué. Garder les deux possibilités évite une certitude artificielle.",
+        "Two signatures and three copies do not identify the duplicated allele. Retaining both avoids false certainty."
+      ],
+      "resolved": [
+        "Un test spécifique validé apporte une preuve indépendante de phase ; une courbe PK seule ne peut pas la remplacer.",
+        "A validated allele-specific test adds independent phase evidence; a PK curve alone cannot replace it."
+      ],
+      "assume": [
+        "Supposer *2 dupliqué élimine sans preuve le scénario *4 dupliqué et peut surestimer la capacité basale. Conservez les deux possibilités ou testez l’allèle.",
+        "Assuming duplicated *2 discards duplicated *4 without evidence and may overestimate basal capacity. Retain both or test the allele."
+      ],
+      "assumeOther": [
+        "Supposer *4 dupliqué élimine sans preuve le scénario *2 dupliqué et peut sous-estimer la capacité basale. Conservez les deux possibilités ou testez l’allèle.",
+        "Assuming duplicated *4 discards duplicated *2 without evidence and may underestimate basal capacity. Retain both or test the allele."
+      ]
+    },
+    "qc": {
+      "exclude": [
+        "L’heure est indispensable pour comparer concentration observée et prédite au même instant. Exclure ce seul point préserve les autres mesures documentées.",
+        "Time is essential to compare observed and predicted concentration at the same instant. Excluding only this point preserves documented measurements."
+      ],
+      "pool": [
+        "L’heure prévue n’est pas l’heure mesurée. Imputer 8 h peut créer un résidu artificiel ; testez cette hypothèse puis excluez le point du rapport principal, sauf preuve indépendante de l’heure.",
+        "Scheduled time is not measured time. Imputing 8 h may create an artificial residual; test this assumption then exclude the point from the primary report unless independent timing evidence exists."
+      ]
+    },
+    "functional": {
+      "transcription": [
+        "Moins d’ARN productif réduit la protéine à traduction égale. Mesurer ARN et protéine distinguerait cette hypothèse.",
+        "Less productive RNA reduces protein at equal translation. Measuring RNA and protein could distinguish this hypothesis."
+      ],
+      "abundance": [
+        "Moins de protéine par ARN réduit la quantité enzymatique sans imposer une baisse d’ARN. Quantifiez protéine et ARN.",
+        "Less protein per RNA reduces enzyme abundance without requiring less RNA. Quantify protein and RNA."
+      ],
+      "catalysis": [
+        "Une activité spécifique réduite laisse la quantité de protéine inchangée. Il faut une mesure de protéine et une mesure fonctionnelle ; la PK seule ne distingue pas ces factorisations.",
+        "Lower specific activity leaves protein abundance unchanged. Protein and functional measurements are needed; PK alone cannot distinguish these factorizations."
+      ]
+    },
+    "mode": {
+      "turnover": [
+        "La perte de protéine active et son renouvellement produisent un délai. Comparez au modèle instantané ; le modèle retenu reste une hypothèse.",
+        "Loss and turnover of active protein create a delay. Compare with the instantaneous model; the selected model remains a hypothesis."
+      ],
+      "instant": [
+        "Une inhibition instantanée suit le signal sans mémoire de renouvellement. Plausible pour un effet rapide, elle peut manquer une récupération retardée.",
+        "Instant inhibition follows the signal without turnover memory. Plausible for rapid effects, it may miss delayed recovery."
+      ],
+      "none": [
+        "Sans interaction, le signal ne change pas la fraction active. Comparateur nul utile, mais il ne peut expliquer seul un changement temporel sous les autres hypothèses fixes.",
+        "Without interaction, the signal does not change active fraction. A useful null comparator, but it cannot alone explain temporal change under other fixed assumptions."
+      ]
+    },
+    "evidence": {
+      "separate": [
+        "Séparer preuve génétique, hypothèse fonctionnelle et prédiction PK respecte ce qui est mesuré. Aucun effet clinique n’est évalué.",
+        "Separating genetic evidence, functional assumptions and PK prediction respects what is measured. No clinical outcome is evaluated."
+      ],
+      "clinical": [
+        "Les concentrations sont simulées, sans médicament réel ni validation clinique. Une meilleure MAE ne justifie pas une prescription ; il faut des preuves de bénéfice et de risque chez des patients.",
+        "Concentrations are simulated, without a real drug or clinical validation. Lower MAE does not justify prescribing; patient benefit and risk evidence is required."
+      ]
+    }
+  },
+  "phenotype": {
+    "method": {
+      "joint": [
+        "La CL IV indépendante complète les ratios : elle contraint l’activité sous un fm supposé, sans établir le mécanisme exclusif.",
+        "Independent IV clearance complements ratios: it constrains activity under an assumed fm, without establishing an exclusive mechanism."
+      ],
+      "ratio": [
+        "Les ratios seuls permettent une comparaison fonctionnelle prudente sous protocole identique, mais ne quantifient ni CL ni activité absolue.",
+        "Ratios alone allow a cautious functional comparison under the same protocol, but quantify neither CL nor absolute activity."
+      ]
+    },
+    "qc": {
+      "ratio-only": [
+        "Le ratio J14 à 3 h n’est pas comparable au protocole 2 h. Sa CL IV est indépendante de cet horaire : la conserver limite la perte d’information.",
+        "The day 14 ratio at 3 h is incompatible with the 2 h protocol. Its IV CL is independent of that timing: retaining it limits information loss."
+      ],
+      "visit": [
+        "Exclure toute la visite est prudent si sa qualité globale est douteuse, mais perd ici une CL mesurée indépendamment. Exclure seulement le ratio conserve cette information.",
+        "Excluding the entire visit is conservative if overall quality is doubtful, but here discards an independently measured CL. Excluding only the ratio retains that information."
+      ],
+      "pool": [
+        "Le ratio dépend du temps et des cinétiques parent/métabolite. Mélanger 2 h et 3 h peut confondre horaire et activité ; comparez puis excluez le ratio non comparable.",
+        "The ratio depends on timing and parent/metabolite kinetics. Pooling 2 h and 3 h can confound timing with activity; compare, then exclude the incompatible ratio."
+      ]
+    },
+    "phenVerdict": {
+      "compatible": [
+        "Le ratio diminue puis remonte tandis que le génotype est stable. Cela soutient une discordance fonctionnelle réversible sans identifier sa cause exclusive.",
+        "The ratio falls and then rises while genotype is stable. This supports a reversible functional discrepancy without identifying its exclusive cause."
+      ],
+      "proven": [
+        "La chronologie est compatible avec une interaction mais ne contrôle pas les autres causes : médicaments, inflammation, méthode ou fonction d’organes. Une comparaison indépendante serait nécessaire pour soutenir une causalité.",
+        "Timing is compatible with an interaction but does not control other causes: drugs, inflammation, assay or organ function. Independent comparison is needed to support causality."
+      ],
+      "unchanged": [
+        "Un génotype stable n’implique pas une activité stable. Les ratios comparables baissent puis remontent ; nier tout changement fonctionnel ne rend pas compte des observations.",
+        "Stable genotype does not imply stable activity. Comparable ratios decline then recover; denying any functional change does not account for the observations."
+      ]
+    }
+  },
+  "prepare": {
+    "pop": {
+      "actionable": [
+        "Cette population répond à la question principale sur les résultats actionnables pour le médicament index. Ne généralisez pas automatiquement.",
+        "This population addresses the primary question about actionable results for the index drug. Do not automatically generalize."
+      ],
+      "all": [
+        "Cette population répond à une question secondaire sur les participants évaluables. Elle ne remplace ni l’analyse principale ni tous les participants randomisés.",
+        "This population addresses a secondary question about evaluable participants. It replaces neither the primary analysis nor all randomized participants."
+      ]
+    },
+    "effect": {
+      "rd": [
+        "La différence de risques exprime le nombre supplémentaire ou évité pour 100 personnes. Elle dépend du risque initial et n’est pas une réduction relative.",
+        "Risk difference expresses additional or avoided events per 100 people. It depends on baseline risk and is not a relative reduction."
+      ],
+      "rr": [
+        "Le rapport des risques compare directement les probabilités. Un RR de 0,7 représenterait 30 % de réduction relative, pas 30 points absolus.",
+        "Risk ratio directly compares probabilities. An RR of 0.7 would mean a 30% relative reduction, not 30 absolute points."
+      ],
+      "or": [
+        "L’OR compare les odds p/(1−p), pas les probabilités. Le résultat publié tient compte du plan ; un OR brut ne le reproduit pas nécessairement.",
+        "OR compares odds p/(1−p), not probabilities. The published result accounts for design; a crude OR need not reproduce it."
+      ]
+    },
+    "design": {
+      "cluster": [
+        "L’IC publié tient compte du plan en grappes. Les effectifs agrégés ne permettent pas de reconstruire les périodes et grappes ; utilisez l’analyse publiée pour l’inférence.",
+        "The published CI accounts for cluster design. Aggregate counts cannot reconstruct periods and clusters; use published analysis for inference."
+      ],
+      "independent": [
+        "L’IC naïf suppose des participants indépendants et ignore les grappes et périodes du crossover. Même un IC proche du résultat publié ne valide pas cette hypothèse. Il reste exploratoire.",
+        "The naive CI assumes independent participants and ignores clusters and crossover periods. Even a CI close to the published result does not validate this assumption. It remains exploratory."
+      ]
+    },
+    "missing": {
+      "none": [
+        "Attribuer zéro événement à tous les perdus de vue pose une borne basse hypothétique dans chaque bras, pas une observation.",
+        "Assigning zero events to all losses sets a hypothetical lower bound in each arm, not an observation."
+      ],
+      "both": [
+        "Attribuer un événement à tous les perdus de vue augmente les risques des deux bras ; les proportions de pertes peuvent différer.",
+        "Assigning an event to all losses increases risk in both arms; proportions lost may differ."
+      ],
+      "pgx": [
+        "Attribuer les événements manquants uniquement au bras PGx teste un scénario défavorable à la stratégie, pas une estimation du vrai risque.",
+        "Assigning missing events only to the PGx arm tests a scenario unfavorable to the strategy, not an estimate of true risk."
+      ],
+      "control": [
+        "Attribuer les événements manquants uniquement aux témoins teste un scénario favorable à la stratégie, pas une preuve de bénéfice.",
+        "Assigning missing events only to controls tests a scenario favorable to the strategy, not evidence of benefit."
+      ]
+    },
+    "prepareTransport": {
+      "larger": [
+        "Sous RR constant inférieur à 1, le bénéfice absolu vaut risque initial × (1 − RR). Il augmente avec le risque initial ; la transportabilité du RR reste une hypothèse.",
+        "Under constant RR below 1, absolute benefit equals baseline risk × (1 − RR). It increases with baseline risk; RR transportability remains an assumption."
+      ],
+      "same": [
+        "Un RR constant n’implique pas une différence absolue constante : celle-ci est proportionnelle au risque initial. Comparez les deux risques de base.",
+        "A constant RR does not imply a constant absolute difference: it is proportional to baseline risk. Compare the two baseline risks."
+      ],
+      "smaller": [
+        "À RR inférieur à 1 fixé, multiplier le risque initial par sept multiplie aussi le bénéfice absolu par sept. Une baisse demanderait une autre hypothèse d’effet.",
+        "With RR below 1 fixed, multiplying baseline risk by seven also multiplies absolute benefit by seven. A decrease would require a different effect assumption."
+      ]
+    },
+    "prepareVerdict": {
+      "context": [
+        "L’essai compare des stratégies de soins et des événements cliniques. Il soutient leur utilité dans le contexte étudié, sous réserve de validité externe.",
+        "The trial compares care strategies and clinical outcomes. It supports utility in the studied context, subject to external validity."
+      ],
+      "universal": [
+        "Les médicaments, populations, pratiques et pertes de suivi limitent la transportabilité. Un effet moyen favorable ne garantit pas un bénéfice individuel ou universel.",
+        "Drugs, populations, practice and losses to follow-up limit transportability. A favorable average effect does not guarantee individual or universal benefit."
+      ],
+      "mechanism": [
+        "Le critère est un événement indésirable clinique, non l’activité enzymatique mesurée. L’essai évalue une stratégie, pas l’exactitude d’une prédiction enzymatique.",
+        "The endpoint is a clinical adverse event, not measured enzyme activity. The trial evaluates a strategy, not enzyme prediction accuracy."
+      ]
+    }
+  }
+};
+const explainedChoices=Object.fromEntries(keys.map(id=>[id,new Set()]));
+export function choiceExplanation(id,key,value,lang){
+ const row=choiceExplanations[id]?.[key]?.[String(value)] ?? (id==='mechanistic'&&key==='alternative'?choiceExplanations.mechanistic.mode[String(value)]:null);
+ if(row)return tr(lang,row);
+ if(id==='mechanistic'&&['buildA','buildB'].includes(key)&&value!=='pending'){
+  if(Number(value)===0)return t(lang,'Trois copies *4 ne rendent pas compte de la signature *2 détectée. Il faut au moins une copie de chaque signature.','Three *4 copies cannot explain the detected *2 signature. At least one copy of each signature is required.');
+  if(Number(value)===3)return t(lang,'Trois copies *2 ne rendent pas compte de la signature *4 détectée. Il faut au moins une copie de chaque signature.','Three *2 copies cannot explain the detected *4 signature. At least one copy of each signature is required.');
+  if([1,2].includes(Number(value)))return t(lang,'Cette répartition explique les deux signatures et les trois copies. Comparez-la à une autre répartition distincte avant de conclure.','This distribution explains both signatures and three copies. Compare it with a distinct distribution before concluding.');
+ }
+ return '';
+}
+function explainedField(id,lang,key,label,options,value){
+ const message=choiceExplanation(id,key,value,lang);
+ const explain=message?'<button type="button" class="pgx-choice-explain" data-case-explain="'+key+'">'+t(lang,'Pourquoi ce choix ?','Why this choice?')+'</button><p class="pgx-note" id="case-feedback-'+key+'" data-case-feedback="'+key+'" role="status">'+(explainedChoices[id].has(key)?message:'')+'</p>':'';
+ return field(key,label,options,value)+explain;
+}
+
 const plot=(lang,points,unit,max)=>{const X=d=>40+d/28*440,Y=y=>145-y/max*120;return `<svg class="pgx-plot" viewBox="0 0 510 185" role="img" aria-label="${unit}"><text x="40" y="13">${unit}</text>${[0,.25,.5,.75,1].map(f=>`<line x1="40" x2="480" y1="${Y(max*f)}" y2="${Y(max*f)}" stroke="currentColor" opacity=".15"/><text x="35" y="${Y(max*f)+4}" text-anchor="end">${fmt(lang,max*f,1)}</text>`).join('')}${[0,7,14,28].map(d=>`<text x="${X(d)}" y="164" text-anchor="middle">${d}</text>`).join('')}<text x="260" y="181" text-anchor="middle">${t(lang,'Jour','Day')}</text>${points.map(([d,y,valid])=>`<circle cx="${X(d)}" cy="${Y(y)}" r="5" fill="${valid?'var(--ex-accent)':'none'}" stroke="var(--ex-accent)" stroke-width="2"/>`).join('')}</svg>`};
 function phenotypeView(lang,s){
- const T=(fr,en)=>t(lang,fr,en),f=x=>fmt(lang,x,3),a=phenotypeAnalysis(s),percent=x=>f(100*x)+' %',choices=(k,label,options)=>field(k,label,options,s[k]),block=(h,p)=>`<div class="pgx-case"><strong>${h}</strong><p>${p}</p></div>`;
+ const T=(fr,en)=>t(lang,fr,en),f=x=>fmt(lang,x,3),a=phenotypeAnalysis(s),percent=x=>f(100*x)+' %',choices=(k,label,options)=>explainedField('phenotype',lang,k,label,options,s[k]),block=(h,p)=>`<div class="pgx-case"><strong>${h}</strong><p>${p}</p></div>`;
  const method=s.method==='joint'?T('Ratios + clairance indépendante','Ratios + independent clearance'):T('Ratios seuls','Ratios only');
  const qc=s.qc==='ratio-only'?T('Exclure seulement le ratio J14','Exclude only day 14 ratio'):s.qc==='visit'?T('Exclure toute la visite J14','Exclude entire day 14 visit'):T('Mélanger les horaires','Pool sampling times');
  const direction=[['pending',T('Choisir une prédiction…','Choose a prediction…')],['lower',T('Diminue','Decreases')],['same',T('Stable','Unchanged')],['higher',T('Augmente','Increases')]];
  const replay=s.revealed?block(T('Rejeu pédagogique','Teaching replay'),T('J28 a déjà été consulté dans ce navigateur ; les nouvelles hypothèses ne sont pas indépendantes de cette lecture.','Day 28 was already viewed in this browser; new hypotheses are not independent of that evidence.')):'';
- const predictionFeedback=(key,observed)=>block(T('Prédiction confrontée aux mesures','Prediction compared with measurements'),T('Votre prédiction : ','Your prediction: ')+direction.find(x=>x[0]===s[key])[1]+' · '+T('Observation : ','Observation: ')+direction.find(x=>x[0]===observed)[1]+'. '+(s[key]===observed?T('Direction concordante, sans preuve de causalité.','Direction agrees, without proving causality.'):T('La direction diffère : examinez les données et le modèle avant de conclure.','Direction differs: examine the data and model before concluding.')));
+ const predictionFeedback=(key,observed)=>block(T('Prédiction confrontée aux mesures','Prediction compared with measurements'),T('Votre prédiction : ','Your prediction: ')+direction.find(x=>x[0]===s[key])[1]+' · '+T('Observation : ','Observation: ')+direction.find(x=>x[0]===observed)[1]+'. '+(s[key]===observed?T('Direction concordante, sans preuve de causalité.','Direction agrees, without proving causality.'):(key==='phenPrediction'?(s[key]==='same'?T('La stabilité supposerait un ratio inchangé ; les valeurs comparables diminuent.','Stability would imply an unchanged ratio; comparable values decline.'):T('Une hausse impliquerait plus de métabolite relativement au parent ; les mesures montrent le contraire.','An increase would imply more metabolite relative to parent; measurements show the opposite.')):(s[key]==='same'?T('La stabilité ne rend pas compte de la remontée du ratio après retrait du facteur.','Stability does not account for ratio recovery after factor withdrawal.'):T('Une baisse supplémentaire contredit la remontée mesurée après retrait du facteur.','A further decline contradicts the measured recovery after factor withdrawal.')))+T(' La direction diffère : le ratio ne suffit pas à prouver le mécanisme.',' The direction differs: the ratio alone does not establish mechanism.')));
  const timing=block(T('Registre des visites','Visit log'),T('J0 : DBS 2 h, sans exposition. J7 : DBS 2 h, exposé. J14 : DBS 3 h, exposé ; CL IV indépendante. J28 : après disparition du facteur, réservé.','Day 0: 2 h DBS, unexposed. Day 7: 2 h DBS, exposed. Day 14: 3 h DBS, exposed; independent IV CL. Day 28: after factor withdrawal, held out.'));
  const table=`<div class="pgx-table" role="region" aria-label="${T('Données simulées','Simulated data')}" tabindex="0"><table><thead><tr><th>${T('Jour','Day')}</th><th>${T('DBS (h)','DBS (h)')}</th><th>${T('Parent','Parent')}</th><th>${T('Métabolite','Metabolite')}</th><th>CL (L/h)</th></tr></thead><tbody>${visits.slice(0,3).map(v=>`<tr><td>${v.day}</td><td>${v.time}</td><td>${f(v.parent)}</td><td>${f(v.met)}</td><td>${f(v.cl)}</td></tr>`).join('')}</tbody></table></div>`;
  const results=`<div class="pgx-metrics">${metric(T('Ratio basal','Baseline ratio'),f(a.base))}${metric(T('Ratio exposé','Exposed ratio'),f(a.ratio))}${metric(T('Variation du ratio','Ratio change'),percent(a.ratioChange))}${metric(T('Visites ratio retenues','Included ratio visits'),a.ratioN)}${s.method==='joint'?metric(T('CL exposée moyenne','Mean exposed CL'),f(a.clMean)+' L/h')+metric(T('AUC IV relative à CL moyenne','Relative IV AUC at mean CL'),'×'+f(a.aucRatio))+metric(T('Visites CL retenues','Included CL visits'),a.clN):''}</div>`;
@@ -196,11 +407,11 @@ function phenotypeView(lang,s){
  }
 }
 function prepareView(lang,s){
- const T=(fr,en)=>t(lang,fr,en),f=x=>fmt(lang,x),a=prepareAnalysis(s),p=x=>f(x*100)+' %',choices=(k,label,opts)=>field(k,label,opts,s[k]),block=(h,body)=>`<div class="pgx-case"><strong>${h}</strong><p>${body}</p></div>`,pop=s.pop==='actionable'?T('Sous-groupe actionnable (analyse principale)','Actionable subgroup (primary analysis)'):T('Tous les participants analysables (analyse secondaire)','All evaluable participants (secondary analysis)'),eff=s.effect==='rd'?T('Différence de risques','Risk difference'):s.effect==='rr'?T('Risque relatif','Risk ratio'):T('Odds ratio','Odds ratio');
+ const T=(fr,en)=>t(lang,fr,en),f=x=>fmt(lang,x),a=prepareAnalysis(s),p=x=>f(x*100)+' %',choices=(k,label,opts)=>explainedField('prepare',lang,k,label,opts,s[k]),block=(h,body)=>`<div class="pgx-case"><strong>${h}</strong><p>${body}</p></div>`,pop=s.pop==='actionable'?T('Sous-groupe actionnable (analyse principale)','Actionable subgroup (primary analysis)'):T('Tous les participants analysables (analyse secondaire)','All evaluable participants (secondary analysis)'),eff=s.effect==='rd'?T('Différence de risques','Risk difference'):s.effect==='rr'?T('Risque relatif','Risk ratio'):T('Odds ratio','Odds ratio');
  const direction=[['pending',T('Choisir…','Choose…')],['lower',T('Moins fréquents','Less frequent')],['same',T('Aussi fréquents','Equally frequent')],['higher',T('Plus fréquents','More frequent')]];
  const transportOptions=[['pending',T('Choisir…','Choose…')],['larger',T('Augmente','Increases')],['same',T('Reste identique','Unchanged')],['smaller',T('Diminue','Decreases')]];
  const replay=s.revealed?block(T('Rejeu des résultats publiés','Replay of published results'),T('Vous avez déjà consulté les résultats de PREPARE dans ce navigateur. Vos nouvelles prédictions sont des exercices de rejeu, pas une validation indépendante.','You have already viewed PREPARE results in this browser. New predictions are replay exercises, not independent validation.')):'';
- const predictionFeedback=()=>block(T('Confronter votre prédiction','Compare your prediction'),T('Votre prédiction : ','Your prediction: ')+direction.find(x=>x[0]===s.preparePrediction)[1]+' · '+T('Observation brute : risque inférieur sous stratégie PGx.','Crude observation: lower risk under the PGx strategy.')+' '+(s.preparePrediction==='lower'?T('Direction concordante.','Direction agrees.'):T('La direction diffère de votre prédiction ; examinez les proportions.','The direction differs from your prediction; examine the proportions.')));
+ const predictionFeedback=()=>block(T('Confronter votre prédiction','Compare your prediction'),T('Votre prédiction : ','Your prediction: ')+direction.find(x=>x[0]===s.preparePrediction)[1]+' · '+T('Observation brute : risque inférieur sous stratégie PGx.','Crude observation: lower risk under the PGx strategy.')+' '+(s.preparePrediction==='lower'?T('Direction concordante.','Direction agrees.'):(s.preparePrediction==='same'?T('La direction diffère : les risques observés ne sont pas égaux. Une absence de différence ne peut pas être déduite des effectifs seuls.','The direction differs: observed risks are not equal. Absence of a difference cannot be inferred from counts alone.'):T('La direction diffère : vous avez prédit plus d’événements sous PGx, mais la proportion événements/dénominateur est plus faible.','The direction differs: you predicted more events under PGx, but the event count divided by its denominator is lower.'))));
  const effectValue=s.effect==='rd'?f(100*a.rd)+' '+T('points','points'):f(a.selected);
  const miss=missingSensitivity(s.missing),missingLabels={none:T('Aucun perdu de vue avec événement','No lost participant with an event'),both:T('Tous les perdus de vue avec événement','All lost participants with an event'),pgx:T('Événement chez tous les perdus de vue PGx seulement','Event in all PGx losses only'),control:T('Événement chez tous les perdus de vue témoins seulement','Event in all control losses only')};
  const flow=T('Flux publié : 3 342 / 3 602 assignés, 52 / 47 retraits de consentement, 367 / 285 perdus de vue (PGx / témoin).','Published flow: 3,342 / 3,602 assigned, 52 / 47 consent withdrawals, 367 / 285 lost to follow-up (PGx / control).');
@@ -220,7 +431,7 @@ function prepareView(lang,s){
 }
 
 function mechanismView(lang,s){
- const T=(fr,en)=>t(lang,fr,en),f=(x,d=3)=>fmt(lang,x,d),p=x=>f(100*x,1)+' %',a=mechanismAnalysis(s),q=mechanismParameters(s),choices=(k,label,options)=>field(k,label,options,s[k]);
+ const T=(fr,en)=>t(lang,fr,en),f=(x,d=3)=>fmt(lang,x,d),p=x=>f(100*x,1)+' %',a=mechanismAnalysis(s),q=mechanismParameters(s),choices=(k,label,options)=>explainedField('mechanistic',lang,k,label,options,s[k]);
  const block=(h,body)=>'<div class="pgx-case"><strong>'+h+'</strong><p>'+body+'</p></div>';
  const modes=[['turnover',T('Inactivation et renouvellement','Inactivation and turnover')],['instant',T('Inhibition réversible instantanée','Instant reversible inhibition')],['none',T('Aucune interaction','No interaction')]];
  const ph=score=>phenotype(score)==='nm'?T('Normal (NM)','Normal (NM)'):T('Intermédiaire (IM)','Intermediate (IM)');
@@ -285,9 +496,10 @@ export function mountConnectedCases(host,lang,hash=''){
  const T=(fr,en)=>t(lang,fr,en),id=keys.find(k=>hash==='case-'+k);
  if(!id){host.innerHTML=`<div class="pgx-game-banner"><p class="pgx-kicker">PGx GAME · ${T('ENQUÊTE SCIENTIFIQUE','SCIENTIFIC INVESTIGATION')}</p><h2>${T('Du dossier à la conclusion','From report to conclusion')}</h2><p>${T('Trois cas suivis. Commencez par le dossier du laboratoire à la PK. Vos choix changent les données retenues, les calculs et le rapport final. Les exercices indépendants sont dans Exercices.','Three connected cases. Start with the laboratory-to-PK report. Your choices change included data, calculations and final report. Independent exercises are in Exercises.')}</p></div><div class="pgx-journey-grid">${keys.map((k,i)=>`<a class="pgx-journey-card" href="#case-${k}"><svg class="pgx-art" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${i===0?'<path d="M10 80V10m0 70h60M10 20l22 48 18-3 20-40"/><circle cx="32" cy="68" r="4"/>':'<path d="M10 85V10m0 75h60M20 85V35h16v50M48 85V20h16v65"/>'}</svg><div><small>${T('CAS','CASE')} 0${i+1} · ${state[k].complete?T('Terminé','Complete'):state[k].unlocked+'/7'}</small><h3>${tr(lang,cases[k].title)}</h3><p>${tr(lang,cases[k].evidence)}</p><strong>${T('Ouvrir le dossier','Open case')} →</strong></div></a>`).join('')}</div><p><a href="../exercices/?lang=${lang}">${T('Accéder aux exercices indépendants','Open independent exercises')}</a></p>`;return}
  function draw(focus=''){const s=state[id],c=cases[id];host.innerHTML=`<a class="pgx-return" href="#game">${T('← Tous les dossiers','← All cases')}</a><div class="pgx-campaign${keys.includes(id)?' pgx-campaign-mechanistic':''}"><aside class="pgx-sidebar"><p class="pgx-kicker">${T('CARTE DE MISSION','MISSION MAP')}</p><h2>${tr(lang,c.title)}</h2><progress max="7" value="${s.complete?7:s.unlocked}" aria-label="${T('Progression','Progress')}"></progress><p>${s.complete?7:s.unlocked}/7 ${T('étapes validées','stages completed')}</p><nav aria-label="${T('Étapes','Stages')}">${c.steps.map((v,i)=>`<button type="button" data-case-step="${i}" ${keys.includes(id)?`aria-label="${i+1}. ${tr(lang,v)}" title="${tr(lang,v)}"`:''} ${i>s.unlocked?'disabled':''} ${i===s.step?'aria-current="step"':''}><span>${i<s.unlocked||s.complete?'✓':i+1}</span><span>${tr(lang,v)}</span></button>`).join('')}</nav><button id="case-reset" type="button">${T('Réinitialiser ce dossier','Reset case')}</button></aside><div class="pgx-workspace"><p class="pgx-kicker">${tr(lang,c.evidence)}</p><h2 id="case-heading" tabindex="-1">${tr(lang,c.steps[s.step])}</h2><div id="case-evidence">${id==='mechanistic'?mechanismView(lang,s):id==='phenotype'?phenotypeView(lang,s):prepareView(lang,s)}</div><p class="pgx-source"><a href="https://doi.org/${c.doi}" target="_blank" rel="noopener noreferrer">${T('Publication de référence','Reference publication')}</a></p><details><summary>${T('Aide méthodologique','Methodological hint')}</summary><p>${T('Vérifiez la provenance, les hypothèses, les valeurs retenues et ce qui reste non identifiable. Vous pouvez revenir sur vos décisions ; les étapes ultérieures devront être revalidées.','Check provenance, assumptions, included values and what remains unidentifiable. Revisit decisions; later stages will require revalidation.')}</p></details><div class="pgx-actions"><button type="button" id="case-prev" ${s.step===0?'disabled':''}>${T('Précédent','Previous')}</button><button type="button" id="case-next" class="pgx-primary" ${validStage(id,s.step,s)&&!s.complete?'':'disabled'}>${s.step===6?T('Valider le rapport','Validate report'):T('Continuer','Continue')} →</button></div><p id="case-status" role="status">${s.complete?T('Rapport terminé. Les décisions et résultats sont sauvegardés.','Report complete. Decisions and results saved.'):validStage(id,s.step,s)?'':id==='mechanistic'?T('Complétez la construction ou la prédiction ; corrigez les choix incompatibles.','Complete the construction or prediction; revise incompatible choices.'):T('Une hypothèse doit être corrigée avant de continuer.','An assumption must be corrected before continuing.')}</p></div></div>`;
- host.querySelectorAll('[data-case-key]').forEach(el=>el.onchange=()=>{const k=el.dataset.caseKey,v=typeof state[id][k]==='number'?Number(el.value):el.value;state[id]=transition(id,state[id],{[k]:v});persist();draw('#'+el.id)});
+ host.querySelectorAll('[data-case-key]').forEach(el=>el.onchange=()=>{const k=el.dataset.caseKey,v=typeof state[id][k]==='number'?Number(el.value):el.value;explainedChoices[id].add(k);state[id]=transition(id,state[id],{[k]:v});persist();draw('#'+el.id)});
+ host.querySelectorAll('[data-case-explain]').forEach(el=>el.onclick=()=>{const k=el.dataset.caseExplain;explainedChoices[id].add(k);const output=host.querySelector('[data-case-feedback="'+k+'"]');if(output)output.textContent=choiceExplanation(id,k,state[id][k],lang);});
  host.querySelectorAll('[data-case-step]').forEach(el=>el.onclick=()=>{state[id].step=Number(el.dataset.caseStep);persist();draw('#case-heading')});
- host.querySelector('#case-reset').onclick=()=>{state[id]=resetCase(id,state[id]);persist();draw('#case-heading')};
+ host.querySelector('#case-reset').onclick=()=>{explainedChoices[id].clear();state[id]=resetCase(id,state[id]);persist();draw('#case-heading')};
  host.querySelector('#case-prev').onclick=()=>{state[id].step=Math.max(0,state[id].step-1);persist();draw('#case-heading')};
  host.querySelector('#case-next').onclick=()=>{state[id]=advance(id,state[id]);persist();draw('#case-heading')};
  if(focus)host.querySelector(focus)?.focus();
