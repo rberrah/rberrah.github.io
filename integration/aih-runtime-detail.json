@@ -120,9 +120,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "634a2e5d5d347033879123ef5e31ede77d99a5b8",
-    "sha256": "b374b151f99df6c8ea3e4a6079d1df551066bb9ec7000d38e932a45940e5b46d",
-    "size": 33425
+    "git": "5c4135dee1efc702266c3d4096edef03da6b474f",
+    "sha256": "afbacd12bc7a44a4635f58e9986133602155e8d7349db8eca23e3e56fbd63859",
+    "size": 34652
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -360,9 +360,9 @@
     "size": 2062
   },
   "src/development-game.mjs": {
-    "git": "3a312f90305bf7ebbdad2c0ce404e047a7d6a63d",
-    "sha256": "7f1ea6e77cb26bfb0aa9b1cc3272d1e2fd639211c81715a7265649b0b0ab6176",
-    "size": 18944
+    "git": "3eb2aebc238c20dbdcb3939f32f547159dffbf35",
+    "sha256": "a4164822ba64d5a950f76c38215c5e4643ee62d65662114fcacdb4cfac729252",
+    "size": 30685
   },
   "src/ecosystem.mjs": {
     "git": "b1a0206f2e539423b40e4ff39a1d76aaeec05e2b",

@@ -374,11 +374,17 @@ test('AIH remaining guided journeys retain scientific choices and final locks',a
  await page.locator('#ens-choice').selectOption('constant');await expect(page.locator('#ens-lock')).toBeDisabled();await page.locator('#ens-choice').selectOption('logistic-interaction');await page.locator('#ens-lock').click();
  await expect(page.locator('#ens-result')).toBeVisible();await pilotStage(page,testInfo,'game/comparison/','en','comparison-final');
  await page.locator('#ens-reset').click();await direct(page,'game/development/','en');await page.locator('#development-synthetic').click();
- await page.locator('#dg-rate').selectOption('0.6');await page.locator('#dg-next').click();await expect(page.locator('#dg-next')).toBeDisabled();await page.locator('#dg-leak').click();
- await page.locator('#dg-next').click();await page.locator('#dg-family').selectOption('basic');await page.locator('#dg-next').click();await page.locator('#dg-reason').selectOption('availability');await page.locator('#dg-threshold').selectOption('0.7');
- await setLang(page,'fr');await expect(page.locator('#dg-family')).toHaveValue('basic');await page.locator('#dg-next').click();
+ await page.locator('#dg-rate').selectOption('0.6');await expect(page.locator('#dg-next')).toBeDisabled();
+ await page.locator('#dg-missingPrediction').selectOption('0');await page.locator('#dg-next').click();await expect(page.locator('#dg-next')).toBeDisabled();
+ await page.locator('#dg-leakPrediction').selectOption('higher');await page.locator('#dg-leak').click();await expect(page.locator('#dg-next')).toBeDisabled();
+ await page.locator('#dg-leak').click();await page.locator('#dg-next').click();
+ await page.locator('#dg-family').selectOption('mean');await page.locator('#dg-modelPrediction').selectOption('higher');await page.locator('#dg-fit').click();await expect(page.locator('#dg-next')).toBeDisabled();
+ await page.locator('#dg-family').selectOption('basic');await page.locator('#dg-modelPrediction').selectOption('lower');await page.locator('#dg-fit').click();await page.locator('#dg-next').click();
+ await page.locator('#dg-reason').selectOption('availability');await page.locator('#dg-thresholdPrediction').selectOption('less');await page.locator('#dg-threshold-run').click();await expect(page.locator('#dg-next')).toBeDisabled();
+ await page.locator('#dg-threshold').selectOption('0.7');await page.locator('#dg-threshold-run').click();
+ await setLang(page,'fr');await expect(page.locator('#dg-family')).toHaveValue('basic');await expect(page.locator('#dg-threshold')).toHaveValue('0.7');await page.locator('#dg-next').click();
  await expect(page.locator('#development-game').getByText('Rapport final',{exact:true})).toBeVisible();await expect(page.locator('#dg-family')).toHaveCount(0);
- await pilotStage(page,testInfo,'game/development/','fr','synthetic-final');await page.locator('#dg-reset').click();
+ await pilotStage(page,testInfo,'game/development/','fr','synthetic-final');await page.locator('#dg-reset').click();await expect(page.locator('#development-game')).toContainText('Mode rejeu');
  expect(errors).toEqual([]);
 });
 
@@ -455,4 +461,72 @@ test('AIH cumulative traces '+width+' '+lang+' '+theme,async({page},testInfo)=>{
  await page.keyboard.press('Home');await expect(page.locator('#im-inspected .aih-trace-card strong').last()).toHaveText(values[2]);
  await page.locator('#im-feature').selectOption('0');values=await page.locator('#im-inspected .aih-trace-card strong').allInnerTexts();expect(values[1]).toBe(values[2]);
  await evidence('importance-module','#im-inspected');expect(errors).toEqual([]);
+});
+
+
+// Synthetic investigation: measured Wisconsin and all other registrations remain unchanged.
+for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme of ['light','dark'])
+test('AIH synthetic investigation '+width+' '+lang+' '+theme,async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:900});await page.emulateMedia({colorScheme:theme});await direct(page,'game/development/',lang);await setTheme(page,theme);
+ await page.locator('#development-synthetic').click();
+ const g=page.locator('#development-game'),q=id=>page.locator('#dg-'+id),route='game/development/';
+ const heading=g.locator('h2');await q('reset').click();
+ const rate=width===320?.6:width===390?.3:0,family=theme==='dark'?'indicator':'median';
+ async function capture(id){
+  await shape(page,route,lang);
+  const wrapped=await g.evaluate(x=>[...x.querySelectorAll('td,th[scope=row]')].filter(e=>e.getClientRects().length&&/^[−+\-]?\d+(?:[.,\u202f\u00a0 ]\d+)*$/.test(e.textContent.trim())).map(e=>{
+   const range=document.createRange();range.selectNodeContents(e);const rects=[...range.getClientRects()],cell=e.getBoundingClientRect();
+   return {text:e.textContent,lines:new Set(rects.map(r=>Math.round(r.top))).size,clip:rects.some(r=>r.right>cell.right+1||r.left<cell.left-1)};
+  }).filter(e=>e.lines>1||e.clip));
+  expect(wrapped,id+' complete readable numerical values').toEqual([]);
+  const violations=(await new AxeBuilder({page}).include('#development-game').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze()).violations;
+  await testInfo.attach(id+'-axe',{body:JSON.stringify(violations,null,2),contentType:'application/json'});
+  await page.screenshot({path:testInfo.outputPath(id+'-viewport.png'),fullPage:false,animations:'disabled'});
+  await g.screenshot({path:testInfo.outputPath(id+'-game.png'),animations:'disabled'});
+  expect(violations,id).toEqual([]);
+ }
+ async function next(id){
+  await q('next').focus();await q('next').press('Enter');await expect(heading).toBeFocused();
+  await expect.poll(()=>heading.evaluate(h=>{const r=h.getBoundingClientRect(),shell=document.querySelector('#shell-header').getBoundingClientRect();return r.top>=shell.bottom-1&&r.bottom<=innerHeight+1;})).toBe(true);
+  await page.screenshot({path:testInfo.outputPath(id+'-entry.png'),fullPage:false,animations:'disabled'});
+ }
+ await expect(q('next')).toBeDisabled();await q('rate').selectOption(String(rate));
+ await capture('01-mission');
+ await q('missingPrediction').selectOption('0');await next('02-data');await expect(q('leak')).toBeDisabled();await capture('02-audit');
+ await q('leakPrediction').selectOption('higher');await q('leak').click();await expect(q('next')).toBeDisabled();await capture('03-invalid-leak');
+ await q('leak').click();await next('04-models');await expect(q('fit')).toBeDisabled();
+ await expect(g.getByText(lang==='fr'?'Vos expériences sur la même validation':'Your experiments on the same validation',{exact:true})).toHaveCount(0);
+ await q('family').selectOption('basic');await q('modelPrediction').selectOption('higher');await q('fit').click();await expect(q('next')).toBeDisabled();
+ await capture('04-basic');
+ await q('family').selectOption(family);await q('modelPrediction').selectOption('lower');await q('fit').click();
+ const detail=g.locator('details').filter({has:page.locator('caption').filter({hasText:lang==='fr'?'Contributions au logit':'Contributions to logit'})});
+ await expect(detail).toHaveCount(1);await detail.locator('summary').click();await expect(detail.locator('table')).toBeVisible();
+ await capture('05-trace');await next('06-threshold');await expect(q('family').locator('option')).toHaveCount(2);
+ await q('thresholdPrediction').selectOption('less');await q('threshold-run').click();await expect(q('next')).toBeDisabled();
+ await q('threshold').selectOption('0.7');await q('threshold-run').click();await expect(q('next')).toBeEnabled();
+ await q('threshold').selectOption('0.5');await expect(q('next')).toBeDisabled();await q('threshold').selectOption('0.7');
+ await capture('06-threshold');await next('07-report');
+ await expect(q('family')).toHaveCount(0);await expect(q('threshold')).toHaveCount(0);await expect(q('prev')).toHaveCount(0);
+ await expect(q('conclusion')).toBeVisible();await q('conclusion').fill('Synthetic teaching conclusion.');
+ const [download]=await Promise.all([page.waitForEvent('download'),q('export').click()]);
+ expect(download.suggestedFilename()).toBe('aih-synthetic-development-report.json');
+ const json=JSON.parse(readFileSync(await download.path(),'utf8'));
+ expect(json.provenance).toBe('synthetic teaching simulation');expect(json.protocol.rate).toBe(rate);expect(json.protocol.family).toBe(family);expect(json.protocol.threshold).toBe(.7);expect(json.replay).toBe(false);expect(json.conclusion).toBe('Synthetic teaching conclusion.');
+ expect(json.modelForecasts).toEqual({basic:'higher',[family]:'lower'});expect(json.thresholdTrials[family]).toEqual([.3,.7]);
+ const {developmentFinal}=await import('../../portal/aih/src/development-game.mjs');const expected=developmentFinal(json.protocol);
+ for(const [actual,reference] of [[json.metrics,expected.m],[json.baseline,expected.baseline],[json.conditionalPairedBrierCI,expected.ci]])for(const key of Object.keys(reference)){
+  if(typeof reference[key]==='number')expect(actual[key],key).toBeCloseTo(reference[key],10);
+  else expect(actual[key],key).toEqual(reference[key]);
+ }
+ expect(json.coefficients).toHaveLength(expected.coefficients.length);
+ for(let i=0;i<json.coefficients.length;i++)expect(json.coefficients[i]).toBeCloseTo(expected.coefficients[i],10);
+ await capture('07-report');
+ const diagnostics=g.locator('details').filter({has:page.locator('svg')});
+ await expect(diagnostics).toHaveCount(1);await diagnostics.locator('summary').click();await expect(diagnostics.locator('svg')).toHaveCount(2);await capture('08-diagnostics');
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('aih-synthetic-development-test-exposed-v1'))).toBe('1');
+ await q('reset').click();await expect(g).toContainText(lang==='fr'?'Mode rejeu':'Replay mode');
+ await page.reload();if(!await g.isVisible())await page.locator('#development-synthetic').click();
+ await expect(g).toContainText(lang==='fr'?'Mode rejeu':'Replay mode');expect(errors).toEqual([]);
 });
