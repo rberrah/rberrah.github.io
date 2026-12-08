@@ -120,9 +120,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "5c0081ab32d3597e8bec16c8a9889f76c355de34",
-    "sha256": "bb4f12ee9b8481e998863c777811aaf916afc1bd4480919be4df84a07da46f18",
-    "size": 30009
+    "git": "5c4135dee1efc702266c3d4096edef03da6b474f",
+    "sha256": "afbacd12bc7a44a4635f58e9986133602155e8d7349db8eca23e3e56fbd63859",
+    "size": 34652
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -360,9 +360,9 @@
     "size": 2062
   },
   "src/development-game.mjs": {
-    "git": "3a312f90305bf7ebbdad2c0ce404e047a7d6a63d",
-    "sha256": "7f1ea6e77cb26bfb0aa9b1cc3272d1e2fd639211c81715a7265649b0b0ab6176",
-    "size": 18944
+    "git": "3eb2aebc238c20dbdcb3939f32f547159dffbf35",
+    "sha256": "a4164822ba64d5a950f76c38215c5e4643ee62d65662114fcacdb4cfac729252",
+    "size": 30685
   },
   "src/ecosystem.mjs": {
     "git": "b1a0206f2e539423b40e4ff39a1d76aaeec05e2b",
@@ -555,9 +555,9 @@
     "size": 8438
   },
   "src/wisconsin-ui.mjs": {
-    "git": "b88c018fef9bba2cc9b7d218a10d280efe6a81b6",
-    "sha256": "f221fd952bce5266f35990bd2dd210bec7420e3547767667c4416082a5ae7328",
-    "size": 34672
+    "git": "e8137a3cd06366f744471ab027f64fc35b7dfaac",
+    "sha256": "e7388a4de08f43651495c887dbe94c2c8eed44a463f050323435e3623763167e",
+    "size": 45743
   },
   "style.css": {
     "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",
