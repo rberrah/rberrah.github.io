@@ -336,3 +336,44 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await root.locator('[data-case-reset]').click();await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await field('mechanism').selectOption('signal');await expect(next).toBeEnabled();await next.click();await checkLayout();expect(errors).toEqual([]);
  });
 }
+
+
+/* Cumulative Tools catalogue: keyboard access to each specific existing tool.
+   Direct navigation reveals the requested panel without imposing a Game sequence. */
+for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr','light'],[1440,'en','dark']]){
+ test('Bm question-led Tools catalogue '+lang+' '+width+' '+theme,async({page},info)=>{
+  test.setTimeout(120000);
+  const errors=errorsFor(page);await prepare(page,width,theme);
+  const routes=[['matrice/','metric-tool'],['roc/','explore'],['roc/','fit-observed-tool'],['accord/','creatinine-agreement-tool'],['accord/','agreement'],['decision/','dca-tools']];
+  await open(page,'outils/',lang);
+  const grid=page.locator('#tools .bm-learning-grid');
+  await expect(grid.locator('article')).toHaveCount(6);
+  await expect(grid.locator('article h3')).toHaveCount(6);
+  await expect(page.locator('#tools h2').first()).toHaveText(loc('Quel est votre besoin ?','What do you need?',lang));
+  const audit=await new AxeBuilder({page}).include('#tools').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
+  await noOverflow(page);
+  const geometry=await grid.locator('article').evaluateAll(cards=>cards.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,scroll:el.scrollWidth,client:el.clientWidth}}));
+  expect(geometry.every(g=>g.left>=-1&&g.right<=width+1&&g.width>0&&g.scroll<=g.client+2)).toBe(true);
+  const capture=async name=>{const p=info.outputPath(name+'.png');await page.screenshot({path:p,animations:'disabled'});await info.attach(name,{path:p,contentType:'image/png'});};
+  await capture('tools-catalogue');
+  for(const [route,id] of routes){
+   await open(page,'outils/',lang);
+   const link=grid.locator('a[href="/biomarkers/outils/'+route+'?lang='+lang+'#'+id+'"]');
+   await expect(link).toHaveCount(1);await link.focus();await expect(link).toBeFocused();
+   await link.press('Enter');await expect(page).toHaveURL(base+'outils/'+route+'?lang='+lang+'#'+id);
+   await expect(page.locator('html')).toHaveAttribute('lang',lang);
+   await expect(page.locator('#'+id)).toBeVisible();
+   const panelNav=page.locator('.bm-focus-nav a[href="#'+id+'"]');
+   if(['explore','fit-observed-tool','creatinine-agreement-tool','agreement'].includes(id)){
+    await expect(panelNav).toHaveAttribute('aria-current','location');
+    // Deliberate in-page navigation focuses a heading; initial cross-page load does not steal focus.
+    await panelNav.focus();await panelNav.press('Enter');
+    await expect.poll(()=>page.locator('#'+id).evaluate(el=>el.contains(document.activeElement))).toBe(true);
+   }
+   await noOverflow(page);
+   if(id==='explore'||id==='creatinine-agreement-tool')await capture('tools-'+id);
+  }
+  expect(errors).toEqual([]);
+ });
+}
