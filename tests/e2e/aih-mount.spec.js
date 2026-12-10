@@ -530,3 +530,46 @@ test('AIH synthetic investigation '+width+' '+lang+' '+theme,async({page},testIn
  await page.reload();if(!await g.isVisible())await page.locator('#development-synthetic').click();
  await expect(g).toContainText(lang==='fr'?'Mode rejeu':'Replay mode');expect(errors).toEqual([]);
 });
+
+
+for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr','light'],[1440,'en','dark']]){
+ test('AIH question-led prediction audit '+lang+' '+width+' '+theme,async({page},info)=>{
+  test.setTimeout(120000);
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.setViewportSize({width,height:900});
+  await direct(page,'outils/',lang);await setTheme(page,theme);
+  const auditLink=page.locator('main a[href="/aih/outils/clinical-prediction/?lang='+lang+'"]');
+  await expect(auditLink).toHaveCount(1);await expect(auditLink).toContainText(lang==='fr'?'Comment évaluer mes prédictions ?':'How can I evaluate my predictions?');
+  await auditLink.focus();await auditLink.press('Enter');
+  const root=page.locator('#prediction-audit'),report=root.locator('#audit-results');
+  await expect(root).toBeVisible();
+  await root.locator('#audit-text').fill('y,p\n0,.1\n0,.2');
+  await root.locator('#audit-run').click();
+  await expect(report).toContainText(lang==='fr'?'Courbe ROC indisponible':'ROC curve unavailable');
+  await expect(report.locator('svg')).toHaveCount(1);
+  const guide=report.locator('details');
+  await expect(guide).not.toHaveAttribute('open','');
+  await guide.locator('summary').focus();await guide.locator('summary').press('Enter');
+  await expect(guide).toContainText(lang==='fr'?'aucun événement observé':'no observed events');
+  await expect(guide).toContainText(lang==='fr'?'surestimation en moyenne':'overestimation on average');
+  await expect(guide.locator('ul')).toBeVisible();
+  const capture=async name=>{await guide.scrollIntoViewIfNeeded();const p=info.outputPath(name+'.png');await page.screenshot({path:p,animations:'disabled'});await info.attach(name,{path:p,contentType:'image/png'});};
+  await capture('one-class-guidance');
+  const violations=(await new AxeBuilder({page}).include('#prediction-audit').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations;
+  expect(violations.map(v=>v.id)).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await root.locator('#audit-example').click();await expect(report.locator('svg')).toHaveCount(2);
+  await guide.locator('summary').click();
+  await expect(guide).toContainText(lang==='fr'?'pas une preuve d’équivalence':'not evidence of equivalence');
+  await capture('paired-reference-guidance');
+  await setLang(page,lang==='fr'?'en':'fr');
+  await expect(root.locator('#audit-text')).toHaveValue('y,p,p_ref\n1,.8,.5\n0,.2,.5\n1,.4,.5\n0,.6,.5');
+  await guide.locator('summary').click();
+  await expect(guide).toContainText(lang==='fr'?'not evidence of equivalence':'pas une preuve d’équivalence');
+  const [download]=await Promise.all([page.waitForEvent('download'),root.locator('#audit-export').click()]);
+  const json=JSON.parse(readFileSync(await download.path(),'utf8'));
+  expect(json.m.auc).toBe(.75);expect(json.m.brier).toBeCloseTo(.2,12);
+  await root.locator('#audit-clear').click();await expect(report).toBeEmpty();
+  expect(errors).toEqual([]);
+ });
+}
