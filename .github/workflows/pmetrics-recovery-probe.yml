@@ -72,8 +72,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pmetrics-build-evidence"
           evidence="$RUNNER_TEMP/pmetrics-build-evidence"
           manifest="$PMETRICS_SOURCE/src/rust/Cargo.toml"
-          cargo generate-lockfile --manifest-path "$manifest"
-          cp "$PMETRICS_SOURCE/src/rust/Cargo.lock" "$evidence/Cargo.lock"
+          # The upstream crate is a workspace member; use the RELEASE lockfile at the workspace root.
+          lock="$PMETRICS_SOURCE/Cargo.lock"
+          test "$(git -C "$PMETRICS_SOURCE" hash-object Cargo.lock)" = 3a49c26a4c768c5eb8986920975d8f48d4d408c0
+          cp "$lock" "$evidence/Cargo.lock"
           cargo fetch --locked --manifest-path "$manifest"
           rustc --version > "$evidence/rustc.txt"
           cargo --version > "$evidence/cargo.txt"
@@ -81,7 +83,7 @@ jobs:
           # The upstream configure generates Makevars. Keep the upstream build
           # unchanged; verify its resolved lockfile did not change.
           NOT_CRAN=true R CMD INSTALL "$PMETRICS_SOURCE" 2>&1 | tee "$evidence/install.log"
-          cmp "$PMETRICS_SOURCE/src/rust/Cargo.lock" "$evidence/Cargo.lock"
+          cmp "$lock" "$evidence/Cargo.lock"
           Rscript -e 'stopifnot(as.character(packageVersion("Pmetrics"))==Sys.getenv("PMETRICS_VERSION")); library(Pmetrics); write.csv(as.data.frame(installed.packages()[,c("Package","Version","Built")]),file.path(Sys.getenv("RUNNER_TEMP"),"pmetrics-build-evidence","R-packages.csv"),row.names=FALSE); print(sessionInfo())'
       - name: Report native scientific versions
         run: Rscript -e 'cat("R version:", as.character(getRversion()), "\nPmetrics version:", as.character(packageVersion("Pmetrics")), "\n")'
