@@ -187,3 +187,57 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 .aih-decision-card small{display:flex;align-items:center;gap:.35rem}.aih-decision-card i{width:14px;height:14px;flex:none;border:1px solid currentColor}.aih-decision-card .bothNegative{background:var(--soft)}.aih-decision-card .bothPositive{background:var(--ink)}.aih-decision-card .toPositive{background:repeating-linear-gradient(45deg,var(--accent) 0 3px,var(--panel) 3px 6px)}.aih-decision-card .toNegative{background:repeating-linear-gradient(-45deg,var(--accent) 0 3px,var(--panel) 3px 6px)}
 .aih-attention-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr) minmax(0,1fr) minmax(0,8ch)}
 @media(max-width:600px){.aih-attention-row{grid-template-columns:minmax(0,1fr) minmax(0,8ch)}}
+
+/* Wisconsin investigation only: compact disclosures, readable numerical tables. */
+#wisconsin-game .aih-investigation-detail {margin: .75rem 0; min-width: 0;}
+#wisconsin-game .aih-investigation-detail > summary {cursor:pointer; min-height:44px; padding:.55rem .25rem; font-weight:600; overflow-wrap:anywhere;}
+#wisconsin-game .aih-wd-scroll {max-width:100%; overflow-x:auto; min-width:0;}
+#wisconsin-game .aih-wd-scroll table {width:max-content; min-width:100%; table-layout:auto;}
+#wisconsin-game .aih-wd-scroll td {white-space:nowrap; font-variant-numeric:tabular-nums;}
+#wisconsin-game .aih-wd-scroll th {min-width:5rem; word-break:normal; overflow-wrap:normal;}
+#wisconsin-game .aih-investigation-detail > summary:focus-visible,#wisconsin-game .aih-wd-scroll:focus-visible {outline:2px solid currentColor; outline-offset:2px;}
+#wisconsin-game > select {display:block; max-width:100%; margin:.35rem 0 .85rem; min-height:44px;}
+
+/* Investigation ledger: scientific readouts, not a second dashboard. */
+#wisconsin-game .aih-wd-experiment {margin:1rem 0;padding:.85rem 0;border-top:1px solid var(--line);min-width:0;}
+#wisconsin-game .aih-wd-experiment h3 {margin:.15rem 0 .65rem;font-size:1.05rem;}
+#wisconsin-game .aih-wd-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;min-width:0;}
+#wisconsin-game .aih-wd-readout {display:grid;gap:.3rem;min-width:0;padding:.6rem;border:1px solid var(--line);border-radius:5px;font-variant-numeric:tabular-nums;overflow-wrap:normal;}
+#wisconsin-game .aih-wd-readout small {display:block;white-space:normal;}
+#wisconsin-game .aih-wd-prob {height:.55rem;border:1px solid var(--line);background:var(--soft);border-radius:3px;overflow:hidden;}
+#wisconsin-game .aih-wd-prob i {height:100%;display:block;background:var(--accent);}
+#wisconsin-game .aih-wd-forecast {display:grid;gap:.25rem;margin:.5rem 0;min-width:0;}
+#wisconsin-game .aih-wd-forecast select {max-width:100%;min-width:0;min-height:44px;}
+@media(max-width:480px){#wisconsin-game .aih-wd-pair {grid-template-columns:1fr;}}
+
+/* Wisconsin compact successor: bring the question and its evidence above source details. */
+#wisconsin-game .aih-wd-source-label {margin:0 0 .35rem;font-size:.78rem;line-height:1.35;}
+#wisconsin-game .aih-progress-text {margin:.15rem 0 .65rem;}
+#wisconsin-game progress {height:.45rem;vertical-align:middle;}
+#wisconsin-game .aih-step-map {margin:.3rem 0 .55rem;}
+#wisconsin-game .aih-study-dossier {margin:.25rem 0;padding:.6rem;}
+#wisconsin-game .aih-study-dossier p {margin:.4rem 0;}
+#wisconsin-game .aih-investigation-detail {margin:.4rem 0;}
+@media(max-width:480px){#wisconsin-game .aih-wd-pair {gap:.4rem;} #wisconsin-game .aih-wd-readout {padding:.45rem;gap:.2rem;} #wisconsin-game .aih-brier-row {padding:.35rem;} #wisconsin-game .aih-brier-legend {gap:.4rem;}}
+#wisconsin-game .aih-wd-initial table {width:100%;min-width:0;table-layout:fixed;}
+#wisconsin-game .aih-wd-initial th,#wisconsin-game .aih-wd-initial td {min-width:0;padding:.3rem .2rem;}
+#wisconsin-game .aih-wd-initial th:first-child {width:44%;}
+#wisconsin-game .aih-wd-initial caption {white-space:normal;overflow-wrap:normal;}
+@media(max-width:480px){#wisconsin-game .aih-wd-initial th,#wisconsin-game .aih-wd-initial td {font-size:.84rem;line-height:1.35;}}
+
+/* Keep the focused Game stage below the sticky shell after keyboard navigation. */
+#wisconsin-game > h2 {scroll-margin-top:100px;}
+
+/* Synthetic development Game only: keyboard clearance and compact disclosures. */
+#development-game.aih-synthetic-investigation > h2 {scroll-margin-top:100px;}
+#development-game.aih-synthetic-investigation > details {min-width:0;margin-block:.6rem;}
+#development-game.aih-synthetic-investigation > details > summary {cursor:pointer;min-height:44px;display:list-item;padding-block:.5rem;}
+#development-game.aih-synthetic-investigation > textarea {display:block;width:100%;max-width:100%;min-height:100px;box-sizing:border-box;}
+#development-game.aih-synthetic-investigation .scroll {max-width:100%;}
+
+/* Keep synthetic Game numeric comparisons readable at narrow widths. */
+#development-game.aih-synthetic-investigation .scroll {min-width:0;width:100%;overflow-x:auto;}
+#development-game.aih-synthetic-investigation .scroll table {table-layout:auto;min-width:100%;width:100%;}
+#development-game.aih-synthetic-investigation .scroll :is(th,td,caption) {overflow-wrap:normal;word-break:normal;}
+#development-game.aih-synthetic-investigation .scroll .dg-number {white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(max-width:480px){#development-game.aih-synthetic-investigation .scroll :is(th,td) {padding:.3rem .2rem;}}
