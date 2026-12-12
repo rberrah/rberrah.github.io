@@ -1,4 +1,4 @@
-name: Pmetrics exact binary recovery probe
+name: Pmetrics official source recovery probe
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ permissions:
 jobs:
   scientific-pmetrics:
     runs-on: ubuntu-26.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     env:
       PMETRICS_VERSION: "3.2.6"
     steps:
@@ -34,39 +34,55 @@ jobs:
           git -C "$source_dir" checkout --detach FETCH_HEAD
           test "$(git -C "$source_dir" rev-parse HEAD)" = "$sha"
           echo "MIPD_ENGINE_DIR=$source_dir" >> "$GITHUB_ENV"
-      - name: Recover exact previously qualified Pmetrics binary
+      - name: Fetch official Pmetrics v3.2.6 immutable source
         shell: bash
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/Pmetrics_3.2.6.tar.gz"
-          sha=3c6d2e6ff6e1dab19e62dd87f63b31cee1253894dd83c18a6bfa2bda79233f78
-          url="https://lapkb.r-universe.dev/bin/linux/resolute-x86_64/4.6/src/contrib/Pmetrics_3.2.6.tar.gz?sha256=$sha&file=/Pmetrics_3.2.6.tar.gz"
-          curl --fail --location --silent --show-error --retry 2 --connect-timeout 30 --max-time 300 --output "$archive" "$url"
-          printf '%s  %s\n' "$sha" "$archive" | sha256sum --check -
-          export PMETRICS_ARCHIVE="$archive"
+          src="$RUNNER_TEMP/pmetrics-source"
+          git init "$src"
+          git -C "$src" remote add origin https://github.com/LAPKB/Pmetrics.git
+          git -C "$src" fetch --depth 1 origin 56132879ede7194972d19f8d20acc586e65a9352
+          git -C "$src" checkout --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = 56132879ede7194972d19f8d20acc586e65a9352
+          test "$(git -C "$src" hash-object DESCRIPTION)" = 46dceca42462571ac95929a719336f66eacc50f9
+          echo "PMETRICS_SOURCE=$src" >> "$GITHUB_ENV"
+      - name: Prepare official source dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
           Rscript - <<'RS'
-          stopifnot(as.character(getRversion()) == "4.6.1", R.version$arch == "x86_64")
-          f <- Sys.getenv("PMETRICS_ARCHIVE")
-          rv <- paste(R.version$major, strsplit(R.version$minor, "\\.")[[1]][1], sep=".")
-          options(timeout=600, repos=c(LAPKB=sprintf("https://lapkb.r-universe.dev/bin/linux/resolute-%s/%s",R.version$arch,rv),CRAN=Sys.getenv("RSPM",unset="https://cloud.r-project.org")))
-          entries <- untar(f,list=TRUE)
-          desc <- grep("^[^/]+/DESCRIPTION$",entries,value=TRUE)
-          stopifnot(length(desc)==1L)
-          dest <- tempfile(); dir.create(dest)
-          untar(f,files=desc,exdir=dest)
-          d <- read.dcf(file.path(dest,desc))
-          stopifnot(d[1,"Package"]=="Pmetrics",d[1,"Version"]==Sys.getenv("PMETRICS_VERSION"),"Built" %in% colnames(d))
-          cat("Verified binary metadata:",d[1,"Built"],"\n")
+          stopifnot(as.character(getRversion())=="4.6.1", R.version$arch=="x86_64")
+          d <- read.dcf(file.path(Sys.getenv("PMETRICS_SOURCE"),"DESCRIPTION"))
+          stopifnot(d[1,"Package"]=="Pmetrics",d[1,"Version"]==Sys.getenv("PMETRICS_VERSION"))
+          rv <- paste(R.version$major,strsplit(R.version$minor,"\\.")[[1]][1],sep=".")
+          options(timeout=600,repos=c(LAPKB=sprintf("https://lapkb.r-universe.dev/bin/linux/resolute-%s/%s",R.version$arch,rv),CRAN=Sys.getenv("RSPM",unset="https://cloud.r-project.org")))
           fields <- intersect(c("Depends","Imports","LinkingTo"),colnames(d))
           deps <- trimws(gsub("\\s*\\([^)]*\\)","",unlist(strsplit(paste(d[1,fields],collapse=","),","))))
           deps <- unique(c(setdiff(deps,c("R","",NA)),"mrgsolve","mapbayr","jsonlite"))
           missing <- setdiff(deps,rownames(installed.packages()))
           if(length(missing)) install.packages(missing)
           stopifnot(all(deps %in% rownames(installed.packages())))
-          install.packages(f,repos=NULL,type="source")
-          stopifnot(as.character(packageVersion("Pmetrics")) == Sys.getenv("PMETRICS_VERSION"))
-          library(Pmetrics)
           RS
+      - name: Build exact official source and retain dependency provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pmetrics-build-evidence"
+          evidence="$RUNNER_TEMP/pmetrics-build-evidence"
+          manifest="$PMETRICS_SOURCE/src/rust/Cargo.toml"
+          cargo generate-lockfile --manifest-path "$manifest"
+          cp "$PMETRICS_SOURCE/src/rust/Cargo.lock" "$evidence/Cargo.lock"
+          cargo fetch --locked --manifest-path "$manifest"
+          rustc --version > "$evidence/rustc.txt"
+          cargo --version > "$evidence/cargo.txt"
+          git -C "$PMETRICS_SOURCE" rev-parse HEAD > "$evidence/source-sha.txt"
+          # The upstream configure generates Makevars. Keep the upstream build
+          # unchanged; verify its resolved lockfile did not change.
+          NOT_CRAN=true R CMD INSTALL "$PMETRICS_SOURCE" 2>&1 | tee "$evidence/install.log"
+          cmp "$PMETRICS_SOURCE/src/rust/Cargo.lock" "$evidence/Cargo.lock"
+          Rscript -e 'stopifnot(as.character(packageVersion("Pmetrics"))==Sys.getenv("PMETRICS_VERSION")); library(Pmetrics); write.csv(as.data.frame(installed.packages()[,c("Package","Version","Built")]),file.path(Sys.getenv("RUNNER_TEMP"),"pmetrics-build-evidence","R-packages.csv"),row.names=FALSE); print(sessionInfo())'
       - name: Report native scientific versions
         run: Rscript -e 'cat("R version:", as.character(getRversion()), "\nPmetrics version:", as.character(packageVersion("Pmetrics")), "\n")'
       - name: Install Node dependencies
@@ -82,3 +98,10 @@ jobs:
       - name: Compare experimental NPOD runs
         continue-on-error: true
         run: npm run test:pmetrics-npod
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmetrics-source-build-provenance
+          path: ${{ runner.temp }}/pmetrics-build-evidence
+          if-no-files-found: warn
