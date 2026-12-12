@@ -1,0 +1,84 @@
+name: Pmetrics exact binary recovery probe
+on:
+  push:
+    branches:
+      - qual/pmetrics-pinned-recovery-20261212
+permissions:
+  contents: read
+jobs:
+  scientific-pmetrics:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    env:
+      PMETRICS_VERSION: "3.2.6"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6.1"
+          use-public-rspm: true
+      - name: Fetch standalone MIPD Engine from immutable source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(node -p "JSON.parse(require('fs').readFileSync('integration/mipd-release.json','utf8')).sha")"
+          source_dir="$RUNNER_TEMP/mipd-engine-source"
+          rm -rf "$source_dir"
+          git init "$source_dir"
+          git -C "$source_dir" remote add origin https://github.com/rberrah/MIPD-Engine.git
+          git -C "$source_dir" fetch --depth 1 origin "$sha"
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$sha"
+          echo "MIPD_ENGINE_DIR=$source_dir" >> "$GITHUB_ENV"
+      - name: Recover exact previously qualified Pmetrics binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/Pmetrics_3.2.6.tar.gz"
+          sha=3c6d2e6ff6e1dab19e62dd87f63b31cee1253894dd83c18a6bfa2bda79233f78
+          url="https://lapkb.r-universe.dev/bin/linux/resolute-x86_64/4.6/src/contrib/Pmetrics_3.2.6.tar.gz?sha256=$sha&file=/Pmetrics_3.2.6.tar.gz"
+          curl --fail --location --silent --show-error --retry 2 --connect-timeout 30 --max-time 300 --output "$archive" "$url"
+          printf '%s  %s\n' "$sha" "$archive" | sha256sum --check -
+          export PMETRICS_ARCHIVE="$archive"
+          Rscript - <<'RS'
+          stopifnot(as.character(getRversion()) == "4.6.1", R.version$arch == "x86_64")
+          f <- Sys.getenv("PMETRICS_ARCHIVE")
+          rv <- paste(R.version$major, strsplit(R.version$minor, "\\.")[[1]][1], sep=".")
+          options(timeout=600, repos=c(LAPKB=sprintf("https://lapkb.r-universe.dev/bin/linux/resolute-%s/%s",R.version$arch,rv),CRAN=Sys.getenv("RSPM",unset="https://cloud.r-project.org")))
+          entries <- untar(f,list=TRUE)
+          desc <- grep("^[^/]+/DESCRIPTION$",entries,value=TRUE)
+          stopifnot(length(desc)==1L)
+          dest <- tempfile(); dir.create(dest)
+          untar(f,files=desc,exdir=dest)
+          d <- read.dcf(file.path(dest,desc))
+          stopifnot(d[1,"Package"]=="Pmetrics",d[1,"Version"]==Sys.getenv("PMETRICS_VERSION"),"Built" %in% colnames(d))
+          cat("Verified binary metadata:",d[1,"Built"],"\n")
+          fields <- intersect(c("Depends","Imports","LinkingTo"),colnames(d))
+          deps <- trimws(gsub("\\s*\\([^)]*\\)","",unlist(strsplit(paste(d[1,fields],collapse=","),","))))
+          deps <- unique(c(setdiff(deps,c("R","",NA)),"mrgsolve","mapbayr","jsonlite"))
+          missing <- setdiff(deps,rownames(installed.packages()))
+          if(length(missing)) install.packages(missing)
+          stopifnot(all(deps %in% rownames(installed.packages())))
+          install.packages(f,repos=NULL,type="source")
+          stopifnot(as.character(packageVersion("Pmetrics")) == Sys.getenv("PMETRICS_VERSION"))
+          library(Pmetrics)
+          RS
+      - name: Report native scientific versions
+        run: Rscript -e 'cat("R version:", as.character(getRversion()), "\nPmetrics version:", as.character(packageVersion("Pmetrics")), "\n")'
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Materialize MIPD browser snapshot from immutable source
+        run: npm run mipd:materialize
+      - name: Compile and simulate native Pmetrics structures
+        run: npm run test:pmetrics-native
+      - name: Test Pmetrics TDM backend
+        run: npm run tdm:test-pmetrics
+      - name: Reproduce the official Pmetrics example
+        run: npm run test:pmetrics-official
+      - name: Compare experimental NPOD runs
+        continue-on-error: true
+        run: npm run test:pmetrics-npod
