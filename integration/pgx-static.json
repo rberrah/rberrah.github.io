@@ -2,7 +2,7 @@
   "actionability.mjs": "cfc1661492d7818a85d07a99836597499659933a164fcd0d1ee72d9a86086650",
   "actualites/index.html": "25ef497af5fb5b56d4839f298b737ab41327c276c3fa39e0a86f3729f7435a77",
   "app.mjs": "bc1bfd10aa1310a3f076b6e7f798f26ebed282462197924bc055d763eb50570c",
-  "case-game.mjs": "6f4f44a13ffc8057768b369f2282993630be2bf949eac04a25aa2543059036d7",
+  "case-game.mjs": "52c553baa4daa2a656c200cfba7b70058ba4050d13e6e6813c9ee9493b382a79",
   "chapitres/actionnabilite/index.html": "c57a5d14aaa57971f4670346a6b2688ee75547745dc967e3d03486cecf191522",
   "chapitres/consensus-professionnels/index.html": "3cf7e0cf151336919a4fa76dd8f9e172e51f4b351b9b1a8ec2fa35cead4f55b4",
   "chapitres/genetique-transmission/index.html": "01df6144da7c2e1df8d72aaf36c0c15acfd78625516eecde128bea290d17c85c",
@@ -38,7 +38,7 @@
   "phenotype.mjs": "bcda01332f3c9ecda32f218d6d7f0894473c5012f46957a5e3b21bac86954db9",
   "references/index.html": "6dc3233e89674c2d1216f617a2e39af0dde5f9c8e711c8bd0cb329326a8356e1",
   "sequencing.mjs": "d51e2e31ed00886f3e76abcf656868c386c726bfe0bff1ab157c8170671a8973",
-  "style.css": "b447f9427d3abd06a83cf62fa6a348d5d861af33e0f984b3ae2cc1b0af70c78e",
+  "style.css": "82c3e33e109ff6eac6fd49003d63405581e8ed002ef93ae053e7d0f771237238",
   "tissue-transport.mjs": "e948ebe50e3da3d809e42480f2a0c924f2969284f1c298fe12eb1023329ad842",
   "transport.mjs": "16636bc628f8622ed781689df312f6af943f561401e7a69a2239246d3d8af5d3",
   "vendor/contract.mjs": "c5a8497d66e037e961b7f083fc5fecad12f225c44401d02a7a83ab12389d7cb1",
@@ -48,5 +48,5 @@
   "vendor/visual-pmx.css": "46ea80b4af04c08ba069774045c63bd0fe42efb4398cbd3c7e77684ba29a7606",
   "vendor/visual.css": "159215294c607d1c6806fa91d286e029281c4bea77488679636a5f5886b63287",
   "workshop-core.mjs": "f30253fbbc2988869abed668e370fbb8f38ad8ac1e43c79331939e494cbe2f10",
-  "workshop-ui.mjs": "64ebaf46495683099215e8ce0805c77d8dc5496c1fda3d48e76d7d68346c1ef5"
+  "workshop-ui.mjs": "3539007665a337db7f55e3d9d36e170a93ab377bffe05fdc26982718bba58a56"
 }

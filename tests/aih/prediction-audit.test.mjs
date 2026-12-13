@@ -17,3 +17,22 @@ const constant=evaluatePredictions(parsePredictions('y,p\n0,.2\n1,.2'));
 assert.equal(constant.cal.status,'constant');assert.equal(constant.cal.slope,null);
 assert.equal(evaluatePredictions(parsePredictions('y,p\n0,.1\n0,.2')).cal.status,'one-class');
 const r=evaluatePredictions(d);assert.equal(r.reliability.length,10);assert.equal(r.reliability.reduce((s,b)=>s+b.n,0),4);assert.ok(r.reliability.filter(b=>!b.n).every(b=>b.y===null&&b.ci===null));
+
+import {auditInterpretation} from '../../portal/aih/src/prediction-audit.mjs';
+const a0=evaluatePredictions(parsePredictions('y,p\n0,.1\n0,.2'),.5);
+assert.equal(a0.roc.length,0);
+for(const lang of ['fr','en']){
+ const text=auditInterpretation(a0,lang).join(' ');
+ assert.match(text,lang==='fr'?/ROC et AUROC indéfinies/:/ROC and AUROC undefined/);
+ assert.match(text,lang==='fr'?/aucun événement observé/:/no observed events/);
+ assert.match(text,lang==='fr'?/aucun résultat prédit positif/:/no predicted positives/);
+ const under=auditInterpretation(evaluatePredictions({y:[0,1],p:[.1,.2],ref:null}),lang).join(' ');
+ assert.match(under,lang==='fr'?/sous-estimation/:/underestimation/);
+ const equal=auditInterpretation(evaluatePredictions({y:[0,1],p:[.5,.5],ref:[.5,.5]}),lang).join(' ');
+ assert.match(equal,lang==='fr'?/pas une preuve d’équivalence/:/not evidence of equivalence/);
+ const better=auditInterpretation(evaluatePredictions({y:[0,1,0,1],p:[.1,.9,.1,.9],ref:[.5,.5,.5,.5]}),lang).join(' ');
+ assert.match(better,lang==='fr'?/en faveur du modèle/:/favor the model/);
+ const worse=auditInterpretation(evaluatePredictions({y:[0,1,0,1],p:[.9,.1,.9,.1],ref:[.5,.5,.5,.5]}),lang).join(' ');
+ assert.match(worse,lang==='fr'?/en faveur du comparateur/:/favor the comparator/);
+}
+console.log('Prediction audit: original numeric/edge fixtures plus 12 bilingual interpretation assertions passed');
