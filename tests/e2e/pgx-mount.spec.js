@@ -501,3 +501,22 @@ for(const lang of ['fr','en'])for(const width of [320,1440])test('PGx case-speci
  await page.locator('#case-next').click();await check('prepareVerdict','universal','bénéfice individuel','individual or universal benefit');await check('prepareVerdict','mechanism','activité enzymatique mesurée','measured enzyme activity');await check('prepareVerdict','context','contexte étudié','studied context');await expect(page.locator('#case-next')).toBeEnabled();
  await page.screenshot({path:testInfo.outputPath('prepare-feedback.png'),animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
+
+// Regression for actual live desktop label-content-name-mismatch in all three dossiers.
+for(const dossier of ['mechanistic','phenotype','prepare'])for(const [lang,width] of [['fr',1440],['en',390]])test('PGx accessible stage map '+dossier+' '+lang+' '+width,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});await direct(page,base+'game/?lang='+lang+'#case-'+dossier);await page.locator('#case-reset').click();
+ const map=page.locator('.pgx-sidebar nav'),steps=map.locator('[data-case-step]');
+ async function verifyMap(){
+  await expect(steps).toHaveCount(7);
+  expect(await steps.evaluateAll(nodes=>nodes.every(node=>{
+   const visible=[...node.querySelectorAll('span')].filter(s=>getComputedStyle(s).display!=='none').map(s=>s.textContent.trim()).join(' ');
+   return node.getAttribute('aria-label')?.startsWith(visible);
+  }))).toBe(true);
+  expect((await new AxeBuilder({page}).include('.pgx-sidebar nav').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze()).violations).toEqual([]);
+ }
+ await verifyMap();
+ if(dossier==='mechanistic'){await page.locator('#case-buildA').selectOption('1');await page.locator('#case-buildB').selectOption('2');}
+ await page.locator('#case-next').click();await expect(steps.nth(1)).toHaveAttribute('aria-current','step');
+ await expect(steps.first()).toHaveAttribute('aria-label',lang==='fr'?/Étape validée 1$/:/Completed stage 1$/);
+ await verifyMap();await page.screenshot({path:testInfo.outputPath('accessible-stage-map.png'),animations:'disabled'});
+});
