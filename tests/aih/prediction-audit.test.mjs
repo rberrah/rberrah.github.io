@@ -18,7 +18,7 @@ assert.equal(constant.cal.status,'constant');assert.equal(constant.cal.slope,nul
 assert.equal(evaluatePredictions(parsePredictions('y,p\n0,.1\n0,.2')).cal.status,'one-class');
 const r=evaluatePredictions(d);assert.equal(r.reliability.length,10);assert.equal(r.reliability.reduce((s,b)=>s+b.n,0),4);assert.ok(r.reliability.filter(b=>!b.n).every(b=>b.y===null&&b.ci===null));
 
-import {auditInterpretation} from '../../portal/aih/src/prediction-audit.mjs';
+import {auditInterpretation,makeAuditReport} from '../../portal/aih/src/prediction-audit.mjs';
 const a0=evaluatePredictions(parsePredictions('y,p\n0,.1\n0,.2'),.5);
 assert.equal(a0.roc.length,0);
 for(const lang of ['fr','en']){
@@ -36,3 +36,23 @@ for(const lang of ['fr','en']){
  assert.match(worse,lang==='fr'?/en faveur du comparateur/:/favor the comparator/);
 }
 console.log('Prediction audit: original numeric/edge fixtures plus 12 bilingual interpretation assertions passed');
+
+// Export contracts: original aggregate values, assumptions and conditional inference.
+for(const lang of ['fr','en'])for(const result of [r,a0]){
+ const report=makeAuditReport(result,.3,lang);
+ const {schema,metadata,...aggregate}=report;
+ const {roc,...oldAggregate}=result;
+ assert.deepEqual(aggregate,{threshold:.3,...oldAggregate});
+ assert.equal(schema,'aih-prediction-audit.v1');
+ assert.equal(metadata.language,lang);
+ assert.equal(metadata.clinicalUse,false);assert.equal(metadata.rawRowsIncluded,false);
+ assert.equal(metadata.inputProvenance,'not_verified');
+ assert.equal(metadata.classificationRule,'p >= threshold');
+ assert.equal(metadata.calibrationBins,10);
+ assert.deepEqual(metadata.interpretation,auditInterpretation(result,lang));
+ assert.deepEqual(metadata.pairedBootstrap,result.delta?{draws:500,seed:721,interval:'conditional percentile 95%',contrast:'Brier(model) - Brier(reference)',unit:'independent row'}:null);
+ assert.equal(Object.hasOwn(report,'roc'),false);
+ for(const field of ['y','p','raw','ref'])assert.equal(Object.hasOwn(report,field),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(report)),report);
+}
+console.log('Aggregate audit export contract passed in both languages and paired/unpaired cases');
