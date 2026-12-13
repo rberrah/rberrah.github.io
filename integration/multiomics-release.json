@@ -1,7 +1,7 @@
 {
   "schema": "multiomics-site-source.v1",
   "repository": "rberrah/MultiOmics",
-  "sha": "6386ea0d7666fe0f690e1d74947d654ed4c5efaa",
+  "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
   "basePath": "",
   "legacyBasePath": "/pharmacometrie",
   "canonicalPath": "/multiomics/",
@@ -17,5 +17,118 @@
     "Research v1 freeze gate",
     "MultiOmics survival native-R qualification",
     "MultiOmics 1.1 release integrity"
-  ]
+  ],
+  "workflowEvidence": {
+    "MultiOmics standalone software qualification": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "Public Airway native-R replay and R Markdown": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "Multi-omics real public Nutrimouse DIABLO biological validation": {
+      "sha": "6386ea0d7666fe0f690e1d74947d654ed4c5efaa",
+      "event": "push",
+      "scope": "allowlisted_diff",
+      "allowedChangedFiles": [
+        ".github/workflows/standalone-ci.yml",
+        "docs/multiomics/AIRWAY_CASE_GAME.md",
+        "docs/multiomics/NUTRIMOUSE_CASE_GAME.md",
+        "scripts/test_airway_case.mjs",
+        "scripts/test_nutrimouse_case.mjs",
+        "src/lib/components/AirwayCaseJourney.svelte",
+        "src/lib/components/NutrimouseCaseJourney.svelte",
+        "src/lib/components/NutrimouseIntegrationGame.svelte",
+        "src/lib/multiomics/airway-case.js",
+        "src/lib/multiomics/nutrimouse-case.js",
+        "src/lib/multiomics/nutrimouse-integration.js",
+        "tests/e2e/mo-game.spec.js"
+      ]
+    },
+    "Multi-omics real Nutrimouse MOFA2 factor and experimental-effect audit": {
+      "sha": "6386ea0d7666fe0f690e1d74947d654ed4c5efaa",
+      "event": "push",
+      "scope": "allowlisted_diff",
+      "allowedChangedFiles": [
+        ".github/workflows/standalone-ci.yml",
+        "docs/multiomics/AIRWAY_CASE_GAME.md",
+        "docs/multiomics/NUTRIMOUSE_CASE_GAME.md",
+        "scripts/test_airway_case.mjs",
+        "scripts/test_nutrimouse_case.mjs",
+        "src/lib/components/AirwayCaseJourney.svelte",
+        "src/lib/components/NutrimouseCaseJourney.svelte",
+        "src/lib/components/NutrimouseIntegrationGame.svelte",
+        "src/lib/multiomics/airway-case.js",
+        "src/lib/multiomics/nutrimouse-case.js",
+        "src/lib/multiomics/nutrimouse-integration.js",
+        "tests/e2e/mo-game.spec.js"
+      ]
+    },
+    "Frozen R reference — calibration and negative-control qualification": {
+      "sha": "6386ea0d7666fe0f690e1d74947d654ed4c5efaa",
+      "event": "push",
+      "scope": "allowlisted_diff",
+      "allowedChangedFiles": [
+        ".github/workflows/standalone-ci.yml",
+        "docs/multiomics/AIRWAY_CASE_GAME.md",
+        "docs/multiomics/NUTRIMOUSE_CASE_GAME.md",
+        "scripts/test_airway_case.mjs",
+        "scripts/test_nutrimouse_case.mjs",
+        "src/lib/components/AirwayCaseJourney.svelte",
+        "src/lib/components/NutrimouseCaseJourney.svelte",
+        "src/lib/components/NutrimouseIntegrationGame.svelte",
+        "src/lib/multiomics/airway-case.js",
+        "src/lib/multiomics/nutrimouse-case.js",
+        "src/lib/multiomics/nutrimouse-integration.js",
+        "tests/e2e/mo-game.spec.js"
+      ]
+    },
+    "MultiOmics fixed-URL integration artifact": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "Omics2PK consumer contract - native MultiOmics synthetic ZIP": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "Independent external GEO GSE22871 source qualification": {
+      "sha": "6386ea0d7666fe0f690e1d74947d654ed4c5efaa",
+      "event": "push",
+      "scope": "allowlisted_diff",
+      "allowedChangedFiles": [
+        ".github/workflows/standalone-ci.yml",
+        "docs/multiomics/AIRWAY_CASE_GAME.md",
+        "docs/multiomics/NUTRIMOUSE_CASE_GAME.md",
+        "scripts/test_airway_case.mjs",
+        "scripts/test_nutrimouse_case.mjs",
+        "src/lib/components/AirwayCaseJourney.svelte",
+        "src/lib/components/NutrimouseCaseJourney.svelte",
+        "src/lib/components/NutrimouseIntegrationGame.svelte",
+        "src/lib/multiomics/airway-case.js",
+        "src/lib/multiomics/nutrimouse-case.js",
+        "src/lib/multiomics/nutrimouse-integration.js",
+        "tests/e2e/mo-game.spec.js"
+      ]
+    },
+    "Research v1 freeze gate": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "MultiOmics survival native-R qualification": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    },
+    "MultiOmics 1.1 release integrity": {
+      "sha": "2c592d2dcc2c9c6b67ce8168ade9cfbf1a3c098d",
+      "event": "pull_request",
+      "tree": "1adeb7ba7dbdf138896d3cd7e8a8c4efa2e26588"
+    }
+  }
 }
