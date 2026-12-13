@@ -117,7 +117,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: omics-mounted-browser-evidence
-          path: test-results/multiomics-assembled-mount*/**/*.png
+          path: |
+            test-results/multiomics-assembled-mount*/**/*.png
+            test-results/airway-pilot/**/*.png
+            test-results/nutrimouse-pilot/**/*.png
           if-no-files-found: error
           retention-days: 14
       - name: Test assembled portal in browser
