@@ -90,3 +90,27 @@ test('native range targets on PD and FIH have 24px minimum height',async({page})
     expect((await range.boundingBox())?.height).toBeGreaterThanOrEqual(24);
   }
 });
+
+// The green used for a PD curve is not necessarily readable as small text.
+for (const slug of ['pd-tolerance', 'pd-survival']) {
+  for (const theme of ['light', 'dark']) {
+    test(`PD numeric readout contrast: ${slug}, ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto(`/chapitres/${slug}/?lang=en`);
+      const values = page.locator('.viz-panel label.s strong');
+      await expect(values.first()).toBeVisible();
+      await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+      await expect.poll(() => values.evaluateAll(elements => elements.every(el => {
+        const style = getComputedStyle(el);
+        const hex = style.getPropertyValue('--accent-pd').trim();
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+        const channels = hex.slice(1).match(/../g).map(x => parseInt(x, 16));
+        return style.color === `rgb(${channels.join(', ')})`;
+      }))).toBe(true);
+      const result = await new AxeBuilder({ page })
+        .include('.viz-panel label.s strong').withRules(['color-contrast']).analyze();
+      expect(result.violations).toEqual([]);
+    });
+  }
+}

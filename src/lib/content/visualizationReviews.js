@@ -129,7 +129,7 @@ export const visualizationReviews = {
     "reviewed_hash": "2dcbdf9defea24a03ae4dff676a70a0b3d334a1b34df746286525018cda2c770"
   },
   "44_Survival": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-10",
     "review_type": "author",
     "reviewed_hash": "6bf63a85876af111e7b70ab2ea7957330817e622db40be1249aa9094dc79c4bd"
@@ -165,7 +165,7 @@ export const visualizationReviews = {
     "reviewed_hash": "b05b68c96ed307ca46bf29cf8a76402ea432f2e72865a3d92a9f964591a8aaaa"
   },
   "57_Tolerance": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-10",
     "review_type": "author",
     "reviewed_hash": "40ab35d602df303dfb525a1f7b782dfa849b3e24c485245f2e437ae1565a796c"
