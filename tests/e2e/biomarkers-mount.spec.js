@@ -323,3 +323,25 @@ for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('
  await ready(page,'outils/decision/',lang);const reading=page.locator('#dca-interpretation');await expect(reading).toContainText(lang==='fr'?'bénéfice net théorique maximal':'highest theoretical net benefit');await page.locator('#dca-threshold').fill('40');await expect(reading).toContainText('40 %');await page.locator('#dca-noextra').click();await expect(reading).toContainText(lang==='fr'?'0,00':'0.00');await expect(reading).toContainText(lang==='fr'?'aucune intervention réelle':'does not recommend any real intervention');await reading.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-readout.png'),animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2);
 });
+
+// The interpretation ranks the same two-decimal values visible in the table.
+for(const [lang,width] of [['fr',320],['en',390]])test('Bm displayed net-benefit ranking '+lang,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await ready(page,'outils/decision/',lang);
+ const summary=page.locator('#dca-interpretation'),rows=page.locator('#dca-table tr');
+ await page.locator('#dca-reset').click();
+ async function verify(){
+  await expect(rows).toHaveCount(4);
+  const table=await rows.evaluateAll(rr=>rr.map(r=>({name:r.querySelector('th').textContent.trim(),nb:Number(r.lastElementChild.textContent.replace(',','.'))})));
+  expect(table.every(x=>Number.isFinite(x.nb))).toBe(true);
+  const max=Math.max(...table.map(x=>x.nb));
+  const leaders=table.filter(x=>x.nb===max).map(x=>x.name).join(' / ');
+  await expect(summary).toContainText( leaders+'.');
+ }
+ await verify();
+ for(const [k,v] of [['prevalence','10'],['threshold','36'],['base','0'],['extra','0'],['offset','-3']])await page.locator('#dca-'+k).fill(v);
+ await expect(rows.nth(2).locator('td').last()).toHaveText(lang==='fr'?'-40,63':'-40.63');
+ await verify();
+ await page.locator('#dca-threshold').fill('20');await verify();
+ await page.locator('#dca-shift').click();await verify();
+ await summary.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('displayed-net-benefit.png'),animations:'disabled'});
+});
