@@ -51,7 +51,7 @@
   "src/mechanism-identifiability.mjs": "735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf",
   "src/mirror-config.mjs": "68b1dcf99460a97c26fb74f9da7077f62d8b90252da5de3ddbff0cd7a89ad76a",
   "src/mirror-local.css": "6bec2e5d1454e2f9a9640dfbd124d77fbdf82d1e5cc426e3e4809ad313f49218",
-  "src/mirror-routes.mjs": "c17abc8ea98e085787210f732f505d1cb212162309647842f093d9cf46e93020",
+  "src/mirror-routes.mjs": "c3d2086109dc7e55e6e585d177d1f06e737c5047c3db54e204141810203fb50d",
   "src/mirror-runtime.mjs": "133c9d5b8ac821af4db701d2591d1fda34c20cc33c902d920655da140f38fe7f",
   "src/navigation.mjs": "bd2d041625b15e97d2db78190afd707b7daae491249d8efcfe263ce8617d3ca5",
   "src/progress.mjs": "01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422",
