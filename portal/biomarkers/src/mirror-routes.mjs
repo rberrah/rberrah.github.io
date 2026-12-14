@@ -115,4 +115,4 @@ export const anchors={
   "lesson-M08": "chapitres/m08/"
 };
 export const routes=["","game/","chapitres/","exercices/","laboratoires/","outils/","outils/matrice/","outils/roc/","outils/accord/","outils/decision/","actualites/","references/","chapitres/m01/","chapitres/m02/","chapitres/m03/","chapitres/m04/","chapitres/m05/","chapitres/m06/","chapitres/m07/","chapitres/m08/","chapitres/m09/","game/troponine/"];
-export function routeFor(id){return Object.hasOwn(anchors,id)?anchors[id]:(/^(threshold|prevalence|separation|sd0|sd1)(-value)?$|^metric-/.test(id)?"laboratoires/":/^bm-count-/.test(id)?"outils/matrice/":/^bm-ex-/.test(id)?"exercices/":/^(agr-|int-|lng-|sig-)/.test(id)?"laboratoires/":/^dca-game-/.test(id)?"exercices/":/^dca-/.test(id)?"laboratoires/":null)}
+export function routeFor(id){return Object.hasOwn(anchors,id)?anchors[id]:(/^(threshold|prevalence|separation|sd0|sd1)(-value)?$|^metric-/.test(id)?"laboratoires/":/^bm-count-/.test(id)?"outils/matrice/":/^bm-ex-/.test(id)?"exercices/":/^(agr-|int-|lng-|sig-)/.test(id)?"laboratoires/":/^dca-(game-|q-[0-2]$|practice-reset$)/.test(id)?"exercices/":/^dca-/.test(id)?"laboratoires/":null)}
