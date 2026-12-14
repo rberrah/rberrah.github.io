@@ -516,6 +516,7 @@ for(const dossier of ['mechanistic','phenotype','prepare'])for(const [lang,width
  }
  await verifyMap();
  if(dossier==='mechanistic'){await page.locator('#case-buildA').selectOption('1');await page.locator('#case-buildB').selectOption('2');}
+ if(dossier==='phenotype'){await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-method').selectOption('joint');}
  await page.locator('#case-next').click();await expect(steps.nth(1)).toHaveAttribute('aria-current','step');
  await expect(steps.first()).toHaveAttribute('aria-label',lang==='fr'?/Étape validée 1$/:/Completed stage 1$/);
  await verifyMap();await page.screenshot({path:testInfo.outputPath('accessible-stage-map.png'),animations:'disabled'});
@@ -535,4 +536,14 @@ for(const [id,slug,key,tool,practice] of [["F01","genetique-transmission",1,"too
 });
 test('PGx F08 staged independent probe calculation and conclusion',async({page},info)=>{
  for(const lang of ['fr','en'])for(const width of [320,1440]){await page.setViewportSize({width,height:900});await direct(page,base+'exercices/?lang='+lang+'#phenotype-practice');await page.locator('#phen-practice-reset').click();await expect(page.locator('#phen-practice-probe')).toBeHidden();await page.locator('[data-phen-a="0"]').click();await expect(page.locator('#phen-practice-probe')).toBeHidden();await page.locator('[data-phen-a="1"]').click();await expect(page.locator('#phen-practice-probe')).toBeVisible();await page.locator('[data-phen-probe="0"]').click();await expect(page.locator('#phen-practice-limit')).toBeHidden();await expect(page.locator('#phen-probe-feedback')).toContainText(lang==='fr'?'autre équation':'different clearance');await page.locator('[data-phen-probe="1"]').click();await expect(page.locator('#phen-practice-limit')).toBeVisible();await page.locator('[data-phen-limit="0"]').click();await expect(page.locator('#phen-practice-progress')).toContainText('2/3');await page.locator('[data-phen-limit="1"]').click();await expect(page.locator('#phen-practice-progress')).toContainText('3/3');await page.locator('#phenotype-practice').screenshot({path:info.outputPath('phenotype-practice-'+lang+'-'+width+'.png')});await page.locator('#phen-practice-reset').click();await expect(page.locator('#phen-practice-progress')).toContainText('0/3');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);}
+});
+
+
+test('PGx explicit analysis choices persist, including the primary PREPARE population',async({page})=>{
+ await direct(page,base+'game/?lang=en#case-prepare');await page.locator('#case-reset').click();await page.locator('#case-next').click();
+ await expect(page.locator('#case-pop')).toHaveValue('pending');await expect(page.locator('#case-next')).toBeDisabled();
+ await page.locator('#case-pop').selectOption('actionable');await expect(page.locator('#case-next')).toBeEnabled();await page.reload();await ready(page);
+ await expect(page.locator('#case-pop')).toHaveValue('actionable');await expect(page.locator('#case-next')).toBeEnabled();await page.locator('#case-next').click();
+ await page.locator('#case-preparePrediction').selectOption('lower');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('152 / 725');
+ await page.locator('#case-reset').click();await page.locator('#case-next').click();await expect(page.locator('#case-pop')).toHaveValue('pending');await expect(page.locator('#case-next')).toBeDisabled();
 });
