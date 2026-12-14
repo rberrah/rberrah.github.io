@@ -569,6 +569,14 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   const [download]=await Promise.all([page.waitForEvent('download'),root.locator('#audit-export').click()]);
   const json=JSON.parse(readFileSync(await download.path(),'utf8'));
   expect(json.m.auc).toBe(.75);expect(json.m.brier).toBeCloseTo(.2,12);
+  expect(json.schema).toBe('aih-prediction-audit.v1');
+  expect(json.metadata.language).toBe(lang==='fr'?'en':'fr');
+  expect(json.metadata.inputProvenance).toBe('not_verified');
+  expect(json.metadata.clinicalUse).toBe(false);expect(json.metadata.rawRowsIncluded).toBe(false);
+  expect(json.metadata.pairedBootstrap).toMatchObject({draws:500,seed:721,unit:'independent row'});
+  expect(json.metadata.interpretation.join(' ')).toContain(lang==='fr'?'not evidence of equivalence':'pas une preuve d’équivalence');
+  expect(json).not.toHaveProperty('y');expect(json).not.toHaveProperty('p');expect(json).not.toHaveProperty('roc');
+  await expect(root.getByTestId('audit-export-scope')).toContainText(lang==='fr'?'without individual rows':'sans lignes individuelles');
   await root.locator('#audit-clear').click();await expect(report).toBeEmpty();
   expect(errors).toEqual([]);
  });
