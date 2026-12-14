@@ -308,3 +308,18 @@ test('Bm local paired assay import requires explicit original units and preserve
  const pending=page.waitForEvent('download');await exp.click();const dl=await pending;const r=JSON.parse(readFileSync(await dl.path(),'utf8'));expect(r.originalFileUnit).toBe('mg/dL');
  await page.locator('[data-pair-clear]').click();await expect(exp).toBeDisabled();await expectNoOverflow(page);
 });
+
+// Choice-specific reasoning and decision interpretation on the actual mounted pages.
+for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('Bm decision practice and readout '+lang+' '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await ready(page,'exercices/',lang);await focusPanel(page,'practice');
+ const practice=page.locator('#dca-practice'),correct=[1,0,2];await expect(practice.locator('[data-dca-answer]')).toHaveCount(9);
+ for(let i=0;i<3;i++){
+  const feedback=practice.locator('[data-dca-feedback="'+i+'"]');await expect(feedback).toBeHidden();const rationales=[];
+  for(let j=0;j<3;j++){const button=practice.locator('[data-dca-answer="'+i+':'+j+'"]');await button.click();await expect(button).toHaveAttribute('aria-pressed','true');await expect(feedback).toBeVisible();await expect(feedback).toHaveAttribute('data-state',j===correct[i]?'correct':'retry');rationales.push(await feedback.innerText());}
+  expect(new Set(rationales).size).toBe(3);await feedback.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-practice-'+i+'.png'),animations:'disabled'});
+ }
+ await practice.locator('#dca-practice-reset').click();await expect(practice.locator('[aria-pressed=true]')).toHaveCount(0);await expect(practice.locator('[data-dca-feedback]:visible')).toHaveCount(0);await expect(practice.locator('[data-dca-answer]').first()).toBeFocused();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2);
+ await ready(page,'outils/decision/',lang);const reading=page.locator('#dca-interpretation');await expect(reading).toContainText(lang==='fr'?'bénéfice net théorique maximal':'highest theoretical net benefit');await page.locator('#dca-threshold').fill('40');await expect(reading).toContainText('40 %');await page.locator('#dca-noextra').click();await expect(reading).toContainText(lang==='fr'?'0,00':'0.00');await expect(reading).toContainText(lang==='fr'?'aucune intervention réelle':'does not recommend any real intervention');await reading.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-readout.png'),animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2);
+});
