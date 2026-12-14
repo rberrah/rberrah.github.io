@@ -240,6 +240,8 @@ async function wdThreshold(page,threshold,testInfo){
  await wdNext(page,testInfo,'05-threshold');await expect(q('threshold')).toHaveCount(0);await expect(q('next')).toBeDisabled();
  await q('thresholdPrediction').selectOption('less');await expect(q('next')).toBeDisabled();
  await q('threshold-run').click();
+ await expect(q('next')).toBeDisabled();
+ await expect(page.locator('#wisconsin-game')).toContainText(/Votre hypothèse prévoyait moins de FN|Your hypothesis predicted fewer FN/);
  const alternative=threshold==='0.7'?'0.3':'0.7';
  await q('threshold').selectOption(alternative);await q('threshold-run').click();
  await q('threshold').selectOption(threshold);await q('threshold-run').click();
@@ -569,6 +571,14 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   const [download]=await Promise.all([page.waitForEvent('download'),root.locator('#audit-export').click()]);
   const json=JSON.parse(readFileSync(await download.path(),'utf8'));
   expect(json.m.auc).toBe(.75);expect(json.m.brier).toBeCloseTo(.2,12);
+  expect(json.schema).toBe('aih-prediction-audit.v1');
+  expect(json.metadata.language).toBe(lang==='fr'?'en':'fr');
+  expect(json.metadata.inputProvenance).toBe('not_verified');
+  expect(json.metadata.clinicalUse).toBe(false);expect(json.metadata.rawRowsIncluded).toBe(false);
+  expect(json.metadata.pairedBootstrap).toMatchObject({draws:500,seed:721,unit:'independent row'});
+  expect(json.metadata.interpretation.join(' ')).toContain(lang==='fr'?'not evidence of equivalence':'pas une preuve d’équivalence');
+  expect(json).not.toHaveProperty('y');expect(json).not.toHaveProperty('p');expect(json).not.toHaveProperty('roc');
+  await expect(root.getByTestId('audit-export-scope')).toContainText(lang==='fr'?'without individual rows':'sans lignes individuelles');
   await root.locator('#audit-clear').click();await expect(report).toBeEmpty();
   expect(errors).toEqual([]);
  });
