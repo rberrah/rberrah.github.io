@@ -103,7 +103,7 @@ for(const route of routes) test('PGx mirror route: '+(route||'home')+' FR/EN, th
       await page.locator('#chapter-search').fill('');
       await expect(page.locator('#mirror-courses .mirror-card')).toHaveCount(9);
     }else if(route.startsWith('chapitres/')){
-      await expect(page.locator('.mirror-course-actions a')).toHaveCount(3);await expect(page.locator('.mirror-course-actions a').first()).toHaveAttribute('href',/#case-/);
+      await expect(page.locator('.mirror-course-actions a')).toHaveCount(4);await expect(page.locator('.mirror-course-actions a').first()).toHaveAttribute('href',/#case-/);
     }
     const other=lang==='fr'?'en':'fr';await setLang(page,other);
     await page.reload();await ready(page);
@@ -249,7 +249,7 @@ test('PGx connected PREPARE: aggregate population and estimand carry forward; de
 test('PGx curriculum: seven-level mechanism, matched activity counterexamples and quantitative exercise',async({page})=>{
  for(const lang of ['fr','en']){
   await page.setViewportSize({width:390,height:900});await direct(page,base+'chapitres/omiques-fonction/?lang='+lang);
-  await expect(page.locator('.pgx-course-plan')).toBeVisible();await expect(page.locator('#omics-pgx-course .pgx-chain-node')).toHaveCount(7);
+  await expect(page.locator('.pgx-course-plan:not([data-course-checkpoint])')).toBeVisible();await expect(page.locator('#omics-pgx-course .pgx-chain-node')).toHaveCount(7);
   await direct(page,base+'laboratoires/?lang='+lang+'#omics-pgx-lab');
   await expect(page.locator('#omx-chain-output .pgx-chain-node')).toHaveCount(7);
   for(const k of ['expression','abundance','catalytic','inhibition','discordance']){
@@ -519,4 +519,20 @@ for(const dossier of ['mechanistic','phenotype','prepare'])for(const [lang,width
  await page.locator('#case-next').click();await expect(steps.nth(1)).toHaveAttribute('aria-current','step');
  await expect(steps.first()).toHaveAttribute('aria-label',lang==='fr'?/Étape validée 1$/:/Completed stage 1$/);
  await verifyMap();await page.screenshot({path:testInfo.outputPath('accessible-stage-map.png'),animations:'disabled'});
+});
+
+// All nine applied course checkpoints on the current mounted portal.
+for(const [id,slug,key,tool,practice] of [["F01","genetique-transmission",1,"tool-allele","inheritance-practice"],["F02","methodes-controle-qualite",2,"geneva-single","foundations-practice"],["F03","omiques-fonction",0,"tool-allele","omics-pgx-practice"],["F04","pharmacogenes-transporteurs",1,"tool-allele","gene-practice"],["F05","phenoconversion-pk",2,"tool-modifiers","induction-practice"],["F06","consensus-professionnels",0,"tool-resources","consensus-practice"],["F09","actionnabilite",2,"tool-resources","action-practice"],["F07","passeport-pgx",1,"geneva-inflammation","passport-practice"],["F08","phenotypage-applications",1,"tool-inverse","phenotype-practice"]])test('PGx course checkpoint '+id,async({page},info)=>{
+ test.setTimeout(120000);
+ for(const lang of ['fr','en'])for(const width of [320,390,1440]){
+  await page.setViewportSize({width,height:900});await direct(page,base+'chapitres/'+slug+'/?lang='+lang);
+  const box=page.locator('[data-course-checkpoint="'+id+'"]'),buttons=box.locator('[data-course-answer]'),feedback=box.locator('[data-course-feedback]');await expect(box).toBeVisible();await expect(buttons).toHaveCount(3);await expect(feedback).toBeHidden();
+  const answers=[];for(let i=0;i<3;i++){const b=buttons.nth(i);await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(feedback).toHaveAttribute('data-state',i===key?'correct':'retry');await expect(feedback).toBeVisible();answers.push(await feedback.innerText());expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);}
+  expect(new Set(answers).size).toBe(3);await buttons.nth(key).click();await box.screenshot({path:info.outputPath('course-'+id+'-'+lang+'-'+width+'.png')});await box.locator('[data-course-reset]').click();await expect(feedback).toBeHidden();await expect(buttons.first()).toBeFocused();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await expect(page.locator('.mirror-course-actions a').nth(1)).toHaveAttribute('href',new RegExp('#'+practice+'$'));await expect(page.locator('.mirror-course-actions a').nth(3)).toHaveAttribute('href',new RegExp('#'+tool+'$'));
+  if(width===390){const a=await new AxeBuilder({page}).include('[data-course-checkpoint]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(a.violations).toEqual([]);await page.locator('.mirror-course-actions a').nth(3).click();await expect(page).toHaveURL(new RegExp('/outils/.*#'+tool+'$'));await expect(page.locator('#pgx-native-tools')).toBeVisible();}
+ }
+});
+test('PGx F08 staged independent probe calculation and conclusion',async({page},info)=>{
+ for(const lang of ['fr','en'])for(const width of [320,1440]){await page.setViewportSize({width,height:900});await direct(page,base+'exercices/?lang='+lang+'#phenotype-practice');await page.locator('#phen-practice-reset').click();await expect(page.locator('#phen-practice-probe')).toBeHidden();await page.locator('[data-phen-a="0"]').click();await expect(page.locator('#phen-practice-probe')).toBeHidden();await page.locator('[data-phen-a="1"]').click();await expect(page.locator('#phen-practice-probe')).toBeVisible();await page.locator('[data-phen-probe="0"]').click();await expect(page.locator('#phen-practice-limit')).toBeHidden();await expect(page.locator('#phen-probe-feedback')).toContainText(lang==='fr'?'autre équation':'different clearance');await page.locator('[data-phen-probe="1"]').click();await expect(page.locator('#phen-practice-limit')).toBeVisible();await page.locator('[data-phen-limit="0"]').click();await expect(page.locator('#phen-practice-progress')).toContainText('2/3');await page.locator('[data-phen-limit="1"]').click();await expect(page.locator('#phen-practice-progress')).toContainText('3/3');await page.locator('#phenotype-practice').screenshot({path:info.outputPath('phenotype-practice-'+lang+'-'+width+'.png')});await page.locator('#phen-practice-reset').click();await expect(page.locator('#phen-practice-progress')).toContainText('0/3');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);}
 });
