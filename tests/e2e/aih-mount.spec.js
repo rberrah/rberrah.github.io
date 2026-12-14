@@ -240,6 +240,8 @@ async function wdThreshold(page,threshold,testInfo){
  await wdNext(page,testInfo,'05-threshold');await expect(q('threshold')).toHaveCount(0);await expect(q('next')).toBeDisabled();
  await q('thresholdPrediction').selectOption('less');await expect(q('next')).toBeDisabled();
  await q('threshold-run').click();
+ await expect(q('next')).toBeDisabled();
+ await expect(page.locator('#wisconsin-game')).toContainText(/Votre hypothèse prévoyait moins de FN|Your hypothesis predicted fewer FN/);
  const alternative=threshold==='0.7'?'0.3':'0.7';
  await q('threshold').selectOption(alternative);await q('threshold-run').click();
  await q('threshold').selectOption(threshold);await q('threshold-run').click();
