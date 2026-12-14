@@ -1,7 +1,7 @@
 {
   "schema": "omics2pk-site-source.v1",
   "repository": "rberrah/Omics2PK",
-  "sha": "ed89db43053ecfad34cf6c231692b4e0d2199e3f",
+  "sha": "1a34cbd6ea0a27b3843d953b375d4a3e6394d0ca",
   "publicUrl": "https://rberrah.github.io/Omics2PK/",
   "requiredWorkflows": [
     "Offline contract tests",
