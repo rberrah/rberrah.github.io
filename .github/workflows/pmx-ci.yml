@@ -146,7 +146,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bm-v122-browser-evidence
-          path: test-results/biomarkers-v122-mount*/
+          path: |
+            test-results/biomarkers-v122-mount*/
+            test-results/biomarkers-mount*/**/decision-*.png
           if-no-files-found: error
           retention-days: 14
       - name: Preserve site-wide language inventory
