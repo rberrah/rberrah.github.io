@@ -33,7 +33,7 @@ Ce registre couvre les 67 composants de visualisation. Une ligne `pending` signi
 | 41_SVMMargin | pending | — | — | — |
 | 42_VarImportance | pending | — | — | — |
 | 43_Copula | reviewed | 2026-10-12 | author | hash current |
-| 44_Survival | pending | 2026-10-10 | author | content changed |
+| 44_Survival | pending | 2026-10-10 | author | — |
 | 45_ViralKinetics | reviewed | 2026-10-10 | author | hash current |
 | 46_ValidationSplit | pending | — | — | — |
 | 47_TokenAttention | pending | — | — | — |
@@ -44,7 +44,7 @@ Ce registre couvre les 67 composants de visualisation. Une ligne `pending` signi
 | 54_TMDD | reviewed | 2026-10-10 | author | hash current |
 | 55_ADA | reviewed | 2026-10-11 | author | hash current |
 | 56_PKPDIndex | reviewed | 2026-10-11 | author | hash current |
-| 57_Tolerance | pending | 2026-10-10 | author | content changed |
+| 57_Tolerance | pending | 2026-10-10 | author | — |
 | 58_OptimalDesign | reviewed | 2026-10-10 | author | hash current |
 | 59_ModelSelection | reviewed | 2026-10-10 | author | hash current |
 | 60_WarfarinFit | reviewed | 2026-10-10 | author | hash current |
