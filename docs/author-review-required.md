@@ -33,7 +33,7 @@ The same filenames are pending under `src/content/chapters/` and
 `docs/content-inventory.md` is the generated source of truth for their current
 hash status.
 
-## Visualizations: 14 components
+## Visualizations: 18 components
 
 - `01_HumanBody`
 - `02_BucketSim`
@@ -46,7 +46,11 @@ hash status.
 - `44_Survival`
 - `46_ValidationSplit`
 - `47_TokenAttention`
+- `50_GOFPlots`
+- `51_Bootstrap`
+- `52_NPDE`
 - `57_Tolerance`
+- `59_ModelSelection`
 - `63_ClusterPCA`
 - `64_RMT`
 - `NPAGSupportPoints`
