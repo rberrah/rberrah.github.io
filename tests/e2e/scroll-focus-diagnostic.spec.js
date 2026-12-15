@@ -50,3 +50,78 @@ for(const slug of ['covariates-implementation','tdm','nonmem-modele-structural']
     // public audit and all regular accessibility tests remain unchanged.
   });
 }
+
+
+// Controlled comparison: abort network scripts on a fresh navigation rather than
+// infer hydration status from a timeout. Record actual sequential Tab focus, not
+// merely a programmatic focus() call or the presence of a tabindex attribute.
+async function tabProbe(page) {
+  const selector='.prose pre,.prose .math-rendered,.prose .katex-display';
+  const candidates=await page.evaluate(selector=>[...document.querySelectorAll(selector)]
+    .map((el,index)=>({index,width:el.clientWidth,scrollWidth:el.scrollWidth,
+      height:el.clientHeight,scrollHeight:el.scrollHeight,
+      overflowX:getComputedStyle(el).overflowX,overflowY:getComputedStyle(el).overflowY}))
+    .filter(x=>(/auto|scroll/.test(x.overflowX)&&x.scrollWidth>x.width)||
+      (/auto|scroll/.test(x.overflowY)&&x.scrollHeight>x.height)),selector);
+  const hits=[];
+  const trace=[];
+  for(let i=0;i<100;i++){
+    await page.keyboard.press('Tab');
+    const active=await page.evaluate(selector=>{
+      const el=document.activeElement;
+      return {index:[...document.querySelectorAll(selector)].indexOf(el),
+        tag:el?.tagName??null,id:el?.id??null,tabindex:el?.getAttribute('tabindex')??null,
+        scrollLeft:el?.scrollLeft??0,scrollTop:el?.scrollTop??0};
+    },selector);
+    trace.push(active);
+    if(candidates.some(x=>x.index===active.index)&&!hits.some(x=>x.index===active.index)){
+      const candidate=candidates.find(x=>x.index===active.index);
+      const horizontal=/auto|scroll/.test(candidate.overflowX)&&candidate.scrollWidth>candidate.width;
+      const key=horizontal?'ArrowRight':'ArrowDown';
+      await page.keyboard.press(key);
+      // Scroll animations can complete after the keyboard event.
+      await page.waitForTimeout(180);
+      const after=await page.evaluate(()=>({left:document.activeElement?.scrollLeft??0,
+        top:document.activeElement?.scrollTop??0}));
+      hits.push({index:active.index,tabStep:i+1,key,before:{left:active.scrollLeft,top:active.scrollTop},after});
+    }
+    if(candidates.length>0&&hits.length===candidates.length)break;
+  }
+  return {candidates,hits,trace,tabBudget:100};
+}
+for(const lang of ['fr','en']){
+  test(`Scroll focus controlled script-blocked comparison: ${lang}`,async({browser},testInfo)=>{
+    test.setTimeout(90_000);
+    const baseURL=testInfo.project.use.baseURL;
+    expect(baseURL).toBeTruthy();
+    const results=[];
+    for(const blockScripts of [true,false]){
+      const context=await browser.newContext({baseURL,viewport:{width:1440,height:1000},
+        colorScheme:'light',serviceWorkers:'block'});
+      try {
+        const page=await context.newPage();
+        let blocked=0;
+        if(blockScripts)await page.route('**/*',route=>{
+          if(route.request().resourceType()==='script'){blocked++;return route.abort();}
+          return route.continue();
+        });
+        const response=await page.goto(`/chapitres/covariates-implementation/?lang=${lang}`,{waitUntil:'load'});
+        expect(response?.ok()).toBe(true);
+        await expect(page.locator('h1').first()).toBeVisible();
+        await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+        if(blockScripts)expect(blocked).toBeGreaterThan(0);
+        else await page.waitForFunction(lang=>document.documentElement.lang===lang,lang);
+        const initial=await geometry(page);
+        expect(initial.regions.length).toBeGreaterThan(0);
+        const tabs=await tabProbe(page);
+        const axe=await scan(page);
+        results.push({blockScripts,blocked,requestedLanguage:lang,
+          actualLanguage:initial.language,initial,tabs,axe});
+      }finally{await context.close();}
+    }
+    const evidence={requestedLanguage:lang,results,
+      interpretation:'Script-blocked stress test, not a measured real-world hydration delay; unmatched locale and exhausted tab budget limit inference.'};
+    await testInfo.attach('scroll-focus-script-blocked.json',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
+    console.log('SCROLL_FOCUS_CONTROLLED '+JSON.stringify(evidence));
+  });
+}
