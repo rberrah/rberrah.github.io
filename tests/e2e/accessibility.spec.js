@@ -145,3 +145,25 @@ for(const lang of ['fr','en'])for(const theme of ['light','dark']){
     expect((await new AxeBuilder({page}).include('label.s strong').withRules(['color-contrast']).analyze()).violations).toEqual([]);
   });
 }
+
+// Selected covariate labels must override the generic readout span color.
+for(const lang of ['fr','en'])for(const theme of ['light','dark']){
+  test(`Variable importance selected-chip contrast: ${lang}, ${theme}`,async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
+    await page.goto(`/chapitres/ai-featselect/?lang=${lang}`);
+    await page.evaluate(t=>{document.documentElement.dataset.theme=t;},theme);
+    const chips=page.getByTestId('variable-importance-lab').locator('.readout .chip');
+    await expect(chips.first()).toBeVisible();
+    await expect.poll(()=>chips.evaluateAll(elements=>elements.length>0&&elements.every(el=>{
+      const style=getComputedStyle(el);
+      let hex=style.getPropertyValue('--bg-tertiary').trim();
+      // The production CSS minifier can shorten #ffffff to #fff.
+      if(/^#[0-9a-f]{3}$/i.test(hex))hex='#'+hex.slice(1).split('').map(x=>x+x).join('');
+      if(!/^#[0-9a-f]{6}$/i.test(hex))return false;
+      const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+      return style.color===`rgb(${channels.join(', ')})`;
+    }))).toBe(true);
+    expect((await new AxeBuilder({page}).include('[data-testid="variable-importance-lab"] .chip').withRules(['color-contrast']).analyze()).violations).toEqual([]);
+  });
+}
