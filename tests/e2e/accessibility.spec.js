@@ -156,7 +156,10 @@ for(const lang of ['fr','en'])for(const theme of ['light','dark']){
     const chips=page.getByTestId('variable-importance-lab').locator('.readout .chip');
     await expect(chips.first()).toBeVisible();
     await expect.poll(()=>chips.evaluateAll(elements=>elements.length>0&&elements.every(el=>{
-      const style=getComputedStyle(el),hex=style.getPropertyValue('--bg-tertiary').trim();
+      const style=getComputedStyle(el);
+      let hex=style.getPropertyValue('--bg-tertiary').trim();
+      // The production CSS minifier can shorten #ffffff to #fff.
+      if(/^#[0-9a-f]{3}$/i.test(hex))hex='#'+hex.slice(1).split('').map(x=>x+x).join('');
       if(!/^#[0-9a-f]{6}$/i.test(hex))return false;
       const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
       return style.color===`rgb(${channels.join(', ')})`;
