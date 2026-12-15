@@ -114,3 +114,34 @@ for (const slug of ['pd-tolerance', 'pd-survival']) {
     });
   }
 }
+
+
+// Validation chart colors remain unchanged; small numeric readouts use the theme ink.
+for (const slug of ['valid-gof','valid-uncertainty']) for (const theme of ['light','dark']) {
+  test(`Validation numeric readout contrast: ${slug}, ${theme}`, async ({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
+    await page.goto(`/chapitres/${slug}/?lang=en`);
+    await page.evaluate(t=>{document.documentElement.dataset.theme=t;},theme);
+    const values=page.locator('.viz-panel label.s strong');
+    await expect(values.first()).toBeVisible();
+    await expect.poll(()=>values.evaluateAll(elements=>elements.length>0&&elements.every(el=>{
+      const style=getComputedStyle(el),hex=style.getPropertyValue('--text-primary').trim();
+      if(!/^#[0-9a-f]{6}$/i.test(hex))return false;
+      return style.color===`rgb(${hex.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')})`;
+    }))).toBe(true);
+    expect((await new AxeBuilder({page}).include('.viz-panel label.s strong').withRules(['color-contrast']).analyze()).violations).toEqual([]);
+  });
+}
+for(const lang of ['fr','en'])for(const theme of ['light','dark']){
+  test(`Worked example numeric readout contrast: ${lang}, ${theme}`,async({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
+    await page.goto(`/exemple/?lang=${lang}`);
+    await page.evaluate(t=>{document.documentElement.dataset.theme=t;},theme);
+    const values=page.locator('label.s strong');
+    await expect(values.first()).toBeVisible();
+    expect(await values.count()).toBeGreaterThanOrEqual(4);
+    expect((await new AxeBuilder({page}).include('label.s strong').withRules(['color-contrast']).analyze()).violations).toEqual([]);
+  });
+}

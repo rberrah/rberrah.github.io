@@ -74,8 +74,8 @@ const pick=async (site,c,scan,filename)=>{
    await page.locator('#case-heading').waitFor({state:'visible'});
    await page.locator('#case-reset').click();
    async function prepareStage(i){
-    if(c.dossier==='prepare'){if(i===2)await page.locator('#case-preparePrediction').selectOption('lower');if(i===5)await page.locator('#case-prepareTransport').selectOption('larger');if(i===6)await page.locator('#case-prepareVerdict').selectOption('context');return;}
-    if(c.dossier==='phenotype'){if(i===2)await page.locator('#case-phenPrediction').selectOption('lower');if(i===4)await page.locator('#case-phenRecovery').selectOption('higher');if(i===6)await page.locator('#case-phenVerdict').selectOption('compatible');return;}if(c.dossier!=='mechanistic')return;
+    if(c.dossier==='prepare'){if(i===1)await page.locator('#case-pop').selectOption('actionable');if(i===2)await page.locator('#case-preparePrediction').selectOption('lower');if(i===5)await page.locator('#case-prepareTransport').selectOption('larger');if(i===6)await page.locator('#case-prepareVerdict').selectOption('context');return;}
+    if(c.dossier==='phenotype'){if(i===0)await page.locator('#case-method').selectOption('joint');if(i===1)await page.locator('#case-qc').selectOption('ratio-only');if(i===2)await page.locator('#case-phenPrediction').selectOption('lower');if(i===4)await page.locator('#case-phenRecovery').selectOption('higher');if(i===6)await page.locator('#case-phenVerdict').selectOption('compatible');return;}if(c.dossier!=='mechanistic')return;
     if(i===0){await page.locator('#case-buildA').selectOption('2');await page.locator('#case-buildB').selectOption('1');}
     if(i===2)await page.locator('#case-prediction').selectOption('higher');
     if(i===4)await page.locator('#case-recoveryPrediction').selectOption('lower');
