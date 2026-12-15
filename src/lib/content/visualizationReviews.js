@@ -39,13 +39,13 @@ export const visualizationReviews = {
     "reviewed_hash": ""
   },
   "50_GOFPlots": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-11",
     "review_type": "author",
     "reviewed_hash": "17f5bf7a3b0b7b3c6e0997146fd03f898ba62c2111a62072e2340c18d4a4f697"
   },
   "52_NPDE": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-10",
     "review_type": "author",
     "reviewed_hash": "a18c3cec9020f21338a5ba88579ecfa4585e0671183d86fe0d7f6ef9fea89336"
@@ -63,7 +63,7 @@ export const visualizationReviews = {
     "reviewed_hash": "f3da01164bbf9fdfa3c17ea7fcbb2a2f3f3f8518a5091458b7bff5f656f4a245"
   },
   "59_ModelSelection": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-10",
     "review_type": "author",
     "reviewed_hash": "a555601711dfff72cb5b263cb3aa494e362d9b38e0318cf1bf8a8332ed604344"
@@ -141,7 +141,7 @@ export const visualizationReviews = {
     "reviewed_hash": "70533d38201c70b7a6e0c5bcb1954ea48100759f22f0abec016c799b2d9126e6"
   },
   "51_Bootstrap": {
-    "status": "reviewed",
+    "status": "pending",
     "reviewed_on": "2026-10-10",
     "review_type": "author",
     "reviewed_hash": "6aede6b9c4ca93a206b5147d60a1fdbcad700b17a044b450de95fbd33de61eaf"

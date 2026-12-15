@@ -90,7 +90,7 @@
   .readout, .s { font-family: var(--font-mono); }
   .s { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-sm); }
   .s span { color: var(--text-secondary); }
-  .s strong { color: var(--valid); }
+  .s strong { color: var(--text-primary); }
   .s input { grid-column: 1 / -1; }
   .readout { display: grid; gap: 3px; padding: var(--space-3); background: var(--bg-secondary); border-radius: var(--radius); font-size: var(--text-xs); }
   .readout div:not(.verdict) { display: flex; justify-content: space-between; gap: var(--space-2); }
