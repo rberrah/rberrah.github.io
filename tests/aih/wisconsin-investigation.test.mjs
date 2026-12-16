@@ -21,12 +21,12 @@ for (const lang of ['en','fr']) {
  const prev=wdbcPreview(),tree=prev.models.find(m=>m.family==='tree-5'),fmt=x=>new Intl.NumberFormat(lang,{minimumFractionDigits:3,maximumFractionDigits:3}).format(x);
  ck(state().trialForecasts['tree-5']==='high','first forecast retained');ck(markup.includes(fmt(100*wdbcExplain(tree,prev.train[56]).p)+' %'),'case A prediction exact');ck(markup.includes(fmt(100*wdbcExplain(tree,prev.train[302]).p)+' %'),'case B prediction exact');ck(markup.includes(lang==='fr'?'Votre hypothèse initiale : A':'Your initial hypothesis: A'),'case forecast confronted');
  change('family','three');change('modelPrediction','low');click('fit');ck(state().trialForecasts.three==='low'&&state().trialForecasts['tree-5']==='high','two predictions retained');change('probe','300');click('next');ck(q('next').disabled&&!q('threshold'),'threshold hidden');
- change('thresholdPrediction','less');ck(q('next').disabled&&!markup.includes(lang==='fr'?'Au seuil choisi :':'At selected threshold:'),'threshold consequence hidden');click('threshold-run');change('threshold','0.7');click('threshold-run');
+ change('thresholdPrediction','less');ck(q('next').disabled&&!markup.includes(lang==='fr'?'Au seuil choisi :':'At selected threshold:'),'threshold consequence hidden');click('threshold-run');ck(q('next').disabled,'one threshold insufficient');change('threshold','0.7');click('threshold-run');
  const trade=wdbcThresholdTradeoff(prev.validation.map(row=>row.y),prev.models.find(m=>m.family==='three').validationPredictions);ck(state().thresholdTrials.length===2,'two thresholds retained without duplicates');ck(markup.includes(lang==='fr'?'Vos seuils essayés':'Your tested thresholds'),'threshold comparison visible');for(const threshold of [.3,.7]){const v=trade.find(x=>x.threshold===threshold);ck(markup.includes(v.fn+' FN · '+v.fp+' FP'),'exact threshold errors');}
  ck(!markup.includes(lang==='fr'?'Test interne indépendant':'Independent internal test'),'test hidden');click('next');let s=state(),direct=wdbcFinal('three',.7);ck(!q('family')&&s.report.m.brier===direct.m.brier&&!s.replay,'logistic locked');click('next');ck(!!q('conclusion'),'report');
  click('reset');ck(state().testSeen&&markup.includes(lang==='fr'?'Mode rejeu':'Replay mode'),'replay warning');
  click('next');change('edaPrediction','concave');change('axis','2');click('next');change('leakPrediction','better');click('leak');click('leak');click('next');
- change('modelPrediction','low');click('fit');change('family','tree-5');change('modelPrediction','low');click('fit');click('next');change('thresholdPrediction','more');click('threshold-run');click('next');
+ change('modelPrediction','low');click('fit');change('family','tree-5');change('modelPrediction','low');click('fit');click('next');change('thresholdPrediction','more');click('threshold-run');ck(q('next').disabled,'one threshold insufficient on replay');change('threshold','0.7');click('threshold-run');change('threshold','0.3');click('threshold-run');click('next');
  s=state();direct=wdbcFinal('tree-5',.3);ck(s.replay&&s.report.m.brier===direct.m.brier,'tree replay');
  ck(storage['aih-wisconsin-test-exposed-v1']==='1','independent exposure marker retained');
  delete storage['aih-wisconsin-study-v1'];
@@ -35,7 +35,7 @@ for (const lang of ['en','fr']) {
  ck(state().step===0&&state().testSeen,'exposure survives missing progress');
  ck(markup.includes(lang==='fr'?'Mode rejeu':'Replay mode'),'fresh progress labelled replay');
  delete storage['aih-wisconsin-test-exposed-v1'];
- storage['aih-wisconsin-study-v1']=ui.serializeWisconsin({step:4,axis:2,viewed:true,leakSeen:true,leakActive:false,family:'three',reason:'brier',threshold:.3,edaPrediction:'texture',leakPrediction:'same',modelPrediction:'low',thresholdPrediction:'more',thresholdTried:true,tried:['radius','three'],testSeen:false});
+ storage['aih-wisconsin-study-v1']=ui.serializeWisconsin({step:4,axis:2,viewed:true,leakSeen:true,leakActive:false,family:'three',reason:'brier',threshold:.3,edaPrediction:'texture',leakPrediction:'same',modelPrediction:'low',thresholdPrediction:'more',thresholdTried:true,thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.7}],tried:['radius','three'],testSeen:false});
  const stale=await import('../../portal/aih/src/wisconsin-ui.mjs?stale='+lang);
  stale.mountWisconsin({append(){}},lang);
  ck(!state().testSeen&&!q('next').disabled,'old tab still has pre-test protocol');
@@ -60,3 +60,8 @@ ck(risk('radius',a)===risk('radius',b));ck(risk('radius-texture',a)>risk('radius
 const bad=ui.restoreWisconsin(ui.serializeWisconsin({...base,edaPrediction:'high',casePrediction:'B',trialForecasts:{three:'low','tree-5':'texture',leak:'high'},thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.3},{family:'leak',threshold:.3},{family:'three',threshold:.7}]}));
 ck(bad.edaPrediction==='');ck(bad.casePrediction==='B');ck(JSON.stringify(bad.trialForecasts)==='{"three":"low"}');ck(bad.thresholdTrials.length===2);ck(bad.thresholdTrials[1].threshold===.7);
 console.log(n+' numeric and resume checks passed');
+
+const gate={family:'three',threshold:.3,thresholdPrediction:'more',thresholdTried:true};
+for(const trials of [[],[{family:'three',threshold:.3}],[{family:'three',threshold:.3},{family:'radius',threshold:.7}],[{family:'three',threshold:.3},{family:'three',threshold:.3}],[{family:'three',threshold:.1},{family:'three',threshold:.7}]])ck(!ui.thresholdComparisonReady({...gate,thresholdTrials:trials}));
+ck(ui.thresholdComparisonReady({...gate,thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.7}]}));
+ck(!ui.thresholdComparisonReady({...gate,thresholdTried:false,thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.7}]}));
