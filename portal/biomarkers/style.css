@@ -46,7 +46,9 @@ body.explain-shell {--bg:var(--ex-subtle);--panel:var(--ex-surface);--ink:var(--
 @media(max-width:480px){
   #decision table{table-layout:fixed;width:100%;font-size:.875rem;line-height:1.35;font-variant-numeric:tabular-nums}
   #decision table :is(th,td){padding:.375rem .1875rem;overflow-wrap:normal;word-break:normal;vertical-align:middle}
-  #decision table thead th:first-child{width:34%}
+  #decision table thead th:first-child{width:30%}
+  #decision table thead th:nth-child(2),#decision table thead th:nth-child(3){width:21%}
+  #decision table thead th:last-child{width:28%}
   #decision table tbody th{white-space:nowrap}
   #decision table tbody td{white-space:nowrap;text-align:right}
   #decision table thead th:not(:first-child){text-align:right}
