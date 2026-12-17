@@ -356,6 +356,14 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await page.addInitScript(theme=>localStorage.setItem('pk-theme',theme),theme);
   await page.goto('/multiomics/game/?lang='+lang);
   const c=page.getByTestId('airway-case'),next=page.getByTestId('airway-next');
+  const advance=async()=>{
+   await expect(page.getByTestId('site-header')).toBeVisible();
+   await next.click();const heading=page.getByTestId('airway-stage');await expect(heading).toBeFocused();
+   await expect.poll(async()=>heading.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),header=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+    return rect.top>=Math.max(0,header?.bottom??0)-1&&rect.bottom<=window.innerHeight&&rect.top<window.innerHeight/2;
+   })).toBe(true);
+  };
   /** @param {string} name */
   const screenshot=async name=>{expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);await c.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-${name}.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});};
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
@@ -364,7 +372,7 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   console.log(`Airway ${width} ${lang} ${theme} mission height ${missionHeight}`);
   if(width===320)expect(missionHeight).toBeLessThan(1600);
   const hypothesis=page.getByRole('button',{name:lang==='fr'?'Variation technique':'Technical variation',exact:true});
-  await hypothesis.focus();await page.keyboard.press('Enter');await next.click();
+  await hypothesis.focus();await page.keyboard.press('Enter');await advance();
   await expect(page.getByTestId('airway-stage')).toBeFocused();
   // A focused heading is not sufficient: ensure it is actually visible below the sticky shell.
   await expect.poll(async()=>page.getByTestId('airway-stage').evaluate(el=>{
@@ -378,22 +386,23 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await page.getByTestId('airway-map-0').selectOption('0');
   await page.getByTestId('airway-verify').click();
   await expect(page.getByTestId('airway-qc-result')).toContainText('4/4');
+  await expect(page.getByTestId('airway-qc-result')).toContainText(lang==='fr'?'un mauvais appariement peut sembler plus précis':'an incorrect assignment can appear more precise');
   await screenshot('03-correct-map');
   const mappingHeight=await c.evaluate(e=>e.getBoundingClientRect().height);
   console.log(`Airway ${width} ${lang} ${theme} corrected map height ${mappingHeight}`);
   if(width===320)expect(mappingHeight).toBeLessThan(3200);
-  await next.click();
+  await advance();
   await page.getByTestId('airway-unpaired').click();await screenshot('04-model');
   await page.getByTestId('airway-paired').click();
   await c.getByRole('button',{name:lang==='fr'?'Non':'No',exact:true}).click();
   await c.getByRole('button',{name:lang==='fr'?'Tester':'Test',exact:true}).click();
   await screenshot('05-batch');await page.getByTestId('cross-batches').check();
-  await next.click();await screenshot('06-plan');
+  await advance();await screenshot('06-plan');
   await page.getByTestId('airway-plan-q').selectOption('0');
   await page.getByTestId('airway-plan-effect').selectOption('2');
   await c.getByRole('button',{name:lang==='fr'?'Plus de gènes':'More genes',exact:true}).click();
   await page.getByTestId('airway-lock').click();await screenshot('07-frozen');
-  await next.click();await screenshot('08-sensitivity');
+  await advance();await screenshot('08-sensitivity');
   await expect(next).toBeDisabled();
   await c.getByTestId('airway-followup-drug').click();
   await expect(next).toBeDisabled();
@@ -403,10 +412,22 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await followup.focus();await page.keyboard.press('Enter');
   await expect(next).toBeEnabled();
   await expect(c.getByTestId('airway-followup-feedback')).toContainText(lang==='fr'?'cible directement votre incertitude':'directly addresses your uncertainty');
-  await next.click();
+  await advance();
   await expect(c.getByTestId('airway-followup-report')).toContainText(lang==='fr'?'Expérience proposée, non réalisée':'Proposed experiment, not performed');
-  await c.locator('textarea').fill(lang==='fr'?'Expression de CRISPLD2, pas de preuve clinique.':'CRISPLD2 expression, no clinical proof.');
-  await c.locator('.report summary').click();await screenshot('09-report');
+  const report=c.getByTestId('airway-report'),rubric=report.getByTestId('airway-report-rubric');
+  await report.locator('details summary').click();
+  await expect(report).toContainText(lang==='fr'?'Rédigez d’abord':'Draft your interpretation first');
+  await expect(rubric).toHaveCount(0);
+  const draft=lang==='fr'?'Expression de CRISPLD2, pas de preuve clinique.':'CRISPLD2 expression, no clinical proof.';
+  await report.locator('textarea').fill(draft);
+  await expect(rubric).toBeVisible();await expect(rubric.locator('li')).toHaveCount(4);
+  const labels=lang==='fr'?['Observation :','Interprétation :','Incertitude :','Validation :']:['Observation:','Interpretation:','Uncertainty:','Validation:'];
+  for(let i=0;i<4;i++)await expect(rubric.locator('li').nth(i)).toContainText(labels[i]);
+  await screenshot('09-report');await rubric.scrollIntoViewIfNeeded();
+  await page.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-viewport-rubric.png`,animations:'disabled'});
+  await page.reload();await expect(report.locator('textarea')).toHaveValue(draft);
+  await report.locator('details summary').click();await expect(rubric).toBeVisible();
+  await report.locator('textarea').fill('');await expect(rubric).toHaveCount(0);
  });
 }
 

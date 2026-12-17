@@ -1,7 +1,7 @@
 {
   "schema": "multiomics-site-source.v1",
   "repository": "rberrah/MultiOmics",
-  "sha": "349f3cc996ab3eb3379b0a34c6d8e385c2473042",
+  "sha": "7a8f905d0411495bed3b95f53a345b6c68bc5fbb",
   "basePath": "",
   "legacyBasePath": "/pharmacometrie",
   "canonicalPath": "/multiomics/",
@@ -17,5 +17,16 @@
     "Research v1 freeze gate",
     "MultiOmics survival native-R qualification",
     "MultiOmics 1.1 release integrity"
-  ]
+  ],
+  "workflowEvidence": {
+    "MultiOmics survival native-R qualification": {
+      "sha": "053ca2dffb752052c9133754eb477486c2f715ba",
+      "event": "push",
+      "scope": "allowlisted_diff",
+      "allowedChangedFiles": [
+        "src/lib/components/AirwayCaseJourney.svelte",
+        "tests/e2e/mo-game.spec.js"
+      ]
+    }
+  }
 }
