@@ -39,3 +39,17 @@ body.explain-shell {--bg:var(--ex-subtle);--panel:var(--ex-surface);--ink:var(--
 .explain-shell .ex-panel table{font-variant-numeric:tabular-nums}
 .explain-shell summary{min-height:var(--ex-target);display:list-item;padding-block:.45rem}
 @media(max-width:800px){.explain-shell header{align-items:flex-start}.explain-shell #main-nav{flex:1 1 100%;gap:.25rem}.explain-shell .bm-ecosystem{flex:1 1 100%}.explain-shell .bm-ecosystem nav{position:static;min-width:0;max-width:100%;margin-top:.35rem;box-shadow:none}.explain-shell .prefs{margin-inline-start:0;gap:.45rem}}
+
+
+/* M08: retain a real comparison table on narrow screens, without splitting
+   strategy names or signed numeric values into individual characters. */
+@media(max-width:480px){
+  #decision table{table-layout:fixed;width:100%;font-size:.875rem;line-height:1.35;font-variant-numeric:tabular-nums}
+  #decision table :is(th,td){padding:.375rem .1875rem;overflow-wrap:normal;word-break:normal;vertical-align:middle}
+  #decision table thead th:first-child{width:30%}
+  #decision table thead th:nth-child(2),#decision table thead th:nth-child(3){width:21%}
+  #decision table thead th:last-child{width:28%}
+  #decision table tbody th{white-space:nowrap}
+  #decision table tbody td{white-space:nowrap;text-align:right}
+  #decision table thead th:not(:first-child){text-align:right}
+}

@@ -345,3 +345,33 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm displayed net-benefit
  await page.locator('#dca-shift').click();await verify();
  await summary.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('displayed-net-benefit.png'),animations:'disabled'});
 });
+
+
+// M08 compact comparison: preserve real row headers, complete values and
+// readable single-line strategy names at narrow mobile widths.
+for(const [lang,width] of [['fr',320],['en',390]])test('Bm M08 readable mobile comparison '+lang,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await ready(page,'outils/decision/',lang);
+ const table=page.locator('#decision table'),rows=table.locator('tbody tr');
+ await expect(rows).toHaveCount(4);await expect(rows.locator('th[scope=row]')).toHaveCount(4);
+ async function check(){
+  await expect(table).toBeVisible();
+  const geometry=await table.evaluate(el=>{
+   const bounds=el.getBoundingClientRect();
+   return {left:bounds.left,right:bounds.right,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
+    cells:[...el.querySelectorAll('tbody th,tbody td')].map(cell=>{
+     const range=document.createRange();range.selectNodeContents(cell);
+     const rects=[...range.getClientRects()].filter(r=>r.width>0);
+     const box=cell.getBoundingClientRect();
+     return {text:cell.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size,
+      fits:rects.every(r=>r.left>=box.left-1&&r.right<=box.right+1),fontSize:parseFloat(getComputedStyle(cell).fontSize)};
+    })};
+  });
+  expect(geometry.left).toBeGreaterThanOrEqual(-1);expect(geometry.right).toBeLessThanOrEqual(width+1);
+  expect(geometry.scrollWidth).toBeLessThanOrEqual(width+1);expect(geometry.cells).toHaveLength(16);
+  for(const cell of geometry.cells){expect(cell.lines,cell.text).toBe(1);expect(cell.fits,cell.text).toBe(true);expect(cell.fontSize).toBeGreaterThanOrEqual(14);}
+ }
+ await check();
+ for(const [k,v] of [['prevalence','5'],['threshold','60'],['base','0'],['extra','0'],['offset','-3']])await page.locator('#dca-'+k).fill(v);
+ await check();
+ await table.scrollIntoViewIfNeeded();await table.screenshot({path:info.outputPath('decision-mobile-table.png'),animations:'disabled'});
+});
