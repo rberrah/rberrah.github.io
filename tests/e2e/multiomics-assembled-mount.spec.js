@@ -650,10 +650,15 @@ for(const [lang,width] of objectiveConfigurations){
 }
 
 for(const [lang,width] of objectiveConfigurations){
- test('Mounted Omics2PK protocol correction and paired error recovery '+lang+' '+width,async({page},info)=>{
+ test('Linked standalone Omics2PK protocol correction and paired error recovery '+lang+' '+width,async({page},info)=>{
   await page.setViewportSize({width,height:900});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  const response=await page.goto('/Omics2PK/analyze/?lang='+lang+'#study-design');
+  // Omics2PK is independently deployed; the assembled portal only links to it.
+  await page.goto('/multiomics/ecosystem/?lang='+lang);
+  const origin='https://rberrah.github.io/Omics2PK/';
+  const destination=origin+'?lang='+lang;
+  await expect(page.getByTestId('ecosystem-links').locator('a[href="'+destination+'"]')).toBeVisible();
+  const response=await page.goto(origin+'analyze/?lang='+lang+'#study-design');
   expect(response?.ok()).toBe(true);
   const tool=page.getByTestId('study-design-tool'),status=tool.locator('[data-design-status]'),actions=tool.locator('[data-design-actions]'),scenario=tool.locator('[data-design-scenario]');
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
@@ -672,7 +677,8 @@ for(const [lang,width] of objectiveConfigurations){
   await expect(scenario).toBeHidden();
   await expect(actions.locator('li')).toHaveCount(6);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
-  await page.goto('/Omics2PK/practice/?lang='+lang);
+  const practiceResponse=await page.goto(origin+'practice/?lang='+lang);
+  expect(practiceResponse?.ok()).toBe(true);
   const section=page.locator('[data-practice-case="paired-gain"]'),input=section.locator('[data-paired-answer]'),check=section.locator('[data-paired-check]');
   await expect(check).toBeEnabled();
   expect(await section.locator('table.paired-errors tbody tr').evaluateAll(rows=>rows.map(r=>[Number(r.dataset.pairClinical),Number(r.dataset.pairAugmented)]))).toEqual([[8,3],[2,5],[6,4],[4,6]]);
