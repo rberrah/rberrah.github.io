@@ -648,3 +648,49 @@ for(const [lang,width] of objectiveConfigurations){
   expect(errors).toEqual([]);
  });
 }
+
+for(const [lang,width] of objectiveConfigurations){
+ test('Mounted Omics2PK protocol correction and paired error recovery '+lang+' '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:900});
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const response=await page.goto('/Omics2PK/analyze/?lang='+lang+'#study-design');
+  expect(response?.ok()).toBe(true);
+  const tool=page.getByTestId('study-design-tool'),status=tool.locator('[data-design-status]'),actions=tool.locator('[data-design-actions]'),scenario=tool.locator('[data-design-scenario]');
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await tool.locator('[data-design-example]').click();
+  await expect(scenario).toBeVisible();
+  expect(await actions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction))).toEqual(['baseline','leakage','evaluation','alignment']);
+  for(const id of ['baseline','leakage','evaluation'])await tool.locator('[data-design-answer='+id+']').selectOption('yes');
+  await expect(status).toContainText(/Informations manquantes|Information is missing/);
+  expect(await actions.locator('li').evaluateAll(els=>els.map(el=>el.dataset.designAction))).toEqual(['alignment']);
+  for(const answer of await tool.locator('[data-design-answer]').all())await answer.selectOption('yes');
+  await expect(status).toContainText(/ni validité du modèle ni gain prédictif|neither model validity nor predictive gain/);
+  await status.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('protocol-corrected.png'),animations:'disabled'});
+  expect((await new AxeBuilder({page}).include('[data-testid=study-design-tool]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+  await tool.locator('[data-design-reset]').click();
+  await expect(scenario).toBeHidden();
+  await expect(actions.locator('li')).toHaveCount(6);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+  await page.goto('/Omics2PK/practice/?lang='+lang);
+  const section=page.locator('[data-practice-case="paired-gain"]'),input=section.locator('[data-paired-answer]'),check=section.locator('[data-paired-check]');
+  await expect(check).toBeEnabled();
+  expect(await section.locator('table.paired-errors tbody tr').evaluateAll(rows=>rows.map(r=>[Number(r.dataset.pairClinical),Number(r.dataset.pairAugmented)]))).toEqual([[8,3],[2,5],[6,4],[4,6]]);
+  await input.fill('0.5');await check.click();
+  await expect(section.locator('[data-paired-result=sign]')).toBeVisible();
+  await input.fill('−0,5');await input.press('Enter');
+  await expect(section.locator('[data-paired-result=correct]')).toBeVisible();
+  await section.locator('[data-practice-choice=universal]').click();
+  await expect(section.locator('[data-practice-feedback=universal]')).toContainText(/personnes B et D|participants B and D/);
+  await section.locator('[data-practice-choice=bounded]').focus();await page.keyboard.press('Enter');
+  await expect(section.locator('[data-practice-feedback=bounded]')).toContainText(/−0,5 unité fictive|−0.5 fictional units/);
+  await section.locator('[data-practice-feedback=bounded]').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('paired-recovery.png'),animations:'disabled'});
+  expect((await new AxeBuilder({page}).include('[data-practice-case=paired-gain]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+  await section.locator('[data-practice-reset]').click();
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  expect(errors).toEqual([]);
+ });
+}
