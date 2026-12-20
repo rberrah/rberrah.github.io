@@ -26,12 +26,32 @@ export function applyFocus(group,fragment,doc){
 }
 // Only deliberate in-page activations move keyboard focus. Initial load and Back/Forward
 // restore visibility and scroll without stealing focus. Never focus a hidden panel.
+function destinationNode(target){
+ if(!target||target.closest('[hidden]'))return null;
+ if(target.matches('a,button,input,select,textarea,[tabindex],h1,h2,h3,h4'))return target;
+ const heading=target.querySelector('h2,h3,h4');
+ return heading&&!heading.closest('[hidden]')?heading:target;
+}
+// Measure the rendered sticky shell, not a fixed assumed header height. Focusing
+// a heading inside a long panel must reveal that heading rather than the panel's edge.
+export function scrollBelowHeader(node){
+ if(!node||node.closest('[hidden]'))return false;
+ const doc=node.ownerDocument,view=doc?.defaultView;
+ if(!view||!doc.scrollingElement||typeof node.getBoundingClientRect!=='function'){
+  node.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});return true;
+ }
+ const header=doc.querySelector('.mirror-header');
+ const offset=Math.max(0,header?.getBoundingClientRect().bottom??0)+12;
+ const target=view.scrollY+node.getBoundingClientRect().top-offset;
+ const max=Math.max(0,doc.scrollingElement.scrollHeight-view.innerHeight);
+ view.scrollTo({top:Math.min(max,Math.max(0,target)),behavior:'instant'});
+ return true;
+}
 export function focusDestination(target){
- if(!target||target.closest('[hidden]'))return false;
- const node=target.matches('a,button,input,select,textarea,[tabindex]')?target:
-  target.matches('h1,h2,h3,h4')?target:target.querySelector('h2,h3,h4')??target;
+ const node=destinationNode(target);
+ if(!node)return false;
  if(!node.hasAttribute('tabindex')&&!node.matches('a,button,input,select,textarea'))node.setAttribute('tabindex','-1');
- node.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});return true;
+ node.focus({preventScroll:true});return scrollBelowHeader(node);
 }
 if(typeof document!=='undefined'&&typeof window!=='undefined'){
  for(const group of document.querySelectorAll('[data-bm-focus-group]')){
@@ -42,7 +62,7 @@ if(typeof document!=='undefined'&&typeof window!=='undefined'){
    if(scroll&&result.target)requestAnimationFrame(()=>{
     if(result.target.closest('[hidden]'))return;
     if(focus)focusDestination(result.target);
-    else result.target.scrollIntoView({block:'start',behavior:'instant'});
+    else scrollBelowHeader(destinationNode(result.target));
    });
   }
   group.addEventListener('click',event=>{
