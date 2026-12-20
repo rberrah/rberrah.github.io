@@ -547,3 +547,28 @@ test('PGx explicit analysis choices persist, including the primary PREPARE popul
  await page.locator('#case-preparePrediction').selectOption('lower');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('152 / 725');
  await page.locator('#case-reset').click();await page.locator('#case-next').click();await expect(page.locator('#case-pop')).toHaveValue('pending');await expect(page.locator('#case-next')).toBeDisabled();
 });
+
+for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('PGx displayed decision history and recovery '+lang+' '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});
+ const history=page.locator('[data-case-history]'),rows=history.locator('li'),next=page.locator('#case-next');
+ const choose=(key,value)=>page.locator('#case-'+key).selectOption(value);
+ await direct(page,base+'game/?lang='+lang+'#case-phenotype');await page.locator('#case-reset').click();
+ await expect(history).toHaveCount(0);await choose('method','joint');await next.click();await choose('qc','pool');await next.click();
+ await choose('fm','0.4');await choose('phenPrediction','higher');await expect(history).toHaveCount(0);await next.click();
+ await expect(next).toBeDisabled();await expect(rows).toHaveCount(1);await expect(rows.first()).toContainText(lang==='fr'?'Horaires mélangés':'Mixed times');await expect(rows.first()).toContainText(lang==='fr'?'incompatible':'incompatible');
+ await expect(history).not.toContainText(lang==='fr'?'CL réservée':'Held-out CL');
+ await page.locator('[data-case-step="1"]').click();await choose('qc','ratio-only');await expect(rows).toHaveCount(1);await next.click();await choose('fm','0.8');await next.click();
+ await expect(rows).toHaveCount(2);await expect(rows.last()).toContainText(lang==='fr'?'Ratio J14 exclu':'Day 14 ratio excluded');await expect(next).toBeEnabled();
+ await page.reload();await ready(page);await expect(rows).toHaveCount(2);await expect(history).not.toContainText(lang==='fr'?'CL réservée':'Held-out CL');
+ await history.screenshot({path:info.outputPath('phenotype-displayed-history.png'),animations:'disabled'});
+ await page.locator('#case-reset').click();await expect(history).toHaveCount(0);
+ await direct(page,base+'game/?lang='+lang+'#case-prepare');await page.locator('#case-reset').click();await next.click();await choose('pop','all');await next.click();await choose('effect','rr');await choose('preparePrediction','higher');await next.click();
+ await expect(history).toHaveCount(0);await next.click();await expect(rows).toHaveCount(1);
+ await choose('design','independent');await expect(next).toBeDisabled();await choose('missing','pgx');await expect(rows).toHaveCount(2);await expect(rows.last()).toContainText('995/3290');
+ await choose('design','cluster');await expect(next).toBeEnabled();await history.screenshot({path:info.outputPath('prepare-displayed-history.png'),animations:'disabled'});
+ await page.reload();await ready(page);await expect(rows).toHaveCount(2);
+ await page.locator('[data-case-step="1"]').click();await choose('pop','actionable');await expect(rows).toHaveCount(2);await next.click();await next.click();await next.click();
+ await expect(rows).toHaveCount(2);await expect(history).toContainText(lang==='fr'?'distincts des résultats observés et du sous-groupe actionnable':'distinct from observed results and the actionable subgroup');
+ await page.locator('#case-reset').click();await expect(history).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+});
