@@ -37,7 +37,7 @@
   "src/fit-sample-chain.mjs": "e338c36d73f643cdb3dc88511bbd165dadb916a409d9797a77742f188486fa07",
   "src/fit-validation-ui.mjs": "ba5de5ff4286ede77c33b82b66b60a68d004a05566ce4b1942d831475ea19832",
   "src/fit-validation.mjs": "c31cb9fa4dfdf6e64a9c14b02f8173a5a5a49f128c6e6c3076d2b9c8c657e6f2",
-  "src/focus-navigation.mjs": "de387f5530ca97c4df89b75ab0ab3dd5558c41cb46eed745d75ff06d6e8ba594",
+  "src/focus-navigation.mjs": "fe51020b28e0c61e6f06427fb48596ee6fc1715a9ac4a7ff5cb7b408d69c0682",
   "src/interaction-ui.mjs": "c2665106544fac6bca22cbb48bcc3d15cf12c905b875f7cf05d151dec37a34a4",
   "src/interaction.mjs": "b7cff3fc01da66900936256635869e754aadc3e2a8413307699f8dd43e25e846",
   "src/learning-ui.mjs": "95f88b4e49cdc4fc7b9b80eaff66d8422061a451e9d5e14e0a60af10a3ce9d08",
