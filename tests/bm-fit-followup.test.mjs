@@ -21,3 +21,11 @@ for(const lang of ['fr','en']){
   assert.doesNotMatch(recovered,lang==='fr'?/Clôture refusée/:/Closure rejected/);
  });
 }
+
+// Both the on-screen dossier and the exported assessment must reject premature closure.
+test('FIT draft gate is shared by display and export',()=>{
+ const gates=source.match(/if\(s\.followup==='close'\|\|!review&&\(!ready\(\)\|\|s\.locked!=='yes'\)\)(?:dossier|report)\.status='draft'/g);
+ assert.equal(gates?.length,2);
+ assert.ok(gates.some(g=>g.includes('dossier.status')));
+ assert.ok(gates.some(g=>g.includes('report.status')));
+});
