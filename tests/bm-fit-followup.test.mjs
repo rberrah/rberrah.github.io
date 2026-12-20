@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../portal/biomarkers/src/fit-validation-ui.mjs',import.meta.url),'utf8');
+const start=source.indexOf('function fitDecisionEvidence(');
+const end=source.indexOf('function mountFit(',start);
+assert.ok(start>=0 && end>start);
+const render=vm.runInNewContext(source.slice(start,end)+';fitDecisionEvidence');
+for(const lang of ['fr','en']){
+ const l=(fr,en)=>lang==='fr'?fr:en;
+ test('FIT closure and recovery '+lang,()=>{
+  const rejected=render('close',l), recovered=render('review',l);
+  assert.match(rejected,lang==='fr'?/Clôture refusée.*brouillon.*Corrigez/:/Closure rejected.*draft.*Revise/);
+  assert.match(rejected,lang==='fr'?/2\/1 514.*0,132 %/:/2\/1,514.*0\.132%/);
+  for(const html of [rejected,recovered]){
+   assert.match(html,lang==='fr'?/1 078.*71,2 %/:/1,078.*71\.2%/);
+   assert.match(html,lang==='fr'?/prévalence/:/prevalence/);
+  }
+  assert.match(recovered,lang==='fr'?/ne démontre pas un bénéfice clinique/:/does not demonstrate clinical benefit/);
+  assert.doesNotMatch(recovered,lang==='fr'?/Clôture refusée/:/Closure rejected/);
+ });
+}
