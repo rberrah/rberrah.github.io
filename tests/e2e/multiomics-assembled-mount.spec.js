@@ -734,3 +734,25 @@ for(const lang of ['fr','en'])test('Airway cell QC choice and downstream recover
  await expect(next).toBeDisabled();
  await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
 });
+
+test('Airway drug QC French recovery and hypothesis invalidation',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ await page.goto('/multiomics/game/?lang=fr');
+ const c=page.getByTestId('airway-case'),next=c.getByTestId('airway-next');
+ await c.getByRole('button',{name:'Réponse au médicament',exact:true}).click();
+ await next.click();await c.getByTestId('airway-inspect').click();
+ await c.getByTestId('airway-map-0').selectOption('0');await c.getByTestId('airway-verify').click();
+ await expect(next).toBeDisabled();
+ await c.getByTestId('airway-qc-mixed').click();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText('4/4');
+ await expect(next).toBeDisabled();
+ await c.getByTestId('airway-qc-all-positive').click();await expect(next).toBeEnabled();
+ await next.click();await c.getByTestId('airway-paired').click();
+ await c.getByTestId('airway-back').click();await c.getByTestId('airway-back').click();
+ await c.getByRole('button',{name:'Différences entre lignées',exact:true}).click();
+ await next.click();
+ await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-all-positive')).toHaveCount(0);
+ await expect(c.getByTestId('airway-report-count')).toHaveCount(0);
+ await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
+});
