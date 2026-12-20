@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { verifyPublicFingerprint } from './mipd_public_fingerprint.mjs';
 
 const source = JSON.parse(await readFile('integration/mipd-release.json', 'utf8'));
 const requiredNames = ['Standalone MIPD qualification', 'Bibliographic DOI qualification'];
@@ -46,48 +47,21 @@ for (const name of requiredNames) {
   console.log('PASS independent MIPD workflow:', name);
 }
 
-async function fetchPublic(url, accept) {
-  const res = await fetch(url, {
-    headers: { Accept: accept, 'User-Agent': 'pmx-mipd-public-release-gate' },
-    signal: AbortSignal.timeout(30000)
-  });
-  if (!res.ok) throw new Error('Cannot verify public MIPD release: HTTP ' + res.status + ' at ' + url);
-  return res;
-}
-
-// Wake a cold Shinyapps instance before checking the immutable release fingerprint.
-let lastError;
-for (let attempt = 1; attempt <= 3; attempt += 1) {
-  try {
-    const htmlResponse = await fetchPublic(source.publicUrl + '/?lang=en', 'text/html');
-    const html = await htmlResponse.text();
-    if (!/<html\b/i.test(html) || !/(shiny|shinyapps)/i.test(html)) {
-      throw new Error('Public MIPD URL did not return a recognizable Shiny application');
-    }
-    const fingerprintResponse = await fetchPublic(deployment.fingerprintUrl, 'application/json');
-    const fingerprint = await fingerprintResponse.json();
-    const expected = {
-      schema: 'mipd-public-release.v1',
-      target: 'tdmhub/MIPD_Engine',
-      appId: '17776160',
-      sourceSha: source.sha,
-      modelCount: source.expectedModelCount,
-      allowCustomModels: false,
-      enablePmetrics: false
-    };
-    for (const [key, value] of Object.entries(expected)) {
-      if (fingerprint[key] !== value) {
-        throw new Error(`Public MIPD fingerprint mismatch for ${key}: expected ${JSON.stringify(value)}, received ${JSON.stringify(fingerprint[key])}`);
-      }
-    }
-    console.log('PASS public MIPD immutable release fingerprint:', fingerprint.sourceSha, 'bundle', deployment.bundleId);
-    lastError = null;
-    break;
-  } catch (error) {
-    lastError = error;
-    if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 6000));
-  }
-}
-if (lastError) throw lastError;
+// Wake a cold Shiny instance and require the complete immutable release fingerprint.
+const expected = {
+  schema: 'mipd-public-release.v1',
+  target: 'tdmhub/MIPD_Engine',
+  appId: '17776160',
+  sourceSha: source.sha,
+  modelCount: source.expectedModelCount,
+  allowCustomModels: false,
+  enablePmetrics: false
+};
+const fingerprint = await verifyPublicFingerprint({
+  publicUrl: source.publicUrl,
+  fingerprintUrl: deployment.fingerprintUrl,
+  expected
+});
+console.log('PASS public MIPD immutable release fingerprint:', fingerprint.sourceSha, 'bundle', deployment.bundleId);
 
 console.log('Pinned MIPD source, DOI audit and live deployment are qualified:', source.sha);
