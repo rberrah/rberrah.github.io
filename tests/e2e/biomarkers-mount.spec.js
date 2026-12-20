@@ -375,3 +375,29 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm M08 readable mobile c
  await check();
  await table.scrollIntoViewIfNeeded();await table.screenshot({path:info.outputPath('decision-mobile-table.png'),animations:'disabled'});
 });
+
+for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('Bm measured panel navigation '+lang+' '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await ready(page,'game/',lang);
+ const heading= id=>page.locator('#'+id+' > h2');
+ async function check(id,focus){
+  const h=heading(id);await expect(h).toBeVisible();
+  if(focus)await expect(h).toBeFocused();
+  await expect.poll(async()=>h.evaluate(el=>{
+   const r=el.getBoundingClientRect(),header=document.querySelector('.mirror-header')?.getBoundingClientRect();
+   return Boolean(header&&r.top>=Math.max(0,header.bottom)-1&&r.bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1);
+  })).toBe(true);
+ }
+ await focusPanel(page,'assay-study');await check('assay-study',true);
+ await focusPanel(page,'fit-study');await check('fit-study',true);
+ await page.screenshot({path:info.outputPath('decision-fit-panel-navigation.png'),animations:'disabled'});
+ await focusPanel(page,'fit-study');await check('fit-study',true); // same fragment
+ await page.goBack();await check('assay-study',false);
+ await page.goForward();await check('fit-study',false);
+ if(width<600){
+  // Exercise an enlarged real sticky shell rather than assuming a static scroll margin.
+  await page.addStyleTag({content:'.mirror-header {min-height:145px!important;padding-block:32px!important}'});
+  await focusPanel(page,'assay-study');await check('assay-study',true);
+  await focusPanel(page,'fit-study');await check('fit-study',true);
+  await page.screenshot({path:info.outputPath('decision-fit-panel-expanded-header.png'),animations:'disabled'});
+ }
+});
