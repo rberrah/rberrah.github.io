@@ -399,6 +399,7 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await expect(next).toBeDisabled();
   await c.getByTestId('airway-qc-low-sd').click();await expect(next).toBeDisabled();
   await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'À réviser':'Revise your choice');
+  await screenshot('03a-qc-incorrect');
   await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
   await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
   await screenshot('03b-qc-decision');
@@ -730,6 +731,7 @@ for(const lang of ['fr','en'])test('Airway cell QC choice and downstream recover
  await expect(next).toBeDisabled();
  await c.getByTestId('airway-qc-interaction').click();await expect(next).toBeDisabled();
  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'saturé':'saturated');
+ await c.screenshot({path:`test-results/airway-pilot/cell-${lang}-qc-incorrect.png`,animations:'disabled'});
  await c.getByTestId('airway-qc-vary').click();await expect(next).toBeEnabled();
  await page.reload();await expect(next).toBeEnabled();await next.click();
  await c.getByTestId('airway-paired').click();await expect(next).toBeEnabled();
@@ -753,6 +755,7 @@ for(const lang of ['fr','en'])test('Airway drug QC recovery and hypothesis inval
  await c.getByTestId('airway-qc-mixed').click();
  await expect(c.getByTestId('airway-qc-feedback')).toContainText('4/4');
  await expect(next).toBeDisabled();
+ await c.screenshot({path:`test-results/airway-pilot/drug-${lang}-qc-incorrect.png`,animations:'disabled'});
  await c.getByTestId('airway-qc-all-positive').click();await expect(next).toBeEnabled();
  await next.click();await c.getByTestId('airway-paired').click();
  await c.getByTestId('airway-back').click();await c.getByTestId('airway-back').click();
