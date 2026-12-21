@@ -402,6 +402,13 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
   await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
   await screenshot('03b-qc-decision');
+  await page.reload();
+  await expect(next).toBeEnabled();
+  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
+  await c.getByTestId('airway-qc-low-sd').click();
+  await expect(next).toBeDisabled();
+  await c.getByTestId('airway-qc-tracking').click();
+  await expect(next).toBeEnabled();
   await advance();
   await page.getByTestId('airway-unpaired').click();await screenshot('04-model');
   await page.getByTestId('airway-paired').click();
