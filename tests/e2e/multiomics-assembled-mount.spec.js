@@ -392,13 +392,15 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await page.getByTestId('airway-map-0').selectOption('0');
   await page.getByTestId('airway-verify').click();
   await expect(page.getByTestId('airway-qc-result')).toContainText('4/4');
-  await expect(page.getByTestId('airway-qc-result')).toContainText(lang==='fr'?'un mauvais appariement peut sembler plus précis':'an incorrect assignment can appear more precise');
+  await expect(page.getByTestId('airway-qc-result')).not.toContainText(lang==='fr'?'un mauvais appariement peut sembler plus précis':'an incorrect assignment can appear more precise');
+  await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
   await screenshot('03-correct-map');
   const mappingHeight=await c.evaluate(e=>e.getBoundingClientRect().height);
   console.log(`Airway ${width} ${lang} ${theme} corrected map height ${mappingHeight}`);
   await expect(next).toBeDisabled();
   await c.getByTestId('airway-qc-low-sd').click();await expect(next).toBeDisabled();
   await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'À réviser':'Revise your choice');
+  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Un appariement incorrect peut donner une dispersion plus faible':'An incorrect assignment can yield lower spread');
   await screenshot('03a-qc-incorrect');
   await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
   await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
