@@ -16,6 +16,7 @@ for(const lang of ['fr','en']){
   for(const html of [rejected,recovered]){
    assert.match(html,lang==='fr'?/1 078.*71,2 %/:/1,078.*71\.2%/);
    assert.match(html,lang==='fr'?/prévalence/:/prevalence/);
+   assert.match(html,lang==='fr'?/ne constitue pas une estimation garantie du risque individuel/:/not a guaranteed estimate of individual risk/);
   }
   assert.match(recovered,lang==='fr'?/ne démontre pas un bénéfice clinique/:/does not demonstrate clinical benefit/);
   assert.doesNotMatch(recovered,lang==='fr'?/Clôture refusée/:/Closure rejected/);
