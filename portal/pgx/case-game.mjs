@@ -205,6 +205,8 @@ export function transition(id,state,patch){
  const explicit={};
  for(const [key,allowed] of Object.entries(id==='phenotype'?{method:['joint','ratio'],qc:['ratio-only','visit','pool']}:id==='prepare'?{pop:['actionable','all']}:{}))if(Object.hasOwn(patch,key)&&allowed.includes(patch[key]))explicit[key+'Chosen']=true;
  const s=normalizeCase(id,{...state,...patch,...explicit});
+ // A revised stage-4 method requires a fresh transport interpretation and conclusion.
+ if(id==='prepare'&&['design','missing','prepareMix','prepareJoint'].some(k=>Object.hasOwn(patch,k)&&state[k]!==s[k])){s.prepareTransport='pending';s.prepareVerdict='pending';}
  // Changes upstream invalidate downstream certification, without discarding other chosen parameters.
  const stages=id==='mechanistic'?{buildA:0,buildB:0,assignment:1,qc:1,functional:2,prediction:2,mode:2,fm:2,half:2,residual:2,alternative:4,recoveryPrediction:4,verdict:6,evidence:6}:id==='phenotype'?{method:0,qc:1,fm:2,altFm:4,recovery:2,phenPrediction:2,phenRecovery:4,phenVerdict:6}:{pop:1,effect:2,design:4,missing:4,prepareMix:4,prepareJoint:4,baseline:5,preparePrediction:2,prepareTransport:5,prepareVerdict:6};
  for(const [k,n] of Object.entries(stages))if(Object.hasOwn(patch,k)&&state[k]!==s[k]){s.unlocked=Math.min(s.unlocked,n);s.step=Math.min(s.step,s.unlocked);s.complete=false;if(s.revealed&&(id==='phenotype'&&['method','qc','fm','recovery','phenPrediction','phenRecovery'].includes(k)||id==='mechanistic'&&['buildA','buildB','assignment','qc','functional','prediction','mode','fm','half','residual','alternative','recoveryPrediction'].includes(k)||id==='prepare'&&['pop','effect','preparePrediction'].includes(k)))s.posthoc=true}
