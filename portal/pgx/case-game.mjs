@@ -114,13 +114,16 @@ export function normalizeHistory(id,input){
   let v=null;
   if(id==='phenotype'&&['joint','ratio'].includes(x?.method)&&['ratio-only','visit','pool'].includes(x.qc)&&(x.method==='ratio'||[.4,.5,.6,.7,.8,.9].includes(x.fm)))v={method:x.method,qc:x.qc,fm:x.method==='joint'?x.fm:null};
   if(id==='prepare'&&['none','both','pgx','control'].includes(x?.missing))v={missing:x.missing};
+  if(id==='prepare'&&x?.kind==='weighted'&&['crude','weighted','adjusted'].includes(x.choice))v={kind:'weighted',choice:x.choice};
+  if(id==='prepare'&&x?.kind==='synthetic'&&['crude','common','actionability'].includes(x.choice))v={kind:'synthetic',choice:x.choice};
   if(v&&!out.some(y=>JSON.stringify(y)===JSON.stringify(v)))out.push(v);
  }
  return out;
 }
 export function recordViewed(id,s){
  const v=id==='phenotype'&&s.step===3?{method:s.method,qc:s.qc,fm:s.fm}:id==='prepare'&&s.step===4&&s.pop==='all'?{missing:s.missing}:null;
- return normalizeHistory(id,[...(s.history||[]),v]);
+ const extra=id==='prepare'&&s.step===4?[{kind:'weighted',choice:s.prepareMix},{kind:'synthetic',choice:s.prepareJoint}]:[];
+ return normalizeHistory(id,[...(s.history||[]),v,...extra]);
 }
 function historyView(id,lang,s){
  const T=(fr,en)=>t(lang,fr,en),f=x=>fmt(lang,x,3);
@@ -132,10 +135,12 @@ function historyView(id,lang,s){
    const qc={'ratio-only':T('Ratio J14 exclu','Day 14 ratio excluded'),visit:T('Visite J14 exclue','Day 14 visit excluded'),pool:T('Horaires mélangés (exploratoire)','Mixed times (exploratory)')}[x.qc];
    return '<li>'+qc+' — '+T('ratio exposé','exposed ratio')+' '+f(a.ratio)+'; '+(x.method==='joint'?'CL '+f(a.clMean)+' L/h; fm '+f(x.fm)+'; '+T('activité compatible','compatible activity')+' '+(a.activity.activity===null?T('incompatible','incompatible'):f(a.activity.activity)):T('ratios seuls','ratios only'))+'</li>';
   }
+  if(x.kind==='weighted')return '<li>'+T('PREPARE : agrégats observés, poids cibles 50/50 par actionnabilité (pas médicament/centre/période)','PREPARE: observed aggregates, 50/50 target actionability weights (not drug/centre/period)')+' — '+T('choix','choice')+': '+({crude:T('brut','crude'),weighted:T('pondéré','weighted'),adjusted:T('ajustement non justifié','unsupported adjustment')}[x.choice])+'; RD '+f(100*prepareMixRD())+' pp '+T('(pondération descriptive, pas un nouveau dénominateur observé)','(descriptive weighting, not a new observed denominator)')+'</li>';
+  if(x.kind==='synthetic')return '<li>'+T('Profils entièrement fictifs, sans effectifs observés','Entirely fictional profiles, no observed counts')+' — '+T('choix','choice')+': '+({crude:T('brut','crude'),common:T('poids communs','common weights'),actionability:T('actionnabilité hors contexte','irrelevant actionability')}[x.choice])+'; '+T('RD brute −12 pp; cible 50/50 : 0 pp; aucune correction de PREPARE','Crude RD −12 pp; 50/50 target: 0 pp; no PREPARE correction')+'</li>';
   const a=missingSensitivity(x.missing),label={none:T('Aucun événement','No events'),both:T('Événements dans les deux bras','Events in both arms'),pgx:T('Événements PGx seulement','PGx events only'),control:T('Événements témoins seulement','Control events only')}[x.missing];
   return '<li>'+label+' — RD '+f(100*a.rd)+' '+T('points','percentage points')+' ('+a.pgxEvents+'/'+a.pgxN+' ; '+a.controlEvents+'/'+a.controlN+')</li>';
  }).join('');
- return '<section data-case-history aria-labelledby="case-history-title"><h3 id="case-history-title">'+T('Résultats affichés précédemment','Previously displayed results')+'</h3><p>'+guidance+'</p><ul>'+rows+'</ul><p>'+ (id==='phenotype'?T('Comparer les ratios uniquement à horaires compatibles. Données fictives.','Compare ratios only at compatible sampling times. Fictional data.'):T('Scénarios extrêmes, mêmes dénominateurs de sensibilité, distincts des résultats observés et du sous-groupe actionnable.','Extreme scenarios with common sensitivity denominators, distinct from observed results and the actionable subgroup.'))+'</p></section>';
+ return '<section data-case-history aria-labelledby="case-history-title"><h3 id="case-history-title">'+T('Résultats affichés précédemment','Previously displayed results')+'</h3><p>'+guidance+'</p><ul>'+rows+'</ul><p>'+ (id==='phenotype'?T('Comparer les ratios uniquement à horaires compatibles. Données fictives.','Compare ratios only at compatible sampling times. Fictional data.'):T('Les scénarios de données manquantes ont des dénominateurs de sensibilité communs ; agrégats observés pondérés et profils fictifs sont des résultats distincts.','Missing-data scenarios use common sensitivity denominators; weighted observed aggregates and fictional profiles are separate results.'))+'</p></section>';
 }
 
 export function normalizeCase(id,input){
