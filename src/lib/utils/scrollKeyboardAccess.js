@@ -25,6 +25,11 @@ export function scrollKeyboardAccess(node, descendants) {
     }
     for (const el of elements) {
       if (!watched.has(el)) { watched.add(el); resize.observe(el); }
+      // Adopt only our generated static fallback, never an author's tabindex.
+      if (el.hasAttribute('data-scroll-keyboard-fallback')) {
+        if (el.getAttribute('tabindex') === '0') added.add(el);
+        el.removeAttribute('data-scroll-keyboard-fallback');
+      }
       const style = getComputedStyle(el);
       const scrolls = (/(auto|scroll)/.test(style.overflowX) && el.scrollWidth > el.clientWidth)
         || (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight);
