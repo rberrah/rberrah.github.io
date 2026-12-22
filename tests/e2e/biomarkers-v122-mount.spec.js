@@ -195,9 +195,21 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await field('measurement').selectOption('cancer');await expect(next).toBeDisabled();await field('measurement').selectOption('signal');await snapshot('fit-04-protocol');await next.click();await stageFocus(root);await expect(root).toContainText('10.1155/2024/4849620');
   await back.click();await expect(field('basis')).toBeDisabled();await next.click();await field('verification').selectOption('complete');await expect(next).toBeDisabled();await field('verification').selectOption('partial');await next.click();await calculate(root,'[data-fit-calculation]','9.167e1',dec('91.67'),next);await next.click();
   await field('candidate').selectOption('20');await snapshot('fit-05-thresholds');await next.click();await next.click();
-  await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');await field('followup').selectOption('close');
+  await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');const followupSnapshot=async(name,expected)=>{
+   const choice=field('followup'),evidence=root.locator('[data-fit-decision-evidence]');
+   await expect(choice).toBeFocused();await expect(choice).toHaveValue(expected);
+   await expect(evidence).toContainText(loc('71,2 %','71.2%',lang));
+   const geometry=await choice.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('.mirror-header').getBoundingClientRect(),f=document.querySelector('#fit-case [data-fit-decision-evidence] p').getBoundingClientRect();return {top:r.top,bottom:r.bottom,header:h.bottom,feedbackTop:f.top,feedbackBottom:f.bottom,viewport:innerHeight}});
+   expect(geometry.top).toBeGreaterThanOrEqual(geometry.header-1);expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport);
+   await testInfo.attach(name+'-geometry',{body:JSON.stringify(geometry),contentType:'application/json'});
+   const p=testInfo.outputPath(name+'-viewport.png');await page.screenshot({path:p,fullPage:false,animations:'disabled'});await testInfo.attach(name+'-viewport',{path:p,contentType:'image/png'});
+  };
+  await field('followup').focus();await field('followup').press('End');await field('followup').press('Enter');
+  // Select explicitly if native keyboard ordering differs; preserve the real focus check.
+  if(await field('followup').inputValue()!=='close')await field('followup').selectOption('close');
+  await followupSnapshot('fit-followup-rejected','close');
   let r=await download(page,root.locator('[data-fit-export]'));expect(r.status).toBe('draft');expect(r.followup.publishedPaths.diagnosed).toBe(2);
-  await field('followup').selectOption('review');r=await download(page,root.locator('[data-fit-export]'));
+  await field('followup').selectOption('review');await followupSnapshot('fit-followup-revised','review');r=await download(page,root.locator('[data-fit-export]'));
   assertExperiment(r,'fit','controlled');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.guidedInvestigation.hypothesis).toBe('sampling');expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);
   expect(r.observed.counts[0].tp).toBe(22);expect(r.observed.counts[0].fn).toBe(2);expect(r.observed.reviewed.threshold).toBe(20);
   await page.reload();expect((await download(page,root.locator('[data-fit-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('fit-06-report');await expect(root.locator('.bm-compact-numbers')).toBeVisible();await expect(field('conclusion')).toBeVisible();await expect(field('followup')).toBeVisible();await expect(field('plan')).toBeVisible();await compactGeometry(root,testInfo,'fit','report-collapsed',width,lang,theme,{baseline:compactReference.fitReport,limit:.75});await expandAll(root);await compactGeometry(root,testInfo,'fit','report-expanded',width,lang,theme,{expanded:true,baseline:compactReference.fitReport});
