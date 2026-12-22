@@ -167,3 +167,19 @@ for(const lang of ['fr','en'])for(const theme of ['light','dark']){
     expect((await new AxeBuilder({page}).include('[data-testid="variable-importance-lab"] .chip').withRules(['color-contrast']).analyze()).violations).toEqual([]);
   });
 }
+
+test('chapter overflow is keyboard scrollable after hydration', async ({page}) => {
+  await page.setViewportSize({width:320,height:844});
+  await page.goto('/chapitres/nonmem-modele-structural/?lang=en');
+  const pre=page.locator('.prose pre').first();
+  await expect(pre).toBeVisible();
+  await pre.evaluate(el=>{el.style.width='100px';el.style.maxWidth='100px';el.style.overflowX='auto';});
+  await expect(pre).toHaveAttribute('tabindex','0');
+  await pre.focus();
+  await expect(pre).toBeFocused();
+  await pre.evaluate(el=>{el.scrollLeft=0;});
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(()=>pre.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+  const audit=await new AxeBuilder({page}).include('.prose').withRules(['scrollable-region-focusable']).analyze();
+  expect(audit.violations).toEqual([]);
+});
