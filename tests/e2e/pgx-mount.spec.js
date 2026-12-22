@@ -583,10 +583,16 @@ for(const [lang,width] of [['fr',320],['en',390]])test('PGx PREPARE case-mix cho
  await choose('prepareJoint','actionability');await expect(evidence).toContainText(lang==='fr'?'pas à ces profils fictifs':'not these fictional profiles');await expect(next).toBeDisabled();
  await history.screenshot({path:info.outputPath('prepare-casemix-wrong.png'),animations:'disabled'});
  await page.reload();await ready(page);await expect(field('prepareMix')).toHaveValue('adjusted');await expect(field('prepareJoint')).toHaveValue('actionability');
- await choose('prepareMix','weighted');await expect(next).toBeDisabled();await choose('prepareJoint','common');await expect(next).toBeEnabled();
+ // Real keyboard correction from the restored incorrect selections.
+ await field('prepareMix').focus();await page.keyboard.press('ArrowUp');await expect(field('prepareMix')).toHaveValue('weighted');await expect(field('prepareMix')).toBeFocused();await expect(next).toBeDisabled();
+ await field('prepareJoint').focus();await page.keyboard.press('ArrowUp');await expect(field('prepareJoint')).toHaveValue('common');await expect(field('prepareJoint')).toBeFocused();await expect(next).toBeEnabled();
  await expect(history).toContainText(lang==='fr'?'RD pondérée de référence':'Reference weighted RD');await expect(history).toContainText(lang==='fr'?'Profils entièrement fictifs':'Entirely fictional profiles');
+ await expect(history.locator('p').filter({hasText:'P — PREPARE'})).toHaveCount(1);await expect(history.locator('p').filter({hasText:lang==='fr'?'F — Profils entièrement fictifs':'F — Entirely fictional profiles'})).toHaveCount(1);
+ const rows=history.locator('li');await expect(rows).toHaveCount(5);await expect(rows.nth(0)).toContainText('628/3290');
+ await expect(rows.nth(1)).toContainText(lang==='fr'?'ajustement non justifié':'unsupported adjustment');await expect(rows.nth(2)).toContainText(lang==='fr'?'actionnabilité hors contexte':'irrelevant actionability');await expect(rows.nth(3)).toContainText(lang==='fr'?'pondéré':'weighted');await expect(rows.nth(4)).toContainText(lang==='fr'?'poids communs':'common weights');
+ const geometry=await history.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}));console.log('PGX_COMPACT_HISTORY '+JSON.stringify({lang,width,...geometry}));expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth+1);
  await history.screenshot({path:info.outputPath('prepare-casemix-corrected.png'),animations:'disabled'});
- await next.click();await choose('prepareTransport','larger');await next.click();await choose('prepareVerdict','context');await next.click();await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');
+ await next.focus();await page.keyboard.press('Enter');await expect(field('prepareTransport')).toBeVisible();await choose('prepareTransport','larger');await next.click();await choose('prepareVerdict','context');await next.click();await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');
  await expect(evidence).toContainText(lang==='fr'?'Synthèse du case-mix':'Case-mix synthesis');await expect(evidence).toContainText(lang==='fr'?'aucune estimation ajustée de PREPARE':'no adjusted PREPARE estimate');
  await page.locator('[data-case-step="4"]').click();await choose('prepareMix','crude');await expect(next).toBeDisabled();await expect(page.locator('[data-case-step="6"]')).toBeDisabled();
  await choose('prepareMix','weighted');await next.click();await expect(field('prepareTransport')).toHaveValue('pending');await expect(next).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
