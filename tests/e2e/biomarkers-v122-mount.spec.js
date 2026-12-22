@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'43aed01eebd97bb0d9840b868bb06c0c0c5b50efa88d0f74e9e20c073b7df18d', 'src/learning.css':'aeb8d5de6f703363b998aec6e7ca956db2fce040e2f2ddd4cfaec5ad0eb1238c', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'1fc1f1ac5ec4125e8097761361b4a7200b577cc3b3782bf1066a6b84ddc5fd94', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'cb5a8ea68b8169bd65b1f0e1226ee5028b1a97c984ce559cc4dc82b78d289fb7', 'src/learning.css':'aeb8d5de6f703363b998aec6e7ca956db2fce040e2f2ddd4cfaec5ad0eb1238c', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'1fc1f1ac5ec4125e8097761361b4a7200b577cc3b3782bf1066a6b84ddc5fd94', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(manifest)).toHaveLength(69);
@@ -195,9 +195,26 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await field('measurement').selectOption('cancer');await expect(next).toBeDisabled();await field('measurement').selectOption('signal');await snapshot('fit-04-protocol');await next.click();await stageFocus(root);await expect(root).toContainText('10.1155/2024/4849620');
   await back.click();await expect(field('basis')).toBeDisabled();await next.click();await field('verification').selectOption('complete');await expect(next).toBeDisabled();await field('verification').selectOption('partial');await next.click();await calculate(root,'[data-fit-calculation]','9.167e1',dec('91.67'),next);await next.click();
   await field('candidate').selectOption('20');await snapshot('fit-05-thresholds');await next.click();await next.click();
-  await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');await field('followup').selectOption('close');
+  await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');
+  const followupSnapshot=async(name,expected)=>{
+   const choice=field('followup'),evidence=root.locator('[data-fit-decision-evidence]');
+   await expect(choice).toBeFocused();await expect(choice).toHaveValue(expected);
+   await expect(evidence).toContainText(loc('71,2 %','71.2%',lang));
+   const measure=()=>choice.evaluate(el=>{
+    const r=el.getBoundingClientRect(),label=el.closest('label'),lr=label.getBoundingClientRect(),h=document.querySelector('.mirror-header').getBoundingClientRect(),f=document.querySelector('#fit-case [data-fit-decision-evidence] p').getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {top:r.top,bottom:r.bottom,labelTop:lr.top,labelBottom:lr.bottom,header:h.bottom,feedbackTop:f.top,feedbackBottom:f.bottom,viewport:innerHeight,hit:hit===el||el.contains(hit)};
+   });
+   await expect.poll(async()=>{const g=await measure();return g.labelTop>=g.header-1&&g.top>=g.header-1&&g.labelBottom<=g.viewport&&g.bottom<=g.viewport&&g.hit&&g.feedbackTop<g.viewport-24;}).toBe(true);
+   const geometry=await measure();
+   await testInfo.attach(name+'-geometry',{body:JSON.stringify(geometry),contentType:'application/json'});
+   const p=testInfo.outputPath(name+'-viewport.png');await page.screenshot({path:p,fullPage:false,animations:'disabled'});await testInfo.attach(name+'-viewport',{path:p,contentType:'image/png'});
+  };
+  await field('followup').focus();await field('followup').press('End');
+  await followupSnapshot('fit-followup-rejected','close');
   let r=await download(page,root.locator('[data-fit-export]'));expect(r.status).toBe('draft');expect(r.followup.publishedPaths.diagnosed).toBe(2);
-  await field('followup').selectOption('review');r=await download(page,root.locator('[data-fit-export]'));
+  await field('followup').focus();await field('followup').press('ArrowUp');
+  await followupSnapshot('fit-followup-revised','review');r=await download(page,root.locator('[data-fit-export]'));
   assertExperiment(r,'fit','controlled');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.guidedInvestigation.hypothesis).toBe('sampling');expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);
   expect(r.observed.counts[0].tp).toBe(22);expect(r.observed.counts[0].fn).toBe(2);expect(r.observed.reviewed.threshold).toBe(20);
   await page.reload();expect((await download(page,root.locator('[data-fit-export]'))).guidedInvestigation).toEqual(r.guidedInvestigation);await snapshot('fit-06-report');await expect(root.locator('.bm-compact-numbers')).toBeVisible();await expect(field('conclusion')).toBeVisible();await expect(field('followup')).toBeVisible();await expect(field('plan')).toBeVisible();await compactGeometry(root,testInfo,'fit','report-collapsed',width,lang,theme,{baseline:compactReference.fitReport,limit:.75});await expandAll(root);await compactGeometry(root,testInfo,'fit','report-expanded',width,lang,theme,{expanded:true,baseline:compactReference.fitReport});
