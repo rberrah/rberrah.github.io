@@ -255,7 +255,7 @@ test('reasoned analytical and FIT dossiers, source counts and explicit draft sta
  const next=(root,prefix)=>root.locator('[data-'+prefix+'-nav="1"]');
  async function download(root,prefix){const p=page.waitForEvent('download');await root.locator('[data-'+prefix+'-export]').click();const d=await p;return JSON.parse(readFileSync(await d.path(),'utf8'));}
  await a.locator('[data-case-reset]').click();await runCreatinineControl(a);await next(a,'case').click();await field(a,'case','factor').selectOption('8');await field(a,'case','context').selectOption('interference');await field(a,'case','designChoice').selectOption('complete');await next(a,'case').click();await expect(a.getByRole('img',{name:'CV totaux et exigence'})).toBeVisible();await next(a,'case').click();await a.locator('[data-case-worked]').click();await next(a,'case').click();await next(a,'case').click();await field(a,'case','conclusion').selectOption('conditional');await field(a,'case','plan').selectOption('correlation');await expect(a).toContainText('Dossier à compléter');await field(a,'case','plan').selectOption('paired');await expect(a).toContainText('Dossier pédagogique argumenté');let r=await download(a,'case');expect(r.status).toBe('reasoned-teaching-assessment');expect(r.criteria.factor).toBe('8');expect(r.results.contextualCandidates).toEqual(['open']);await field(a,'case','conclusion').selectOption('unconditional');expect((await download(a,'case')).status).toBe('draft');
- await focusPanel(page,'fit-study');await f.locator('[data-fit-reset]').click();await runFitControl(f);await next(f,'fit').click();await field(f,'fit','verification').selectOption('partial');await next(f,'fit').click();await f.locator('[data-fit-worked]').click();await next(f,'fit').click();await expect(f.getByRole('img',{name:'Tests positifs et cancers connus manqués par seuil'})).toBeVisible();await field(f,'fit','candidate').selectOption('20');await field(f,'fit','inspect').selectOption('50');await next(f,'fit').click();await next(f,'fit').click();await field(f,'fit','conclusion').selectOption('conditional');await field(f,'fit','plan').selectOption('independent');await expect(f).toContainText('Dossier pédagogique argumenté');r=await download(f,'fit');expect(r.observed.selected).toBe(20);expect(r.observed.reviewed.positive).toBe(341);expect(r.hypothetical.n).toBe(1000);await field(f,'fit','conclusion').selectOption('approve');expect((await download(f,'fit')).status).toBe('draft');
+ await focusPanel(page,'fit-study');await f.locator('[data-fit-reset]').click();await runFitControl(f);await next(f,'fit').click();await field(f,'fit','verification').selectOption('partial');await next(f,'fit').click();await f.locator('[data-fit-worked]').click();await next(f,'fit').click();await expect(f.getByRole('img',{name:'Tests positifs et cancers connus manqués par seuil'})).toBeVisible();await field(f,'fit','candidate').selectOption('20');await field(f,'fit','inspect').selectOption('50');await next(f,'fit').click();await next(f,'fit').click();await field(f,'fit','conclusion').selectOption('conditional');await field(f,'fit','plan').selectOption('independent');await expect(f).toContainText('Dossier à compléter');expect((await download(f,'fit')).status).toBe('draft');await field(f,'fit','followup').selectOption('review');await expect(f).toContainText('Dossier pédagogique argumenté');r=await download(f,'fit');expect(r.observed.selected).toBe(20);expect(r.observed.reviewed.positive).toBe(341);expect(r.hypothetical.n).toBe(1000);await field(f,'fit','conclusion').selectOption('approve');expect((await download(f,'fit')).status).toBe('draft');
 });
 
 
@@ -400,4 +400,33 @@ for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('
   await focusPanel(page,'fit-study');await check('fit-study',true);
   await page.screenshot({path:info.outputPath('decision-fit-panel-expanded-header.png'),animations:'disabled'});
  }
+});
+
+
+// FIT follow-up is an explicit decision, not an implicitly accepted default.
+for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong choice, persisted correction and export '+lang,async({page},info)=>{
+ test.setTimeout(120000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:900});await ready(page,'game/',lang,'fit-study');
+ const c=page.locator('#fit-case'),next=c.locator('[data-fit-nav="1"]'),field=k=>c.locator('[data-fit-field="'+k+'"]');
+ const evidence=c.locator('[data-fit-decision-evidence]');
+ const status=c.locator('.bm-report');
+ async function download(){const p=page.waitForEvent('download');await c.locator('[data-fit-export]').click();const d=await p;return JSON.parse(readFileSync(await d.path(),'utf8'));}
+ await c.locator('[data-fit-reset]').click();await runFitControl(c);await next.click();
+ await field('verification').selectOption('partial');await next.click();await c.locator('[data-fit-worked]').click();await next.click();
+ await field('candidate').selectOption('20');await next.click();await next.click();
+ await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');
+ await expect(field('followup')).toHaveValue('pending');await expect(status).toContainText(lang==='fr'?'Dossier à compléter':'Assessment incomplete');expect((await download()).status).toBe('draft');
+ await field('followup').selectOption('close');await expect(evidence).toContainText(lang==='fr'?'Clôture refusée':'Closure rejected');
+ await expect(evidence).toContainText(lang==='fr'?'71,2 %':'71.2%');await expect(evidence).toContainText(lang==='fr'?'ne constitue pas une estimation garantie du risque individuel':'not a guaranteed estimate of individual risk');
+ await expect(status).toContainText(lang==='fr'?'Dossier à compléter':'Assessment incomplete');let report=await download();expect(report.status).toBe('draft');expect(report.followup.choice).toBe('close');
+ await evidence.screenshot({path:info.outputPath('decision-fit-followup-wrong.png')});
+ await page.reload();await expect(field('followup')).toHaveValue('close');await expect(evidence).toContainText(lang==='fr'?'Clôture refusée':'Closure rejected');
+ await field('followup').focus();await page.keyboard.press('ArrowUp');await page.keyboard.press('Enter');await expect(field('followup')).toHaveValue('review');
+ await expect(evidence).toContainText(lang==='fr'?'ne démontre pas un bénéfice clinique':'does not demonstrate clinical benefit');await expect(status).toContainText(lang==='fr'?'Dossier pédagogique argumenté':'Reasoned teaching assessment');
+ report=await download();expect(report.status).toBe('reasoned-teaching-assessment');expect(report.followup.choice).toBe('review');expect(report.observed.selected).toBe(20);
+ await evidence.screenshot({path:info.outputPath('decision-fit-followup-corrected.png')});
+ await page.reload();await expect(field('followup')).toHaveValue('review');await expect(status).toContainText(lang==='fr'?'Dossier pédagogique argumenté':'Reasoned teaching assessment');
+ await field('followup').selectOption('close');expect((await download()).status).toBe('draft');await expectNoOverflow(page);
+ await c.locator('[data-fit-reset]').click();await expect(c.locator('.bm-case-progress')).toContainText('1/6');await expect(field('followup')).toHaveCount(0);expect(errors).toEqual([]);
 });
