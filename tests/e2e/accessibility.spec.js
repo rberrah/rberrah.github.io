@@ -183,3 +183,52 @@ test('chapter overflow is keyboard scrollable after hydration', async ({page}) =
   const audit=await new AxeBuilder({page}).include('.prose').withRules(['scrollable-region-focusable']).analyze();
   expect(audit.violations).toEqual([]);
 });
+
+
+// Reproduce natural regions from the public 2026-12-22 audit instead of
+// forcing a narrow width on a synthetic code block. Log the early audit
+// state and the settled state separately: a passing settled check does
+// not erase an early public audit finding.
+for (const slug of ['nlmixr2-avance', 'nlmixr2-variabilite', 'monolix-variabilite', 'tdm', 'mab-tmdd']) {
+  test(`natural public overflow diagnostic: ${slug} FR desktop`, async ({page}) => {
+    const selector='.prose pre, .prose .math-rendered, .prose .katex-display';
+    const sample=()=>page.locator(selector).evaluateAll(elements=>elements.flatMap((el,i)=>{
+      const s=getComputedStyle(el);
+      const horizontal=/(auto|scroll)/.test(s.overflowX)&&el.scrollWidth>el.clientWidth;
+      const vertical=/(auto|scroll)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight;
+      if(!horizontal&&!vertical)return [];
+      const child=Array.from(el.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).some(x=>
+        x instanceof HTMLElement&&x.tabIndex>=0&&!x.matches(':disabled')&&!x.closest('[inert]')&&
+        x.getClientRects().length>0&&getComputedStyle(x).visibility==='visible');
+      return [{i,tag:el.tagName,cls:el.className,horizontal,vertical,tabIndex:el.tabIndex,
+        width:el.clientWidth,scrollWidth:el.scrollWidth,height:el.clientHeight,scrollHeight:el.scrollHeight,
+        accessible:el.tabIndex>=0||child}];
+    }));
+    const rule=()=>new AxeBuilder({page}).include('.prose').withRules(['scrollable-region-focusable']).analyze();
+    await page.setViewportSize({width:1440,height:1000});
+    await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
+    await page.goto(`/chapitres/${slug}/?lang=fr`,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('html')).toHaveAttribute('lang','fr');
+    await expect(page.getByTestId('chapter-title')).toBeVisible();
+    await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
+    const early=await sample(), earlyAudit=await rule();
+    console.log('NATURAL_OVERFLOW_EARLY '+JSON.stringify({slug,regions:early,axeTargets:earlyAudit.violations.flatMap(v=>v.nodes.map(n=>n.target))}));
+    try{
+      await expect.poll(async()=> (await sample()).filter(x=>!x.accessible),{timeout:10000}).toEqual([]);
+      const lateAudit=await rule();
+      expect(lateAudit.violations).toEqual([]);
+      const current=await sample();
+      if(slug.startsWith('nlmixr2')||slug.startsWith('monolix')){
+        const natural=current.find(x=>x.tag==='PRE'&&x.horizontal&&x.tabIndex===0);
+        expect(natural,'Natural overflowing PRE in the audited code chapter').toBeDefined();
+        const pre=page.locator(selector).nth(natural.i);
+        await pre.focus();await expect(pre).toBeFocused();
+        const before=await pre.evaluate(el=>el.scrollLeft);
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(()=>pre.evaluate(el=>el.scrollLeft)).toBeGreaterThan(before);
+      }
+    }finally{
+      console.log('NATURAL_OVERFLOW_SETTLED '+JSON.stringify({slug,regions:await sample()}));
+    }
+  });
+}
