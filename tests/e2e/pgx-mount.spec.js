@@ -568,7 +568,7 @@ for(const [lang,width] of [['fr',320],['en',390],['fr',1440],['en',1440]])test('
  await choose('design','cluster');await expect(next).toBeDisabled();await choose('prepareMix','weighted');await choose('prepareJoint','common');await expect(next).toBeEnabled();await expect(rows).toHaveCount(4);await history.screenshot({path:info.outputPath('prepare-displayed-history.png'),animations:'disabled'});
  await page.reload();await ready(page);await expect(rows).toHaveCount(4);
  await page.locator('[data-case-step="1"]').click();await choose('pop','actionable');await expect(rows).toHaveCount(4);await next.click();await next.click();await next.click();
- await expect(rows).toHaveCount(4);await expect(history).toContainText(lang==='fr'?'distincts des résultats observés et du sous-groupe actionnable':'distinct from observed results and the actionable subgroup');
+ await expect(rows).toHaveCount(4);await expect(history).toContainText(lang==='fr'?'distincts des effectifs observés et du sous-groupe actionnable':'distinct from observed counts and the actionable subgroup');
  await page.locator('#case-reset').click();await expect(history).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
