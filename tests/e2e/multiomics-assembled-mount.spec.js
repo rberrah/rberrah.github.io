@@ -738,6 +738,8 @@ for(const lang of ['fr','en'])test('Airway cell QC choice and downstream recover
  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'saturé':'saturated');
  await c.screenshot({path:`test-results/airway-pilot/cell-${lang}-qc-incorrect.png`,animations:'disabled'});
  await c.getByTestId('airway-qc-vary').click();await expect(next).toBeEnabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
+ await c.screenshot({path:`test-results/airway-pilot/cell-${lang}-qc-corrected.png`,animations:'disabled'});
  await page.reload();await expect(next).toBeEnabled();await next.click();
  await c.getByTestId('airway-paired').click();await expect(next).toBeEnabled();
  await c.getByTestId('airway-back').click();
@@ -765,6 +767,8 @@ for(const lang of ['fr','en'])test('Airway drug QC recovery and hypothesis inval
  await expect(next).toBeDisabled();
  await c.screenshot({path:`test-results/airway-pilot/drug-${lang}-qc-incorrect.png`,animations:'disabled'});
  await c.getByTestId('airway-qc-all-positive').click();await expect(next).toBeEnabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
+ await c.screenshot({path:`test-results/airway-pilot/drug-${lang}-qc-corrected.png`,animations:'disabled'});
  await next.click();await c.getByTestId('airway-paired').click();
  await c.getByTestId('airway-back').click();await c.getByTestId('airway-back').click();
  await c.getByRole('button',{name:lang==='fr'?'Différences entre lignées':'Differences between cell lines',exact:true}).click();
