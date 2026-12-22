@@ -590,7 +590,15 @@ for(const [lang,width] of [['fr',320],['en',390]])test('PGx PREPARE case-mix cho
  await expect(history.locator('p').filter({hasText:'P — PREPARE'})).toHaveCount(1);await expect(history.locator('p').filter({hasText:lang==='fr'?'F — Profils entièrement fictifs':'F — Entirely fictional profiles'})).toHaveCount(1);
  const rows=history.locator('li');await expect(rows).toHaveCount(5);await expect(rows.nth(0)).toContainText('628/3290');
  await expect(rows.nth(1)).toContainText(lang==='fr'?'ajustement non justifié':'unsupported adjustment');await expect(rows.nth(2)).toContainText(lang==='fr'?'actionnabilité hors contexte':'irrelevant actionability');await expect(rows.nth(3)).toContainText(lang==='fr'?'pondéré':'weighted');await expect(rows.nth(4)).toContainText(lang==='fr'?'poids communs':'common weights');
- const geometry=await history.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}));console.log('PGX_COMPACT_HISTORY '+JSON.stringify({lang,width,...geometry}));expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth+1);
+ await expect(history).toContainText(lang==='fr'?'pas d’ajustement par médicament, centre ou période':'not adjusted for drug, centre or period');
+ await expect(history).toContainText(lang==='fr'?'pondération descriptive, pas un nouveau dénominateur observé':'descriptive weighting, not a new observed denominator');
+ await expect(history).toContainText(lang==='fr'?'aucune correction de PREPARE':'no PREPARE correction');
+ await expect(history).toContainText(lang==='fr'?'dénominateurs communs de sensibilité, distincts des effectifs observés':'common sensitivity denominators, distinct from observed counts');
+ const geometry=await history.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}));
+ const priorHeight=lang==='fr'?1491.828125:1093.015625;
+ console.log('PGX_COMPACT_HISTORY '+JSON.stringify({lang,width,...geometry,priorHeight,reduction:priorHeight-geometry.height}));
+ expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth+1);
+ expect(geometry.height,'Compact prose must reduce actual history height at the same viewport and decision state').toBeLessThan(priorHeight);
  await history.screenshot({path:info.outputPath('prepare-casemix-corrected.png'),animations:'disabled'});
  await next.focus();await page.keyboard.press('Enter');await expect(field('prepareTransport')).toBeVisible();await choose('prepareTransport','larger');await next.click();await choose('prepareVerdict','context');await next.click();await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');
  await expect(evidence).toContainText(lang==='fr'?'Synthèse du case-mix':'Case-mix synthesis');await expect(evidence).toContainText(lang==='fr'?'aucune estimation ajustée de PREPARE':'no adjusted PREPARE estimate');
