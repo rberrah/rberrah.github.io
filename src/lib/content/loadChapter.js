@@ -38,8 +38,11 @@ const CALLOUTS_EN = {
 const files = import.meta.glob('../../content/chapters/*.md', { query: '?raw', import: 'default' });
 const enFiles = import.meta.glob('../../content/chapters/en/*.md', { query: '?raw', import: 'default' });
 
+// Generated scroll-capable content is keyboard reachable before Svelte hydrates.
+// The scroll action adopts this marker and removes redundant stops after measuring layout.
+const initialScrollFocus = ' tabindex="0" data-scroll-keyboard-fallback';
 function renderMd(src) {
-  return md.render(renderMath(src));
+  return md.render(renderMath(src)).replaceAll('<pre>', '<pre'+initialScrollFocus+'>');
 }
 
 function renderBody(body, lang = 'fr') {
@@ -151,7 +154,8 @@ function renderMath(source) {
     .replace(/`[^`\n]*`/g, keep);
   const rendered = protectedSource
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
-      const html = katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false });
+      const html = katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false })
+        .replace('<span class="katex-display">', '<span class="katex-display"'+initialScrollFocus+'>');
       return `\n<div class="math-rendered math-display">${html}</div>\n`;
     })
     .replace(/\$([^$\n]+?)\$/g, (_, tex) =>

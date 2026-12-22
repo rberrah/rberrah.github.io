@@ -67,11 +67,14 @@ test('overflow code blocks gain keyboard access without changing the source text
 
 test('scroll access covers one-pixel and dynamic overflow without redundant stops', async ({page})=>{
   const source=await readFile(new URL('../../src/lib/utils/scrollKeyboardAccess.js',import.meta.url),'utf8');
-  await page.setContent('<style>pre{width:100px;overflow:auto}span.wide{display:inline-block;width:101px}</style><main><pre id="one"><span class="wide">x</span></pre><pre id="short">short</pre><pre id="hidden"><span class="wide">x</span><button hidden>hidden</button></pre><pre id="authored" tabindex="0">short</pre></main>');
+  await page.setContent('<style>pre{width:100px;overflow:auto}span.wide{display:inline-block;width:101px}</style><main><pre id="one"><span class="wide">x</span></pre><pre id="short">short</pre><pre id="hidden"><span class="wide">x</span><button hidden>hidden</button></pre><pre id="authored" tabindex="0">short</pre><pre id="fallback-wide" tabindex="0" data-scroll-keyboard-fallback><span class="wide">x</span></pre><pre id="fallback-short" tabindex="0" data-scroll-keyboard-fallback>short</pre></main>');
   await page.addScriptTag({content:source.replace('export function','function')+'\nwindow.__scrollAccess=scrollKeyboardAccess(document.querySelector("main"),true);'});
   await expect(page.locator('#one')).toHaveAttribute('tabindex','0');
   await expect(page.locator('#hidden')).toHaveAttribute('tabindex','0');
   await expect(page.locator('#short')).not.toHaveAttribute('tabindex','0');
+  await expect(page.locator('#fallback-wide')).toHaveAttribute('tabindex','0');
+  await expect(page.locator('#fallback-short')).not.toHaveAttribute('tabindex','0');
+  await expect(page.locator('[data-scroll-keyboard-fallback]')).toHaveCount(0);
   await page.locator('#short').evaluate(el=>{el.innerHTML='<span class="wide">x</span>';});
   await expect(page.locator('#short')).toHaveAttribute('tabindex','0');
   await page.locator('#short span').evaluate(el=>{el.style.width='10px';});
@@ -81,6 +84,7 @@ test('scroll access covers one-pixel and dynamic overflow without redundant stop
   await page.evaluate(()=>window.__scrollAccess.destroy());
   await expect(page.locator('#one')).not.toHaveAttribute('tabindex','0');
   await expect(page.locator('#authored')).toHaveAttribute('tabindex','0');
+  await expect(page.locator('#fallback-wide')).not.toHaveAttribute('tabindex','0');
 });
 test('native range targets on PD and FIH have 24px minimum height',async({page})=>{
   for(const route of ['/chapitres/pd-direct/?lang=en','/chapitres/trials-fih/?lang=en']){
@@ -231,4 +235,27 @@ for (const slug of ['nlmixr2-avance', 'nlmixr2-variabilite', 'monolix-variabilit
       console.log('NATURAL_OVERFLOW_SETTLED '+JSON.stringify({slug,regions:await sample()}));
     }
   });
+}
+
+ 
+// A slow or unavailable application script must not strand the initial generated
+// code or display-math content. This test exercises actual prerendered pages.
+for(const [slug,selector] of [['nlmixr2-avance','.prose pre'],['mab-tmdd','.prose .katex-display']]){
+ test(`prerendered scroll region keyboard access without hydration: ${slug}`,async({page})=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.route('**/*',route=>route.request().resourceType()==='script'?route.abort():route.continue());
+  await page.goto('/chapitres/'+slug+'/?lang=fr',{waitUntil:'domcontentloaded'});
+  await page.locator('h1').first().waitFor({state:'visible'});
+  await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))]));
+  const regions=page.locator(selector);
+  const index=await regions.evaluateAll(nodes=>nodes.findIndex(el=>/auto|scroll/.test(getComputedStyle(el).overflowX)&&el.scrollWidth>el.clientWidth));
+  expect(index,'Naturally overflowing initial region, no artificial width').toBeGreaterThanOrEqual(0);
+  const region=regions.nth(index);
+  await expect(region).toHaveAttribute('data-scroll-keyboard-fallback','');
+  await expect(region).toHaveAttribute('tabindex','0');
+  await region.focus();await expect(region).toBeFocused();
+  await region.evaluate(el=>{el.scrollLeft=0;});
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(()=>region.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ });
 }
