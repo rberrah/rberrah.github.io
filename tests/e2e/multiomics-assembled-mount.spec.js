@@ -731,7 +731,10 @@ for(const lang of ['fr','en'])test('Airway cell QC choice and downstream recover
  await next.click();await c.getByTestId('airway-inspect').click();
  await c.getByTestId('airway-map-0').selectOption('0');await c.getByTestId('airway-verify').click();
  await expect(next).toBeDisabled();
- await c.getByTestId('airway-qc-interaction').click();await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
+ await c.getByTestId('airway-qc-interaction').focus();
+ await expect(c.getByTestId('airway-qc-interaction')).toBeFocused();
+ await page.keyboard.press('Enter');await expect(next).toBeDisabled();
  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'saturé':'saturated');
  await c.screenshot({path:`test-results/airway-pilot/cell-${lang}-qc-incorrect.png`,animations:'disabled'});
  await c.getByTestId('airway-qc-vary').click();await expect(next).toBeEnabled();
@@ -754,7 +757,10 @@ for(const lang of ['fr','en'])test('Airway drug QC recovery and hypothesis inval
  await next.click();await c.getByTestId('airway-inspect').click();
  await c.getByTestId('airway-map-0').selectOption('0');await c.getByTestId('airway-verify').click();
  await expect(next).toBeDisabled();
- await c.getByTestId('airway-qc-mixed').click();
+ await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
+ await c.getByTestId('airway-qc-mixed').focus();
+ await expect(c.getByTestId('airway-qc-mixed')).toBeFocused();
+ await page.keyboard.press('Enter');
  await expect(c.getByTestId('airway-qc-feedback')).toContainText('4/4');
  await expect(next).toBeDisabled();
  await c.screenshot({path:`test-results/airway-pilot/drug-${lang}-qc-incorrect.png`,animations:'disabled'});
@@ -765,6 +771,7 @@ for(const lang of ['fr','en'])test('Airway drug QC recovery and hypothesis inval
  await next.click();
  await expect(next).toBeDisabled();
  await expect(c.getByTestId('airway-qc-all-positive')).toHaveCount(0);
+ await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
  await expect(c.getByTestId('airway-report-count')).toHaveCount(0);
  await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
 });
