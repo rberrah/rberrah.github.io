@@ -116,13 +116,15 @@ export function normalizeHistory(id,input){
   if(id==='prepare'&&['none','both','pgx','control'].includes(x?.missing))v={missing:x.missing};
   if(id==='prepare'&&x?.kind==='weighted'&&['crude','weighted','adjusted'].includes(x.choice))v={kind:'weighted',choice:x.choice};
   if(id==='prepare'&&x?.kind==='synthetic'&&['crude','common','actionability'].includes(x.choice))v={kind:'synthetic',choice:x.choice};
+  if(id==='prepare'&&x?.kind==='benefit'&&['a','b','same'].includes(x.choice))v={kind:'benefit',choice:x.choice};
+  if(id==='prepare'&&x?.kind==='transfer'&&['baseline','mix','joint'].includes(x.choice))v={kind:'transfer',choice:x.choice};
   if(v&&!out.some(y=>JSON.stringify(y)===JSON.stringify(v)))out.push(v);
  }
  return out;
 }
 export function recordViewed(id,s){
  const v=id==='phenotype'&&s.step===3?{method:s.method,qc:s.qc,fm:s.fm}:id==='prepare'&&s.step===4&&s.pop==='all'?{missing:s.missing}:null;
- const extra=id==='prepare'&&s.step===4?[{kind:'weighted',choice:s.prepareMix},{kind:'synthetic',choice:s.prepareJoint}]:[];
+ const extra=id==='prepare'&&s.step===4?[{kind:'weighted',choice:s.prepareMix},{kind:'synthetic',choice:s.prepareJoint}]:id==='prepare'&&s.step===5?[{kind:'benefit',choice:s.prepareBenefit},{kind:'transfer',choice:s.prepareEvidence}]:[];
  return normalizeHistory(id,[...(s.history||[]),v,...extra]);
 }
 function historyView(id,lang,s){
@@ -139,6 +141,8 @@ function historyView(id,lang,s){
   }
   if(x.kind==='weighted')return '<li>P — '+T('choix','choice')+': '+({crude:T('brut','crude'),weighted:T('pondéré','weighted'),adjusted:T('ajustement non justifié','unsupported adjustment')}[x.choice])+'</li>';
   if(x.kind==='synthetic')return '<li>F — '+T('choix','choice')+': '+({crude:T('brut','crude'),common:T('poids communs','common weights'),actionability:T('actionnabilité hors contexte','irrelevant actionability')}[x.choice])+'</li>';
+  if(x.kind==='benefit')return '<li>'+T('Bénéfice fictif : ','Fictional benefit: ')+({a:'A',b:'B',same:T('identique','same')}[x.choice])+' — '+T('A : 2 ; B : 3,5 événements évités pour 100.','A: 2; B: 3.5 events prevented per 100.')+'</li>';
+  if(x.kind==='transfer')return '<li>'+T('Preuves de transfert : ','Transfer evidence: ')+({baseline:T('risque initial seul (insuffisant)','baseline risk alone (insufficient)'),mix:T('actionnabilité seule (insuffisante)','actionability alone (insufficient)'),joint:T('données stratifiées et comparabilité (à vérifier)','stratified evidence and comparability (to assess)')}[x.choice])+'</li>';
   const a=missingSensitivity(x.missing),label={none:T('Aucun événement','No events'),both:T('Événements dans les deux bras','Events in both arms'),pgx:T('Événements PGx seulement','PGx events only'),control:T('Événements témoins seulement','Control events only')}[x.missing];
   return '<li>'+label+' — RD '+f(100*a.rd)+' '+T('points','percentage points')+' ('+a.pgxEvents+'/'+a.pgxN+' ; '+a.controlEvents+'/'+a.controlN+')</li>';
  }).join('');
