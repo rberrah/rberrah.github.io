@@ -793,3 +793,34 @@ for(const lang of ['fr','en'])test('Airway drug QC recovery and hypothesis inval
  await expect(c.getByTestId('airway-report-count')).toHaveCount(0);
  await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
 });
+
+
+for(const lang of ['fr','en'])test('Airway technical QC persists and resets '+lang,async({page})=>{
+ await page.setViewportSize({width:lang==='fr'?320:390,height:900});
+ await page.goto('/multiomics/game/?lang='+lang);
+ const c=page.getByTestId('airway-case'),next=c.getByTestId('airway-next');
+ const choose=async()=>{
+  await c.getByRole('button',{name:lang==='fr'?'Variation technique':'Technical variation',exact:true}).click();
+  await next.click();await c.getByTestId('airway-inspect').click();
+  await c.getByTestId('airway-register').click();
+  await c.getByTestId('airway-map-0').selectOption('0');
+  await c.getByTestId('airway-verify').click();
+ };
+ await choose();
+ await expect(next).toBeDisabled();
+ await c.getByTestId('airway-qc-low-sd').click();
+ await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'À réviser':'Revise your choice');
+ await c.getByTestId('airway-qc-tracking').click();
+ await expect(next).toBeEnabled();
+ await page.reload();await expect(next).toBeEnabled();
+ await c.getByTestId('airway-map-0').selectOption('1');
+ await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-decision')).toHaveCount(0);
+ await c.getByTestId('airway-map-0').selectOption('0');
+ await c.getByTestId('airway-verify').click();await expect(next).toBeDisabled();
+ await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
+ await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
+ await choose();await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
+});
