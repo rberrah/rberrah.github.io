@@ -192,6 +192,23 @@ async function wdProbe(page,probe){
  await page.locator('#wd-probe').selectOption(probe);
  await expect(page.locator('.aih-model-explanation')).toBeVisible();
 }
+async function wdTransfer(page,testInfo){
+ const q=id=>page.locator('#wd-'+id);
+ await expect(q('next')).toBeDisabled();await expect(q('transfer-result')).toHaveCount(0);
+ // Deliberately submit a policy error, then recover with external evaluation.
+ // For these existing journeys the frozen model has positive sensitivity and nonzero FPR.
+ await q('transferForecast').selectOption('higher');await expect(q('transfer-result')).toBeVisible();
+ await q('transferPolicy').selectOption('carry');await expect(q('next')).toBeDisabled();
+ await q('transferPolicy').selectOption('retune');await expect(q('next')).toBeDisabled();
+ // The actual contrast can be equal in a boundary case (perfect specificity).
+ const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('aih-wisconsin-study-v1')));
+ const m=(await import('../../portal/aih/src/wdbc-engine.mjs')).wdbcFinal(stored.family,stored.threshold).m;
+ const ppv=p=>{const tp=p*m.sensitivity,fp=(1-p)*(1-m.specificity);return tp+fp?tp/(tp+fp):null;};
+ const expected=ppv(.1)===null||ppv(.4)===null?'undefined':Math.abs(ppv(.1)-ppv(.4))<1e-12?'same':'lower';
+ await q('transferForecast').selectOption(expected);await q('transferPolicy').selectOption('validate');await expect(q('next')).toBeEnabled();
+ await page.reload();await expect(q('next')).toBeEnabled();await expect(q('transferForecast')).toHaveValue(expected);
+ if(testInfo)await q('transfer-result').screenshot({path:testInfo.outputPath('transfer-result.png'),animations:'disabled'});
+}
 async function wdExports(page,family,threshold,replay){
  const [report]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-export').click()]);
  expect(report.suggestedFilename()).toBe('aih-wisconsin-report.json');
@@ -200,6 +217,7 @@ async function wdExports(page,family,threshold,replay){
  expect(json.caseRows).toEqual([{label:'A',sourceRowIndex:208},{label:'B',sourceRowIndex:105}]);
  expect(json.modelsCompared).toContain(family);
  expect(json.thresholdTrials).toContainEqual({family,threshold:Number(threshold)});
+ expect(json.transfer.completed).toBe(true);expect(json.transfer.firstPrediction).toBe('higher');expect(json.transfer.policy).toBe('validate');expect(json.transfer.scenarios.map(v=>v.prevalence)).toEqual([.1,.4]);
  const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);
  expect(script.suggestedFilename()).toBe('aih-wisconsin-reproduction.mjs');
  const actual=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{input:readFileSync(await script.path(),'utf8'),encoding:'utf8',timeout:30000}));
@@ -265,7 +283,7 @@ test('AIH measured Wisconsin: recovery, alternate models, native reproduction',a
   await wdThreshold(page,threshold);
   await wdNext(page);await expect(page.locator('#wd-family')).toHaveCount(0);
   await pilotStage(page,testInfo,'game/development/',lang,family+'-test');
-  await wdNext(page);await page.reload();await expect(page.locator('#wd-conclusion')).toBeVisible();
+  await wdTransfer(page,testInfo);await wdNext(page);await page.reload();await expect(page.locator('#wd-conclusion')).toBeVisible();
   await pilotStage(page,testInfo,'game/development/',lang,family+'-report');
   await wdExports(page,family,threshold,replay);
  }
@@ -333,7 +351,7 @@ test('AIH Wisconsin investigation '+width+' '+lang+' '+theme,async({page},testIn
  await evidence('08-test');
  const errorDetail=g.locator('details').filter({has:page.locator('#wd-fp-pattern')});
  await errorDetail.locator('summary').click();await expect(g.locator('.aih-error-legend span')).toHaveCount(4);await evidence('09-errors');
- await wdNext(page,testInfo,'07-report');await q('conclusion').fill('Conclusion pédagogique / educational conclusion.');
+ await wdTransfer(page,testInfo);await evidence('09-transfer');await wdNext(page,testInfo,'07-report');await q('conclusion').fill('Conclusion pédagogique / educational conclusion.');
  const json=await wdExports(page,family,threshold,false);
  expect(json.modelsCompared).toHaveLength(4);expect(json.thresholdTrials).toHaveLength(2);expect(json.casePrediction).toBe('A');
  expect(json.metrics.brier).toBeCloseTo(family==='three'?.04292247571209137:.05237640919087937,12);
