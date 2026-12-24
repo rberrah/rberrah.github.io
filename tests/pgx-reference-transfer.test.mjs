@@ -77,3 +77,23 @@ test('cumulative PREPARE local abstention blocks both unsupported predictions an
  assert.deepEqual(s.history.filter(x=>x.kind==='local').map(x=>x.choice),['forecast','zero','abstain']);
  assert.equal(defaultCase('mechanistic').prepareLocal,undefined);
 });
+
+test('PREPARE prediction precedes constant-RR sensitivity output and local abstention history',async()=>{
+ let p=defaultCase('prepare');const choose=patch=>p=transition('prepare',p,patch),next=()=>p=advance('prepare',p);
+ next();choose({pop:'actionable'});next();choose({preparePrediction:'lower'});next();next();choose({design:'cluster',prepareMix:'weighted',prepareJoint:'common'});next();
+ let saved={prepare:p};globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
+ const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?prepare-transport-render');
+ const host={innerHTML:'',querySelectorAll(sel){
+  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+ },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
+ try{
+  mountConnectedCases(host,'en','case-prepare');
+  assert.doesNotMatch(host.innerHTML,/id="case-baseline"/);assert.doesNotMatch(host.innerHTML,/Simulated absolute difference/);
+  host.prepareTransport.value='same';host.prepareTransport.onchange();
+  assert.match(host.innerHTML,/id="case-baseline"/);assert.match(host.innerHTML,/Simulated absolute difference/);
+  host.prepareLocal.value='forecast';host.prepareLocal.onchange();
+  assert.match(host.innerHTML,/assumed, unmeasured RR/);
+  host.prepareLocal.value='abstain';host.prepareLocal.onchange();
+  assert.match(host.innerHTML,/not estimable: local RR unknown/);
+ }finally{delete globalThis.localStorage}
+});
