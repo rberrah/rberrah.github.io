@@ -747,7 +747,11 @@ for(const lang of ['fr','en'])test('Airway cell QC choice and downstream recover
  await c.getByTestId('airway-qc-vary').click();await expect(next).toBeEnabled();
  await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'Justifié':'Justified');
  await c.screenshot({path:`test-results/airway-pilot/cell-${lang}-qc-corrected.png`,animations:'disabled'});
- await page.reload();await expect(next).toBeEnabled();await next.click();
+ await page.reload();await expect(next).toBeEnabled();
+ await c.getByTestId('airway-qc-interaction').click();await expect(next).toBeDisabled();
+ await page.reload();await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'saturé':'saturated');
+ await c.getByTestId('airway-qc-vary').click();await expect(next).toBeEnabled();await next.click();
  await c.getByTestId('airway-paired').click();await expect(next).toBeEnabled();
  await c.getByTestId('airway-back').click();
  await c.getByTestId('airway-map-0').selectOption('1');await expect(next).toBeDisabled();
