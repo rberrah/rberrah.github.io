@@ -828,4 +828,9 @@ for(const lang of ['fr','en'])test('Airway technical QC persists and resets '+la
  await c.getByTestId('airway-reset').click();await expect(next).toBeDisabled();
  await choose();await expect(next).toBeDisabled();
  await expect(c.getByTestId('airway-qc-feedback')).toBeHidden();
+ await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
+ await c.getByTestId('airway-qc-low-sd').click();await expect(next).toBeDisabled();
+ await page.reload();await expect(next).toBeDisabled();
+ await expect(c.getByTestId('airway-qc-feedback')).toContainText(lang==='fr'?'À réviser':'Revise your choice');
+ await c.getByTestId('airway-qc-tracking').click();await expect(next).toBeEnabled();
 });
