@@ -555,9 +555,9 @@
     "size": 8438
   },
   "src/wisconsin-ui.mjs": {
-    "git": "6e6845f2d367069f81497ad61affce2999942b19",
-    "sha256": "de390f9e2b66fbe9f9759e74c6f464f74d8864e776e356b9dcb9ed29dd22864b",
-    "size": 47177
+    "git": "06dc64cb98fd22c129a40e4798eeb1d6eeb6011a",
+    "sha256": "4ef69d0adc3a673c2ca5fe3db4b2bd422e5550858d0c6ffbd240db106871ec4e",
+    "size": 56019
   },
   "style.css": {
     "git": "afc1e004c70c6f872ad0d0fc8800072e56b0b7b5",

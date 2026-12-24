@@ -23,7 +23,13 @@ for (const lang of ['en','fr']) {
  change('family','three');change('modelPrediction','low');click('fit');ck(state().trialForecasts.three==='low'&&state().trialForecasts['tree-5']==='high','two predictions retained');change('probe','300');click('next');ck(q('next').disabled&&!q('threshold'),'threshold hidden');
  change('thresholdPrediction','less');ck(q('next').disabled&&!markup.includes(lang==='fr'?'Au seuil choisi :':'At selected threshold:'),'threshold consequence hidden');click('threshold-run');ck(q('next').disabled,'one threshold insufficient');change('threshold','0.7');click('threshold-run');
  const trade=wdbcThresholdTradeoff(prev.validation.map(row=>row.y),prev.models.find(m=>m.family==='three').validationPredictions);ck(state().thresholdTrials.length===2,'two thresholds retained without duplicates');ck(markup.includes(lang==='fr'?'Vos seuils essayés':'Your tested thresholds'),'threshold comparison visible');for(const threshold of [.3,.7]){const v=trade.find(x=>x.threshold===threshold);ck(markup.includes(v.fn+' FN · '+v.fp+' FP'),'exact threshold errors');}
- ck(!markup.includes(lang==='fr'?'Test interne indépendant':'Independent internal test'),'test hidden');click('next');let s=state(),direct=wdbcFinal('three',.7);ck(!q('family')&&s.report.m.brier===direct.m.brier&&!s.replay,'logistic locked');click('next');ck(!!q('conclusion'),'report');
+ ck(!markup.includes(lang==='fr'?'Test interne indépendant':'Independent internal test'),'test hidden');click('next');let s=state(),direct=wdbcFinal('three',.7);ck(!q('family')&&s.report.m.brier===direct.m.brier&&!s.replay,'logistic locked');
+ ck(q('next').disabled&&!q('transferPolicy'),'transfer hidden until forecast');
+ const target=ui.transportContrast(direct.m).direction,wrong=target==='same'?'higher':'same';
+ change('transferForecast',wrong);ck(state().transferFirst===wrong,'first prediction retained');ck(!!q('transferPolicy')&&q('next').disabled,'wrong forecast requires revision');
+ change('transferPolicy','carry');ck(q('next').disabled,'carryover not justified');change('transferPolicy','retune');ck(q('next').disabled,'test retuning invalid');
+ change('transferForecast',target);ck(q('next').disabled,'policy still invalid');change('transferPolicy','validate');ck(!q('next').disabled&&state().transferFirst===wrong,'repaired decision permits report');
+ click('next');ck(!!q('conclusion'),'report');ck(state().transferPolicy==='validate'&&state().transferForecast===target,'completed transfer persists');
  click('reset');ck(state().testSeen&&markup.includes(lang==='fr'?'Mode rejeu':'Replay mode'),'replay warning');
  click('next');change('edaPrediction','concave');change('axis','2');click('next');change('leakPrediction','better');click('leak');click('leak');click('next');
  change('modelPrediction','low');click('fit');change('family','tree-5');change('modelPrediction','low');click('fit');click('next');change('thresholdPrediction','more');click('threshold-run');ck(q('next').disabled,'one threshold insufficient on replay');change('threshold','0.7');click('threshold-run');change('threshold','0.3');click('threshold-run');click('next');
@@ -65,3 +71,22 @@ const gate={family:'three',threshold:.3,thresholdPrediction:'more',thresholdTrie
 for(const trials of [[],[{family:'three',threshold:.3}],[{family:'three',threshold:.3},{family:'radius',threshold:.7}],[{family:'three',threshold:.3},{family:'three',threshold:.3}],[{family:'three',threshold:.1},{family:'three',threshold:.7}]])ck(!ui.thresholdComparisonReady({...gate,thresholdTrials:trials}));
 ck(ui.thresholdComparisonReady({...gate,thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.7}]}));
 ck(!ui.thresholdComparisonReady({...gate,thresholdTried:false,thresholdTrials:[{family:'three',threshold:.3},{family:'three',threshold:.7}]}));
+
+const near=(x,y)=>Math.abs(x-y)<1e-10;
+const projection=ui.expectedTransfer(.9,.8,.1);
+ck(near(projection.tp,90));ck(near(projection.fn,10));ck(near(projection.fp,180));ck(near(projection.tn,720));ck(near(projection.ppv,1/3));
+const contrast=ui.transportContrast({sensitivity:.9,specificity:.8});
+ck(contrast.direction==='lower');ck(near(contrast.high.ppv,.75));
+ck(ui.transportContrast({sensitivity:.9,specificity:1}).direction==='same');
+ck(ui.transportContrast({sensitivity:0,specificity:.9}).direction==='same');
+ck(ui.transportContrast({sensitivity:0,specificity:1}).direction==='undefined');
+assert.throws(()=>ui.expectedTransfer(-.1,.8,.1),RangeError);assert.throws(()=>ui.expectedTransfer(.9,.8,.1,0),RangeError);
+for(const family of WDBC_FAMILIES)for(const threshold of [.1,.3,.5,.7]){
+ const r=wdbcFinal(family,threshold),c=ui.transportContrast(r.m);
+ for(const p of [c.low,c.high]){
+  ck(near(p.tp+p.fn+p.fp+p.tn,1000));ck(near(p.tp+p.fn,1000*p.prevalence));
+  ck(p.ppv===null||p.ppv>=0&&p.ppv<=1);
+ }
+ ck(['lower','same','undefined'].includes(c.direction));
+}
+console.log(n+' cumulative numeric and transfer checks passed');
