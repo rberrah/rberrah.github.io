@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,phenotypeReferenceWitness} from '../portal/pgx/case-game.mjs';
+
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
+function stage4(method){
+ let s=defaultCase('phenotype');
+ const choose=(patch)=>{s=transition('phenotype',s,patch)};
+ const next=()=>{s=advance('phenotype',s)};
+ choose({method});next();choose({qc:'ratio-only'});next();
+ choose({phenPrediction:'lower',...(method==='joint'?{phenExposure:'model'}:{})});next();
+ next();assert.equal(s.step,4);
+ choose({phenRecovery:'higher'});return s;
+}
+test('fractional clearance and reference arithmetic',()=>{
+ const a=phenotypeReferenceWitness();near(a.geneticCL,.6);near(a.inhibitedCL,.4);
+ near(a.normalRatio,2.5);near(a.withinRatio,1.5);
+});
+for(const method of ['joint','ratio'])test(`reference decision gates ${method}, records first choice, survives reload and revision`,()=>{
+ let s=stage4(method);
+ assert.equal(advance('phenotype',s).step,4);
+ for(const wrong of ['swap','normal-only','genotype-only']){
+  s=transition('phenotype',s,{phenReference:wrong});assert.equal(validStage('phenotype',4,s),false);
+  assert.equal(advance('phenotype',s).step,4);
+ }
+ s=transition('phenotype',s,{phenReference:'both'});
+ assert.equal(s.phenReferenceFirst,'swap');assert.equal(validStage('phenotype',4,s),true);
+ s=advance('phenotype',s);assert.equal(s.step,5);
+ s=advance('phenotype',s);assert.equal(s.step,6);
+ s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
+ assert.equal(s.complete,true);
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
+ assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');
+ const legacy={...s};delete legacy.phenReference;delete legacy.phenReferenceFirst;
+ assert.equal(normalizeCase('phenotype',legacy).step,4);
+ s=transition('phenotype',s,{phenReference:'normal-only'});
+ assert.equal(s.step,4);assert.equal(s.complete,false);assert.equal(s.phenReferenceFirst,'swap');
+ assert.equal(resetCase('phenotype',s).phenReferenceFirst,'pending');
+});
+test('bilingual rendered transfer: no premature solution, option-specific correction and visible report',async()=>{
+ let saved={phenotype:stage4('ratio')};
+ globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
+ const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?reference-render-test');
+ const host={innerHTML:'',querySelectorAll(sel){
+  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+ },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
+ mountConnectedCases(host,'fr','case-phenotype');
+ assert.match(host.innerHTML,/choisir la bonne référence/);assert.doesNotMatch(host.innerHTML,/CL pré =/);
+ host.phenReference.value='swap';host.phenReference.onchange();
+ assert.match(host.innerHTML,/Les rapports sont inversés/);assert.match(host.innerHTML,/CL pré =/);
+ mountConnectedCases(host,'en','case-phenotype');
+ assert.match(host.innerHTML,/The ratios are reversed/);
+ host.phenReference.value='both';host.phenReference.onchange();
+ host['#case-next'].onclick();host['#case-next'].onclick();
+ host.phenVerdict.value='compatible';host.phenVerdict.onchange();
+ assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
+ assert.match(host.innerHTML,/Final choice: ×2\.5 versus normal;/);
+ assert.equal(saved.phenotype.phenReferenceFirst,'swap');
+ delete globalThis.localStorage;
+});
