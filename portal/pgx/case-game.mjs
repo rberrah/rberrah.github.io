@@ -584,6 +584,19 @@ function mechanismView(lang,s){
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
 const state=Object.fromEntries(keys.map(id=>[id,normalizeCase(id,saved[id])]));
 const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}};
+// Explicit navigation/choice redraws retain focus without hiding it beneath the shared sticky header.
+export function focusConnectedControl(node){
+ if(!node)return;
+ node.focus({preventScroll:true});
+ if(typeof window==='undefined'||!node.getBoundingClientRect)return;
+ const headers=[...document.querySelectorAll('.mirror-header, .explain-shell header, body > header')];
+ const offset=Math.max(0,...headers.filter(el=>['sticky','fixed'].includes(window.getComputedStyle(el).position)).map(el=>el.getBoundingClientRect().bottom))+8;
+ const r=node.getBoundingClientRect();
+ if(r.top<offset||r.bottom>window.innerHeight-8){
+  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  window.scrollTo({top:Math.min(max,Math.max(0,window.scrollY+r.top-offset)),behavior:'instant'});
+ }
+}
 export function mountConnectedCases(host,lang,hash=''){
  const T=(fr,en)=>t(lang,fr,en),id=keys.find(k=>hash==='case-'+k);
  if(!id){host.innerHTML=`<div class="pgx-game-banner"><p class="pgx-kicker">PGx GAME · ${T('ENQUÊTE SCIENTIFIQUE','SCIENTIFIC INVESTIGATION')}</p><h2>${T('Du dossier à la conclusion','From report to conclusion')}</h2><p>${T('Trois cas suivis. Commencez par le dossier du laboratoire à la PK. Vos choix changent les données retenues, les calculs et le rapport final. Les exercices indépendants sont dans Exercices.','Three connected cases. Start with the laboratory-to-PK report. Your choices change included data, calculations and final report. Independent exercises are in Exercises.')}</p></div><div class="pgx-journey-grid">${keys.map((k,i)=>`<a class="pgx-journey-card" href="#case-${k}"><svg class="pgx-art" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">${i===0?'<path d="M10 80V10m0 70h60M10 20l22 48 18-3 20-40"/><circle cx="32" cy="68" r="4"/>':'<path d="M10 85V10m0 75h60M20 85V35h16v50M48 85V20h16v65"/>'}</svg><div><small>${T('CAS','CASE')} 0${i+1} · ${state[k].complete?T('Terminé','Complete'):state[k].unlocked+'/7'}</small><h3>${tr(lang,cases[k].title)}</h3><p>${tr(lang,cases[k].evidence)}</p><strong>${T('Ouvrir le dossier','Open case')} →</strong></div></a>`).join('')}</div><p><a href="../exercices/?lang=${lang}">${T('Accéder aux exercices indépendants','Open independent exercises')}</a></p>`;return}
@@ -595,7 +608,7 @@ export function mountConnectedCases(host,lang,hash=''){
  host.querySelector('#case-reset').onclick=()=>{explainedChoices[id].clear();state[id]=resetCase(id,state[id]);persist();draw('#case-heading')};
  host.querySelector('#case-prev').onclick=()=>{state[id].step=Math.max(0,state[id].step-1);persist();draw('#case-heading')};
  host.querySelector('#case-next').onclick=()=>{state[id]=advance(id,state[id]);persist();draw('#case-heading')};
- if(focus)host.querySelector(focus)?.focus();
+ if(focus)focusConnectedControl(host.querySelector(focus));
  }draw();
 }
 
