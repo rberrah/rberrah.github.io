@@ -37,6 +37,7 @@ async function solveMountedAirwayFunction(root,next){
   await expect(next).toBeEnabled();
   await q('protocol-rna').click();await expect(next).toBeDisabled();
   await expect(q('contrast-treated-only')).toHaveCount(0);
+  await expect(q('interpretation-contributes')).toHaveCount(0);
   await q('protocol-perturbation').click();await expect(next).toBeDisabled();
   await q('contrast-interaction').click();await expect(next).toBeDisabled();
   await q('interpretation-contributes').click();await expect(next).toBeEnabled();
