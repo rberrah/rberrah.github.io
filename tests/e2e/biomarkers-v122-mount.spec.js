@@ -7,10 +7,10 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'cb5a8ea68b8169bd65b1f0e1226ee5028b1a97c984ce559cc4dc82b78d289fb7', 'src/learning.css':'aeb8d5de6f703363b998aec6e7ca956db2fce040e2f2ddd4cfaec5ad0eb1238c', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'1fc1f1ac5ec4125e8097761361b4a7200b577cc3b3782bf1066a6b84ddc5fd94', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'cb5a8ea68b8169bd65b1f0e1226ee5028b1a97c984ce559cc4dc82b78d289fb7', 'src/learning.css':'aeb8d5de6f703363b998aec6e7ca956db2fce040e2f2ddd4cfaec5ad0eb1238c', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'195e215c566abadd4b967a5cc5a4cf336b702002af3dae2a4626c3dd6641616b','src/creatinine-discordance.mjs':'5c7431d6252fe741b21255ba2df7c2f6825a3f14e7d369ccaec982ed79fc8cfb', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
- expect(Object.keys(manifest)).toHaveLength(69);
+ expect(Object.keys(manifest)).toHaveLength(70);
  expect(Object.keys(manifest).filter(p=>p.endsWith('index.html'))).toHaveLength(22);
  for(const [p,h] of Object.entries(expected))expect(manifest[p],p).toBe(h);
  for(const [p,h] of Object.entries(manifest)){
@@ -18,6 +18,28 @@ test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
   expect(createHash('sha256').update(await r.body()).digest('hex'),p).toBe(h);
  }
 });
+// Complete the mandatory fictional biological and kinetic challenge, with recoverable wrong answers.
+async function completeBiologicalChallenges(root,{recover=false,reload=false}={}){
+ const field=k=>root.locator('[data-case-field="'+k+'"]'),next=root.locator('[data-case-nav="1"]');
+ await expect(next).toBeDisabled();
+ await field('bioPrediction').selectOption('filtration');
+ if(recover){await field('bioMeasurement').selectOption('repeat');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-discordance-feedback]')).toContainText(/production ×2|generation ×2/);}
+ await field('bioMeasurement').selectOption('independent-filtration');
+ if(recover){await field('bioConclusion').selectOption('filtration');await expect(next).toBeDisabled();}
+ await field('bioConclusion').selectOption('production');
+ if(recover){await field('bioTransfer').selectOption('0.75');await expect(next).toBeDisabled();}
+ await field('bioTransfer').selectOption('1.5');
+ await expect(field('bioKineticForecast')).toHaveCount(0);
+ if(recover){await field('bioKinetics').selectOption('steady');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-kinetics-feedback]')).toContainText(/0[.,]667/);}
+ await field('bioKinetics').selectOption('transient');
+ if(recover){await field('bioKineticForecast').selectOption('2');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-kinetics-forecast-feedback]')).toContainText(/un quart|a quarter/);
+  if(reload){await root.page().reload();await expect(field('bioKineticForecast')).toHaveValue('2');await expect(next).toBeDisabled();}
+ }
+ await field('bioKineticForecast').selectOption('1.75');
+ await expect(root.locator('[data-creatinine-kinetics] table')).toContainText(/1[.,]75/);
+ await expect(next).toBeEnabled();
+}
+
 const loc=(fr,en,lang)=>lang==='fr'?fr:en;
 const opts=(root,prefix,k)=>root.locator('[data-'+prefix+'-field="'+k+'"]');
 const step=(root,prefix)=>root.locator('[data-'+prefix+'-nav="1"]');
@@ -147,11 +169,12 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await noOverflow(page);
   const capturePath=testInfo.outputPath('creatinine-bounded-error.png');await result.screenshot({path:capturePath,animations:'disabled'});await testInfo.attach('creatinine-bounded-error',{path:capturePath,contentType:'image/png'});
   const scan=await new AxeBuilder({page}).include('#assay-case').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']).analyze();await testInfo.attach('creatinine-bounded-error-axe',{body:JSON.stringify({violations:scan.violations,incomplete:scan.incomplete},null,2),contentType:'application/json'});expect(scan.violations).toEqual([]);
-  await field('mechanism').selectOption('signal');await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('complete');
+  await field('mechanism').selectOption('signal');await completeBiologicalChallenges(root,{recover:true,reload:true});await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('complete');
   await next.click();await next.click();
   await calculate(root,'[data-case-calculation]','7.37e-2',dec('0.07'),next);
   await next.click();await next.click();await field('conclusion').selectOption('conditional');await field('plan').selectOption('paired');
   let r=await download(page,root.locator('[data-case-export]'));
+  expect(r.guidedInvestigation.biologicalDiscordance.completed).toBe(true);expect(r.guidedInvestigation.biologicalDiscordance.kinetics.firstChoice).toBe('steady');expect(r.guidedInvestigation.biologicalDiscordance.kinetics.forecast.firstChoice).toBe('2');expect(r.guidedInvestigation.biologicalDiscordance.kinetics.forecast.choice).toBe('1.75');
   assertExperiment(r,'cr','controlled');expect(r.status).toBe('reasoned-teaching-assessment');
   expect(r.syntheticMechanism.scenario).toBe('interference');expect(r.publishedAggregates.qc).toHaveLength(4);
   expect(r.results.contextualCandidates).not.toContain('matched');
@@ -338,7 +361,7 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await field('hypothesis').selectOption('production');await field('experiment').selectOption('repeat');await expect(run).toBeDisabled();await field('prediction').selectOption('different');await expect(root.locator('.bm-identification-chart')).toHaveCount(0);
   await run.focus();await page.keyboard.press('Enter');await expect(root.locator('[data-case-observation]')).toBeFocused();await expect(next).toBeDisabled();await expect(root.locator('.bm-identification-chart')).toContainText(lang==='fr'?'69,82':'69.82');await capture('02-repeat');
   await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await expect(root.locator('.bm-identification-chart')).toContainText(lang==='fr'?'87,27':'87.27');await root.locator('details summary').click();await capture('03-control');
-  await field('mechanism').selectOption('filtration');await expect(next).toBeDisabled();await field('mechanism').selectOption('signal');await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('correlation');await expect(next).toBeDisabled();await field('designChoice').selectOption('complete');await capture('04-protocol');await next.click();
+  await field('mechanism').selectOption('filtration');await expect(next).toBeDisabled();await field('mechanism').selectOption('signal');await completeBiologicalChallenges(root,{recover:true});await capture('03b-biological-kinetics');await next.click();await field('context').selectOption('interference');await field('designChoice').selectOption('correlation');await expect(next).toBeDisabled();await field('designChoice').selectOption('complete');await capture('04-protocol');await next.click();
   await expect(root).toContainText('He et al.');await capture('05-published-evidence');
   const qcDetails=root.locator('details').filter({has:page.getByText(lang==='fr'?'Voir les valeurs publiées par contrôle':'View published values by control',{exact:true})});await expect(qcDetails).not.toHaveAttribute('open','');await qcDetails.locator('summary').click();await expect(qcDetails.locator('table')).toBeVisible();await checkLayout();
   const tableRegion=qcDetails.locator('.bm-cr-table-scroll');await expect(tableRegion).toHaveAttribute('tabindex','0');await tableRegion.focus();await expect(tableRegion).toBeFocused();
@@ -346,11 +369,12 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
   await back.click();await expect(field('cv')).toBeDisabled();await next.click();await next.click();
   const form=root.locator('[data-case-calculation]');await form.locator('input').fill('7.37e-2');await form.locator('button[type=submit]').click();await expect(next).toBeDisabled();await form.locator('input').fill(lang==='fr'?'0,07':'0.07');await form.locator('button[type=submit]').click();await expect(next).toBeEnabled();await next.click();await next.click();await field('conclusion').selectOption('conditional');await field('plan').selectOption('paired');
   const [d]=await Promise.all([page.waitForEvent('download'),root.locator('[data-case-export]').click()]);const r=JSON.parse(readFileSync(await d.path(),'utf8'));
+  expect(r.guidedInvestigation.biologicalDiscordance.completed).toBe(true);expect(r.guidedInvestigation.biologicalDiscordance.kinetics.firstChoice).toBe('steady');expect(r.guidedInvestigation.biologicalDiscordance.kinetics.forecast.firstChoice).toBe('2');expect(r.guidedInvestigation.biologicalDiscordance.kinetics.forecast.choice).toBe('1.75');
   expect(r.status).toBe('reasoned-teaching-assessment');expect(r.guidedInvestigation.criteriaLocked).toBe(true);expect(r.guidedInvestigation.experiments.map(x=>x.result.status)).toEqual(['not-discriminating','discriminating-under-model']);expect(r.publishedAggregates.qc).toHaveLength(4);expect(r.results.contextualCandidates).not.toContain('matched');
   await page.reload();await expect(root.locator('[data-case-export]')).toBeVisible();await capture('06-report');
   await expect(root.locator('.bm-cr-summary section')).toHaveCount(2);
   const optional=root.locator('.bm-cr-disclosure').filter({has:page.getByText(lang==='fr'?'Analyse de sensibilité (exploratoire)':'Sensitivity analysis (exploratory)',{exact:true})});await expect(optional).not.toHaveAttribute('open','');await optional.locator('summary').click();await expect(optional.locator('table')).toBeVisible();await checkLayout();
-  await root.locator('[data-case-reset]').click();await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await field('mechanism').selectOption('signal');await expect(next).toBeEnabled();await next.click();await checkLayout();expect(errors).toEqual([]);
+  await root.locator('[data-case-reset]').click();await field('hypothesis').selectOption('uncertain');await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();await field('mechanism').selectOption('signal');await completeBiologicalChallenges(root);await next.click();await checkLayout();expect(errors).toEqual([]);
  });
 }
 
