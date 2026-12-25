@@ -29,7 +29,7 @@ async function solveMountedAirwayFunction(root,next){
   await q('protocol-protein').click();await expect(q('protocol-feedback')).toContainText(/causal/);await expect(next).toBeDisabled();
   await q('protocol-perturbation').click();
   await q('contrast-treated-only').click();await expect(q('contrast-feedback')).toContainText('+50');await expect(next).toBeDisabled();
-  await q('contrast-reverse').click();await expect(next).toBeDisabled();
+  await q('contrast-reverse').click();await expect(q('contrast-feedback')).toContainText(/[-−]30/);await expect(next).toBeDisabled();
   await q('contrast-interaction').click();await expect(q('contrast-feedback')).toContainText('+30');await expect(next).toBeDisabled();
   await q('interpretation-sole').click();await expect(q('interpretation-feedback')).toContainText('10');await expect(next).toBeDisabled();
   await q('interpretation-proof').click();await expect(next).toBeDisabled();
