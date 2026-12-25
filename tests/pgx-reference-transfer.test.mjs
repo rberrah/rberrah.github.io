@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness} from '../portal/pgx/case-game.mjs';
+
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
+function stage4(method){
+ let s=defaultCase('phenotype');
+ const choose=(patch)=>{s=transition('phenotype',s,patch)};
+ const next=()=>{s=advance('phenotype',s)};
+ choose({method});next();choose({qc:'ratio-only'});next();
+ choose({phenPrediction:'lower',...(method==='joint'?{phenExposure:'model'}:{})});next();
+ next();assert.equal(s.step,4);
+ choose({phenRecovery:'higher'});return s;
+}
+test('fractional clearance and reference arithmetic',()=>{
+ const a=phenotypeReferenceWitness();near(a.geneticCL,.6);near(a.inhibitedCL,.4);
+ near(a.normalRatio,2.5);near(a.withinRatio,1.5);
+});
+for(const method of ['joint','ratio'])test(`reference decision gates ${method}, records first choice, survives reload and revision`,()=>{
+ let s=stage4(method);
+ assert.equal(advance('phenotype',s).step,4);
+ for(const wrong of ['swap','normal-only','genotype-only']){
+  s=transition('phenotype',s,{phenReference:wrong});assert.equal(validStage('phenotype',4,s),false);
+  assert.equal(advance('phenotype',s).step,4);
+ }
+ s=transition('phenotype',s,{phenReference:'both'});
+ assert.equal(s.phenReferenceFirst,'swap');assert.equal(validStage('phenotype',4,s),true);
+ s=advance('phenotype',s);assert.equal(s.step,5);
+ s=advance('phenotype',s);assert.equal(s.step,6);
+ s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
+ assert.equal(s.complete,true);
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
+ assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');
+ const legacy={...s};delete legacy.phenReference;delete legacy.phenReferenceFirst;
+ assert.equal(normalizeCase('phenotype',legacy).step,4);
+ s=transition('phenotype',s,{phenReference:'normal-only'});
+ assert.equal(s.step,4);assert.equal(s.complete,false);assert.equal(s.phenReferenceFirst,'swap');
+ assert.equal(resetCase('phenotype',s).phenReferenceFirst,'pending');
+});
+test('bilingual rendered transfer: no premature solution, option-specific correction and visible report',async()=>{
+ let saved={phenotype:stage4('ratio')};
+ globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
+ const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?reference-render-test');
+ const host={innerHTML:'',querySelectorAll(sel){
+  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+ },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
+ mountConnectedCases(host,'fr','case-phenotype');
+ assert.match(host.innerHTML,/choisir la bonne référence/);assert.doesNotMatch(host.innerHTML,/CL pré =/);
+ host.phenReference.value='swap';host.phenReference.onchange();
+ assert.match(host.innerHTML,/Les rapports sont inversés/);assert.match(host.innerHTML,/CL pré =/);
+ mountConnectedCases(host,'en','case-phenotype');
+ assert.match(host.innerHTML,/The ratios are reversed/);
+ host.phenReference.value='both';host.phenReference.onchange();
+ host['#case-next'].onclick();host['#case-next'].onclick();
+ host.phenVerdict.value='compatible';host.phenVerdict.onchange();
+ assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
+ assert.match(host.innerHTML,/Final choice: ×2\.5 versus normal;/);
+ assert.equal(saved.phenotype.phenReferenceFirst,'swap');
+ delete globalThis.localStorage;
+});
+
+test('cumulative PREPARE local abstention blocks both unsupported predictions and preserves history',()=>{
+ let s=defaultCase('prepare');
+ const choose=(patch)=>{s=transition('prepare',s,patch)};
+ const next=()=>{s=advance('prepare',s)};
+ next();choose({pop:'actionable'});next();choose({preparePrediction:'lower'});next();next();
+ choose({design:'cluster',prepareMix:'weighted',prepareJoint:'common'});next();assert.equal(s.step,5);
+ choose({prepareTransport:'larger',prepareBenefit:'b',prepareEvidence:'joint'});
+ for(const choice of ['forecast','zero','abstain']){
+  choose({prepareLocal:choice});s.history=recordViewed('prepare',s);
+  assert.equal(validStage('prepare',5,s),choice==='abstain');
+ }
+ assert.deepEqual(s.history.filter(x=>x.kind==='local').map(x=>x.choice),['forecast','zero','abstain']);
+ next();choose({prepareVerdict:'context'});next();assert.equal(s.complete,true);
+ s=normalizeCase('prepare',JSON.parse(JSON.stringify(s)));
+ assert.equal(s.complete,true);assert.equal(s.phenReference,undefined);
+ assert.deepEqual(s.history.filter(x=>x.kind==='local').map(x=>x.choice),['forecast','zero','abstain']);
+ assert.equal(defaultCase('mechanistic').prepareLocal,undefined);
+});
+
+test('PREPARE prediction precedes constant-RR sensitivity output and local abstention history',async()=>{
+ let p=defaultCase('prepare');const choose=patch=>p=transition('prepare',p,patch),next=()=>p=advance('prepare',p);
+ next();choose({pop:'actionable'});next();choose({preparePrediction:'lower'});next();next();choose({design:'cluster',prepareMix:'weighted',prepareJoint:'common'});next();
+ let saved={prepare:p};globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
+ const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?prepare-transport-render');
+ const host={innerHTML:'',querySelectorAll(sel){
+  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+ },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
+ try{
+  mountConnectedCases(host,'en','case-prepare');
+  assert.doesNotMatch(host.innerHTML,/id="case-baseline"/);assert.doesNotMatch(host.innerHTML,/Simulated absolute difference/);
+  host.prepareTransport.value='same';host.prepareTransport.onchange();
+  assert.match(host.innerHTML,/id="case-baseline"/);assert.match(host.innerHTML,/Simulated absolute difference/);
+  host.prepareLocal.value='forecast';host.prepareLocal.onchange();
+  assert.match(host.innerHTML,/assumed, unmeasured RR/);
+  host.prepareLocal.value='abstain';host.prepareLocal.onchange();
+  assert.match(host.innerHTML,/not estimable: local RR unknown/);
+ }finally{delete globalThis.localStorage}
+});
+
+test('connected-control redraw keeps focus below sticky header, clamped to document',async()=>{
+ const {focusConnectedControl}=await import('../portal/pgx/case-game.mjs');
+ let focused,scroll,rect={top:40,bottom:84};
+ const node={focus:o=>{focused=o},getBoundingClientRect:()=>rect};
+ const header={getBoundingClientRect:()=>({bottom:62}),position:'sticky'},notSticky={getBoundingClientRect:()=>({bottom:700}),position:'static'};
+ globalThis.document={querySelectorAll:()=>[header,notSticky],documentElement:{scrollHeight:2200}};
+ globalThis.window={innerHeight:900,scrollY:500,getComputedStyle:e=>({position:e.position}),scrollTo:o=>{scroll=o}};
+ try{
+  focusConnectedControl(node);assert.deepEqual(focused,{preventScroll:true});assert.equal(scroll.top,470);
+  scroll=undefined;rect={top:100,bottom:150};focusConnectedControl(node);assert.equal(scroll,undefined);
+  rect={top:2000,bottom:2044};focusConnectedControl(node);assert.equal(scroll.top,1300);
+ }finally{delete globalThis.window;delete globalThis.document}
+});
