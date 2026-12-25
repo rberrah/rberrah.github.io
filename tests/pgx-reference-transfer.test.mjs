@@ -97,3 +97,17 @@ test('PREPARE prediction precedes constant-RR sensitivity output and local abste
   assert.match(host.innerHTML,/not estimable: local RR unknown/);
  }finally{delete globalThis.localStorage}
 });
+
+test('connected-control redraw keeps focus below sticky header, clamped to document',async()=>{
+ const {focusConnectedControl}=await import('../portal/pgx/case-game.mjs');
+ let focused,scroll,rect={top:40,bottom:84};
+ const node={focus:o=>{focused=o},getBoundingClientRect:()=>rect};
+ const header={getBoundingClientRect:()=>({bottom:62}),position:'sticky'},notSticky={getBoundingClientRect:()=>({bottom:700}),position:'static'};
+ globalThis.document={querySelectorAll:()=>[header,notSticky],documentElement:{scrollHeight:2200}};
+ globalThis.window={innerHeight:900,scrollY:500,getComputedStyle:e=>({position:e.position}),scrollTo:o=>{scroll=o}};
+ try{
+  focusConnectedControl(node);assert.deepEqual(focused,{preventScroll:true});assert.equal(scroll.top,470);
+  scroll=undefined;rect={top:100,bottom:150};focusConnectedControl(node);assert.equal(scroll,undefined);
+  rect={top:2000,bottom:2044};focusConnectedControl(node);assert.equal(scroll.top,1300);
+ }finally{delete globalThis.window;delete globalThis.document}
+});
