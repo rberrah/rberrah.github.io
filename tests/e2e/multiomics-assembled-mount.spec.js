@@ -34,6 +34,12 @@ async function solveMountedAirwayFunction(root,next){
   await q('interpretation-sole').click();await expect(q('interpretation-feedback')).toContainText('10');await expect(next).toBeDisabled();
   await q('interpretation-proof').click();await expect(next).toBeDisabled();
   await q('interpretation-contributes').click();await expect(q('interpretation-feedback')).toContainText('10');
+  await expect(next).toBeEnabled();
+  await q('protocol-rna').click();await expect(next).toBeDisabled();
+  await expect(q('contrast-treated-only')).toHaveCount(0);
+  await q('protocol-perturbation').click();await expect(next).toBeDisabled();
+  await q('contrast-interaction').click();await expect(next).toBeDisabled();
+  await q('interpretation-contributes').click();await expect(next).toBeEnabled();
 }
 
 test('Canonical MultiOmics root mount coexists with portal and PMx', async ({ page }) => {
