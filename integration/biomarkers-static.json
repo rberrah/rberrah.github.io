@@ -28,7 +28,7 @@
   "src/assay.mjs": "769c54c959e2106bb86be13e50a8a42acc680dfc268a7483b9b87d03fc77dd2c",
   "src/creatinine-agreement-ui.mjs": "6c481dd914acd26ef10cc25d17bb4aec848cf41594c3e85603f189d6342b1396",
   "src/creatinine-agreement.mjs": "2f603e4fe312e56961ef70f67d753e973669e9fbca06ae3f12f7235f4e8eb407",
-  "src/creatinine-biology-ui.mjs": "bbcee74461a537806492aa7d561d1367bf1261e30266867853d5a0a5eb91921c",
+  "src/creatinine-biology-ui.mjs": "fff74455c2f8d6765c4345b441fbccc7de073ea55dfaac57e96c162a9d08b322",
   "src/creatinine-biology.mjs": "038c111433fe3a48493377e0a16f3a30414b45ae0344dc5ccab523290a02b57e",
   "src/creatinine-discordance.mjs": "328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc",
   "src/decision-ui.mjs": "76e5b1ff969acade82227fc24a9e1a94824c1f1dfa15a40ee03137c488ba13b4",
