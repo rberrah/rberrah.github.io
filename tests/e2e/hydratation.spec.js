@@ -415,9 +415,25 @@ $THETA
   expect(erreurs, `Erreurs relevées :\n${erreurs.join('\n')}`).toEqual([]);
 });
 
+test('Translator import inputs are disabled until hydration restores the model draft', async ({ request }) => {
+  const response = await request.get('/translator/?lang=en');
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  const start = html.indexOf('<details class="mlxtran-import"');
+  expect(start).toBeGreaterThan(-1);
+  const end = html.indexOf('</details>', start);
+  expect(end).toBeGreaterThan(start);
+  const importer = html.slice(start, end);
+  expect(importer).toMatch(/data-ready="false"/);
+  expect(importer).toMatch(/<textarea[^>]*\bdisabled(?:=|\s|>)/);
+  expect(importer).toMatch(/<input[^>]*type="file"[^>]*\bdisabled(?:=|\s|>)/);
+});
+
 test('MLXTRAN preserves alternative administrations and a named combined output', async ({ page }) => {
   await page.goto('/translator/?lang=en');
   const importer = page.locator('.mlxtran-import');
+  await expect(importer).toHaveAttribute('data-ready', 'true');
+  await expect(importer.locator('textarea')).toBeEnabled();
   await importer.locator('textarea').fill(`
 [LONGITUDINAL]
 input = {KA, CL, V, K12, K21, V2}
