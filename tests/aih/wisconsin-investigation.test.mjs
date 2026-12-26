@@ -32,6 +32,7 @@ for (const lang of ['en','fr']) {
  const c=ui.calibrationOddsContrast(direct.cal.slope),badCal=c.direction==='smaller'?'larger':'smaller';
  ck(!q('calibration-result'),'contrast results hidden before prediction');change('calibrationForecast',badCal);ck(q('next').disabled&&state().calibrationFirst===badCal,'wrong calibration retains first choice');
  ck(markup.includes(fmt(c.fitted)),'actual measured diagnostic odds ratio displayed');
+ ck(markup.includes('id="wd-calibration-figure"')&&markup.includes('data-ratio-bar="original"')&&markup.includes('data-ratio-bar="fitted"'),'responsive ratio comparison uses both computed values');
  change('calibrationForecast',c.direction);ck(!q('next').disabled&&state().calibrationFirst===badCal,'revised calibration allows report');
  click('next');ck(!!q('conclusion'),'report');ck(state().transferPolicy==='validate'&&state().transferForecast===target,'completed transfer persists');ck(state().calibrationForecast===c.direction&&state().calibrationFirst===badCal,'calibration history persists');
  click('reset');ck(state().testSeen&&markup.includes(lang==='fr'?'Mode rejeu':'Replay mode'),'replay warning');
