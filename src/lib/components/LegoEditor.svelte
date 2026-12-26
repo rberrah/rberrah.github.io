@@ -2235,7 +2235,7 @@
 </header>
 
 {#if profile === 'translator'}
-<details class="mlxtran-import" open>
+<details class="mlxtran-import" data-ready={mounted} open>
   <summary>{importUi.importModel}</summary>
   <div class="mlxtran-import-body">
     <div class="import-formats" role="tablist" aria-label={importUi.format}>
@@ -2244,6 +2244,7 @@
           type="button"
           role="tab"
           aria-selected={importFormat === format[0]}
+          disabled={!mounted}
           class:on={importFormat === format[0]}
           on:click={() => { importFormat = format[0]; modelImportStatus = null; }}
         >{format[1]}</button>
@@ -2251,14 +2252,14 @@
     </div>
     <label>
       <span>{importUi.modelCode} · {importFormat === 'mlxtran' ? 'MLXTRAN' : importFormat === 'mrgsolve' ? 'mrgsolve' : importFormat === 'pmetrics' ? 'Pmetrics' : 'NONMEM'}</span>
-      <textarea rows="9" bind:value={importText} placeholder={importUi.placeholder}></textarea>
+      <textarea rows="9" disabled={!mounted} bind:value={importText} placeholder={importUi.placeholder}></textarea>
     </label>
     <div class="mlxtran-import-actions">
       <label class="file-button">
-        <input type="file" accept=".txt,.mlxtran,.cpp,.cc,.cxx,.mod,.ctl,.r,.R,text/plain" on:change={lireFichierModele} />
+        <input type="file" disabled={!mounted} accept=".txt,.mlxtran,.cpp,.cc,.cxx,.mod,.ctl,.r,.R,text/plain" on:change={lireFichierModele} />
         <span>{importUi.modelFile}</span>
       </label>
-      <button class="import-button" disabled={!importText.trim()} on:click={importerModel}>{importUi.applyImport}</button>
+      <button class="import-button" disabled={!mounted || !importText.trim()} on:click={importerModel}>{importUi.applyImport}</button>
     </div>
     {#if modelImportStatus?.kind === 'error'}
       <p class="import-status error" role="alert">{/** @type {Record<string, string>} */ (importUi.errors)[modelImportStatus.code ?? 'unsupportedStructure'] ?? importUi.errors.unsupportedStructure}{#if modelImportStatus.detail} <code>{modelImportStatus.detail}</code>{/if}</p>
