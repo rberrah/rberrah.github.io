@@ -13,3 +13,16 @@ for(const lang of [0,1]) test('invalid FIT choices remain drafts '+lang,()=>{
  }
  assert.match(fitDecisionEvidence('close',l),/71[,.]2/);
 });
+
+for (const [locale, evidence, correction] of [['fr','1 078','même fenêtre de suivi'],['en','1,078','follow-up window']]) {
+ test('FIT comparable verification recovery '+locale,()=>{
+ const l=(fr,en)=>locale==='fr'?fr:en;
+ assert.equal(fitFollowupAccepted('close'),false);
+ assert.equal(fitFollowupAccepted('review'),true);
+ assert.ok(fitDecisionEvidence('close',l).includes(evidence));
+ assert.ok(fitDecisionEvidence('close',l).includes(correction));
+ assert.ok(!fitDecisionEvidence('review',l).includes(correction));
+ });
+}
+
+for(const [locale,l,pattern] of [['FR',(fr,en)=>fr,/436\/1 514 \(28,8 %\)/],['EN',(fr,en)=>en,/436\/1,514 \(28.8%\)/]]) test(`FIT ${locale}: closure and verification denominator`,()=>{assert.equal(fitFollowupAccepted('close'),false);assert.equal(fitFollowupAccepted('review'),true);assert.match(fitDecisionEvidence('close',l),pattern);assert.match(fitDecisionEvidence('review',l),pattern);assert.doesNotMatch(fitDecisionEvidence('pending',l),pattern);});
