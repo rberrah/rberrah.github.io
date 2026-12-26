@@ -205,6 +205,8 @@ jobs:
         run: npm run mipd:materialize
       - name: Test PMx laboratories and model imports
         run: npm run test:labs && npm run test:mlxtran && node scripts/test_game.mjs
+      - name: Verify PGx and Bm native decision, arithmetic and persistence contracts
+        run: node --test tests/pgx-reference-transfer.test.mjs tests/bm-*.test.mjs
       - name: Verify AIH exact mounted runtime and native scientific suites
         run: |
           node scripts/verify_aih_runtime.mjs portal/aih

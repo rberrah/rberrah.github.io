@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -24,18 +24,29 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
   assert.equal(advance('phenotype',s).step,4);
  }
  s=transition('phenotype',s,{phenReference:'both'});
- assert.equal(s.phenReferenceFirst,'swap');assert.equal(validStage('phenotype',4,s),true);
+ assert.equal(s.phenReferenceFirst,'swap');assert.equal(validStage('phenotype',4,s),false);
+ for(const wrong of ['same','double']){
+  s=transition('phenotype',s,{phenLowFm:wrong});
+  assert.equal(advance('phenotype',s).step,4);
+ }
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
+ assert.equal(s.phenLowFm,'double');assert.equal(s.phenLowFmFirst,'same');
+ s=transition('phenotype',s,{phenLowFm:'model'});
+ assert.equal(s.phenLowFmFirst,'same');assert.equal(validStage('phenotype',4,s),true);
  s=advance('phenotype',s);assert.equal(s.step,5);
  s=advance('phenotype',s);assert.equal(s.step,6);
  s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
  assert.equal(s.complete,true);
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
- assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');
+ assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');
+ const legacyLow={...s};delete legacyLow.phenLowFm;delete legacyLow.phenLowFmFirst;
+ assert.equal(normalizeCase('phenotype',legacyLow).step,4);
  const legacy={...s};delete legacy.phenReference;delete legacy.phenReferenceFirst;
  assert.equal(normalizeCase('phenotype',legacy).step,4);
  s=transition('phenotype',s,{phenReference:'normal-only'});
  assert.equal(s.step,4);assert.equal(s.complete,false);assert.equal(s.phenReferenceFirst,'swap');
  assert.equal(resetCase('phenotype',s).phenReferenceFirst,'pending');
+ assert.equal(resetCase('phenotype',s).phenLowFmFirst,'pending');
 });
 test('bilingual rendered transfer: no premature solution, option-specific correction and visible report',async()=>{
  let saved={phenotype:stage4('ratio')};
@@ -51,11 +62,26 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  mountConnectedCases(host,'en','case-phenotype');
  assert.match(host.innerHTML,/The ratios are reversed/);
  host.phenReference.value='both';host.phenReference.onchange();
+ assert.doesNotMatch(host.innerHTML,/data-low-fm-results/);
+ host.phenLowFm.value='double';host.phenLowFm.onchange();
+ assert.match(host.innerHTML,/80% of normal CL comes from uninhibited pathways/);
+ assert.match(host.innerHTML,/data-low-fm-results/);
+ mountConnectedCases(host,'fr','case-phenotype');
+ assert.match(host.innerHTML,/80 % de la CL normale provient de voies non inhibées/);
+ host.phenLowFm.value='same';host.phenLowFm.onchange();
+ assert.match(host.innerHTML,/recalculer la clairance totale/);
+ host.phenLowFm.value='model';host.phenLowFm.onchange();
+ assert.match(host.innerHTML,/5,9 % contre 50 %/);
+ mountConnectedCases(host,'en','case-phenotype');
+ assert.match(host.innerHTML,/5.9% versus 50%/);
  host['#case-next'].onclick();host['#case-next'].onclick();
  host.phenVerdict.value='compatible';host.phenVerdict.onchange();
  assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
  assert.match(host.innerHTML,/Final choice: ×2\.5 versus normal;/);
  assert.equal(saved.phenotype.phenReferenceFirst,'swap');
+ assert.equal(saved.phenotype.phenLowFmFirst,'double');
+ assert.match(host.innerHTML,/Why revise the first choice: Doubling AUC/);
+ assert.match(host.innerHTML,/Final choice: ×1\.06/);
  delete globalThis.localStorage;
 });
 
@@ -110,4 +136,11 @@ test('connected-control redraw keeps focus below sticky header, clamped to docum
   scroll=undefined;rect={top:100,bottom:150};focusConnectedControl(node);assert.equal(scroll,undefined);
   rect={top:2000,bottom:2044};focusConnectedControl(node);assert.equal(scroll.top,1300);
  }finally{delete globalThis.window;delete globalThis.document}
+});
+
+test('low-fm comparison derives both exposure ratios from total clearance',()=>{
+ const a=phenotypeLowFmWitness();
+ near(a.before,.9);near(a.after,.85);near(a.ratio,18/17);
+ near(a.highBefore,.6);near(a.highAfter,.4);near(a.highRatio,1.5);
+ assert.ok(a.ratio<a.highRatio);
 });
