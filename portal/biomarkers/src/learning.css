@@ -197,3 +197,9 @@
  :is(#fit-case,[data-tro-game]) .bm-case-actions>button{width:auto;flex:1 1 40%;text-align:center;min-height:44px}
  :is(#fit-case,[data-tro-game]) .bm-case-actions>button:is([data-fit-reset],[data-tro-clear]){flex-basis:100%}
 }
+
+/* Two-column kinetics evidence must stay readable without sideways scrolling. Other wider case tables retain their scroll region. */
+#assay-case [data-creatinine-kinetics] .bm-case-table{min-width:0;width:100%;table-layout:fixed}
+#assay-case [data-creatinine-kinetics] .bm-case-table th:first-child{width:53%}
+#assay-case [data-creatinine-kinetics] .bm-case-table :is(th,td){overflow-wrap:normal;word-break:normal;padding:.5rem .35rem}
+#assay-case [data-creatinine-kinetics] .bm-cr-gap{display:block;color:inherit;font-weight:400;font-variant-numeric:tabular-nums;margin-top:.2rem}

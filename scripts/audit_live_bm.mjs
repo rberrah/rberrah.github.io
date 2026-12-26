@@ -11,7 +11,8 @@ await mkdir(output,{recursive:true});
 const manifest=JSON.parse(await readFile('integration/biomarkers-static.json','utf8'));
 const routes=Object.keys(manifest).filter(p=>p.endsWith('index.html')).map(p=>p.replace(/index\.html$/,''));
 assert.equal(routes.length,22);
-assert.equal(Object.keys(manifest).length,69);
+assert.equal(Object.keys(manifest).length,70);
+assert.equal(manifest['src/creatinine-discordance.mjs'],'328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc');
 assert.equal(manifest['src/mechanism-identifiability.mjs'],'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf');
 const pairs=[
  ['',''],

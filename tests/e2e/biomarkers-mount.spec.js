@@ -34,7 +34,7 @@ const setTheme=async(page,mode,width)=>{
 };
 test('Bm exact runtime, directory responses and exclusions',async({request})=>{
   test.setTimeout(90000);
-  expect(Object.keys(inventory)).toHaveLength(69);expect(paths).toHaveLength(22);
+  expect(Object.keys(inventory)).toHaveLength(70);expect(paths).toHaveLength(22);
   for(const [file,hash] of Object.entries(inventory)){
     const r=await request.get(base+file);
     expect(r.status(),file).toBe(200);
@@ -133,6 +133,33 @@ test('Bm native reload, same-tab state, independent reset and CSV',async({page})
   await ready(page,'exercices/','en');await expect(page.locator('#bm-ex-progress')).toContainText('1/8');expect(errors).toEqual([]);
 });
 
+// Complete the mandatory fictional biological and kinetic challenge, with recoverable wrong answers.
+async function completeBiologicalChallenges(root,{recover=false,reload=false}={}){
+ const field=k=>root.locator('[data-case-field="'+k+'"]'),next=root.locator('[data-case-nav="1"]');
+ await expect(next).toBeDisabled();
+ await field('bioPrediction').selectOption('filtration');
+ if(recover){await field('bioMeasurement').selectOption('repeat');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-discordance-feedback]')).toContainText(/production ×2|generation ×2/);}
+ await field('bioMeasurement').selectOption('independent-filtration');
+ if(recover){await field('bioConclusion').selectOption('filtration');await expect(next).toBeDisabled();}
+ await field('bioConclusion').selectOption('production');
+ if(recover){await field('bioTransfer').selectOption('0.75');await expect(next).toBeDisabled();}
+ await field('bioTransfer').selectOption('1.5');
+ await expect(field('bioKineticForecast')).toHaveCount(0);
+ if(recover){await field('bioKinetics').selectOption('steady');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-kinetics-feedback]')).toContainText(/0[.,]667/);}
+ await field('bioKinetics').selectOption('transient');
+ if(recover){await field('bioKineticForecast').selectOption('2');await expect(next).toBeDisabled();await expect(root.locator('[data-creatinine-kinetics-forecast-feedback]')).toContainText(/un quart|a quarter/);
+  if(reload){await root.page().reload();await expect(field('bioKineticForecast')).toHaveValue('2');await expect(next).toBeDisabled();}
+ }
+ await field('bioKineticForecast').selectOption('1.75');
+ await expect(root.locator('[data-creatinine-kinetics] table')).toContainText(/1[.,]75/);
+ await expect(root.locator('[data-creatinine-kinetic-equation]')).toContainText('C/C₀');
+ const kinetics=root.locator('[data-creatinine-kinetics] .bm-cr-table-scroll');
+ await expect(kinetics.locator('tbody tr').nth(2)).toContainText(/(?:Écart|Gap) 0[.,]25/);
+ expect(await kinetics.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ expect(await kinetics.locator('tbody tr').nth(2).locator('td').evaluate(cell=>{const box=cell.getBoundingClientRect(),frame=cell.closest('.bm-cr-table-scroll').getBoundingClientRect();return box.left>=frame.left-1&&box.right<=frame.right+1&&box.width>0})).toBe(true);
+ await expect(next).toBeEnabled();
+}
+
 // Guided creatinine pilot: prediction precedes action; independent review unchanged.
 async function runCreatinineControl(root,{wrong=false}={}){
  const field=k=>root.locator('[data-case-field="'+k+'"]'),run=root.locator('[data-case-run]'),next=root.locator('[data-case-nav="1"]');
@@ -142,7 +169,7 @@ async function runCreatinineControl(root,{wrong=false}={}){
  await field('experiment').selectOption('controlled');await field('prediction').selectOption('different');await run.click();
  await expect(root.locator('[data-case-observation]')).toBeVisible();
  if(wrong){await field('mechanism').selectOption('filtration');await expect(next).toBeDisabled();}
- await field('mechanism').selectOption('signal');await expect(next).toBeEnabled();
+ await field('mechanism').selectOption('signal');await completeBiologicalChallenges(root,{recover:wrong});
 }
 
 for(const width of [320,1440]) test('Bm continuous creatinine case, recovery, independent review and state '+width, async({page})=>{
