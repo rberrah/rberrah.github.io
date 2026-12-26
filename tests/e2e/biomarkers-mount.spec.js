@@ -457,3 +457,23 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong c
  await field('followup').selectOption('close');expect((await download()).status).toBe('draft');await expectNoOverflow(page);
  await c.locator('[data-fit-reset]').click();await expect(c.locator('.bm-case-progress')).toContainText('1/6');await expect(field('followup')).toHaveCount(0);expect(errors).toEqual([]);
 });
+
+
+// Preserve free lab exploration while testing the optional challenge and local history.
+for(const [width,lang] of [[320,'fr'],[390,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900});await page.goto(base+'chapitres/m03/?lang='+lang);
+ const lab=page.locator('[data-creatinine-lab]'),plots=lab.locator('.bm-biology-charts'),prediction=lab.locator('[data-cr-prediction]');
+ await expect(plots).toBeVisible();await lab.locator('[data-cr-preset="interference"]').click();await expect(plots).toBeVisible();
+ await lab.locator('[data-cr-mode="predict"]').click();await expect(plots).toHaveCount(0);await prediction.selectOption('higher');
+ await expect(lab).toContainText(lang==='fr'?'écart positif':'positive difference');await expect(plots).toHaveCount(0);
+ await page.reload();await expect(prediction).toHaveValue('higher');await expect(plots).toHaveCount(0);
+ await prediction.selectOption('same');await expect(lab).toContainText(lang==='fr'?'écart absolu':'|difference|');await expect(plots).toHaveCount(0);
+ await prediction.selectOption('lower');await expect(plots).toBeVisible();
+ await expect(lab).toContainText(lang==='fr'?'Prédiction initiale : Supérieur':'Initial prediction: Higher');
+ await expect(lab).toContainText(lang==='fr'?'Prédiction finale : Inférieur':'Final prediction: Lower');await expectNoOverflow(page);
+ await lab.screenshot({path:info.outputPath('decision-creatinine-lab.png'),animations:'disabled'});
+ await page.reload();await expect(plots).toBeVisible();await expect(prediction).toHaveValue('lower');
+ await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();await expect(prediction).toHaveCount(0);
+ await lab.locator('[data-cr-mode="predict"]').click();await expect(prediction).toHaveValue('');await expect(plots).toHaveCount(0);
+ await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();
+});
