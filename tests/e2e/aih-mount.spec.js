@@ -209,6 +209,16 @@ async function wdTransfer(page,testInfo){
  const expectedCal=Number.isFinite(r.cal.slope)?r.cal.slope>1?'larger':r.cal.slope<1?'smaller':'equal':'unavailable',wrongCal=expectedCal==='smaller'?'larger':'smaller';
  await expect(q('calibration-result')).toHaveCount(0);await q('calibrationForecast').selectOption(wrongCal);await expect(q('next')).toBeDisabled();
  await expect(q('calibration-result')).toBeVisible();
+ const graphic=q('calibration-figure');
+ await expect(graphic).toBeVisible();
+ const bounds=await graphic.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,scale:Number(el.dataset.scaleMax),bars:[...el.querySelectorAll('[data-ratio-bar]')].map(b=>({id:b.dataset.ratioBar,percentage:parseFloat(b.style.width)}))}));
+ expect(bounds.scroll).toBeLessThanOrEqual(bounds.width+1);
+ expect(bounds.bars[0].percentage).toBeCloseTo(200/bounds.scale,8);
+ if(Number.isFinite(r.cal.slope)&&Number.isFinite(2**r.cal.slope)){
+  expect(bounds.bars[1].id).toBe('fitted');
+  expect(bounds.bars[1].percentage).toBeCloseTo(100*(2**r.cal.slope)/bounds.scale,8);
+ }
+
  await page.reload();await expect(q('calibrationForecast')).toHaveValue(wrongCal);await expect(q('next')).toBeDisabled();
  if(testInfo)await q('calibration-result').screenshot({path:testInfo.outputPath('calibration-incorrect.png'),animations:'disabled'});
  await q('calibrationForecast').selectOption(expectedCal);await expect(q('next')).toBeEnabled();
