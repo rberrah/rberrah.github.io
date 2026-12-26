@@ -445,12 +445,12 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong c
  await field('conclusion').selectOption('conditional');await field('plan').selectOption('independent');
  await expect(field('followup')).toHaveValue('pending');await expect(status).toContainText(lang==='fr'?'Dossier à compléter':'Assessment incomplete');expect((await download()).status).toBe('draft');
  await field('followup').selectOption('close');await expect(evidence).toContainText(lang==='fr'?'Clôture refusée':'Closure rejected');
- await expect(evidence).toContainText(lang==='fr'?'71,2 %':'71.2%');await expect(evidence).toContainText(lang==='fr'?'ne constitue pas une estimation garantie du risque individuel':'not a guaranteed estimate of individual risk');
+ await expect(evidence).toContainText(lang==='fr'?'71,2 %':'71.2%');await expect(evidence).toContainText(lang==='fr'?'436/1 514 (28,8 %)':'436/1,514 (28.8%)');await expect(evidence).toContainText(lang==='fr'?'même fenêtre de suivi':'follow-up window');await expect(evidence).toContainText(lang==='fr'?'ne constitue pas une estimation garantie du risque individuel':'not a guaranteed estimate of individual risk');
  await expect(status).toContainText(lang==='fr'?'Dossier à compléter':'Assessment incomplete');let report=await download();expect(report.status).toBe('draft');expect(report.followup.choice).toBe('close');
  await evidence.screenshot({path:info.outputPath('decision-fit-followup-wrong.png')});
  await page.reload();await expect(field('followup')).toHaveValue('close');await expect(evidence).toContainText(lang==='fr'?'Clôture refusée':'Closure rejected');
  await field('followup').focus();await page.keyboard.press('ArrowUp');await page.keyboard.press('Enter');await expect(field('followup')).toHaveValue('review');
- await expect(evidence).toContainText(lang==='fr'?'ne démontre pas un bénéfice clinique':'does not demonstrate clinical benefit');await expect(status).toContainText(lang==='fr'?'Dossier pédagogique argumenté':'Reasoned teaching assessment');
+ await expect(evidence).toContainText(lang==='fr'?'ne démontre pas un bénéfice clinique':'does not demonstrate clinical benefit');await expect(evidence).toContainText(lang==='fr'?'436/1 514 (28,8 %)':'436/1,514 (28.8%)');await expect(evidence).not.toContainText(lang==='fr'?'Clôture refusée':'Closure rejected');await expect(status).toContainText(lang==='fr'?'Dossier pédagogique argumenté':'Reasoned teaching assessment');
  report=await download();expect(report.status).toBe('reasoned-teaching-assessment');expect(report.followup.choice).toBe('review');expect(report.observed.selected).toBe(20);
  await evidence.screenshot({path:info.outputPath('decision-fit-followup-corrected.png')});
  await page.reload();await expect(field('followup')).toHaveValue('review');await expect(status).toContainText(lang==='fr'?'Dossier pédagogique argumenté':'Reasoned teaching assessment');
