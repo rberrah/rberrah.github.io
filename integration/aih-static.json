@@ -110,7 +110,7 @@
   "src/validation.mjs": "9ad3eed841d9d3e24fe408e92c9f02faaf3a793c403bc5b6844c6d2a18026ede",
   "src/wdbc-data.mjs": "5ed4a973b1769e22a2c313ac998c3f5dec7b11abe953b49e0074f4ebbc813c5f",
   "src/wdbc-engine.mjs": "d963b36dbaf97559c5c414be4b2951952bd25b67f2fffe65ce6805a8fc00ffad",
-  "src/wisconsin-ui.mjs": "7ba84d8bdda738a5a740acc73c09f5b6f24657e4904a15fecdd9df019e374013",
+  "src/wisconsin-ui.mjs": "9788b1eb194dd5c6729eaf96c89dceffbb7381dd38c5df5263833e459e3f7439",
   "style.css": "31c895ad015517c5e218d85664325d5e609acb8386ddbe9e7522555d2f47c884",
   "vendor/explain-core/ecosystem.json": "a0cd9a147f44d3bd1f1f80aa14797d8e96747a4ee1af72edb4c01c2fad388c07",
   "vendor/explain-core/mirror.css": "5978a6374d4fb6a79ffa97269c78dfcecf2bc0d01ae9b619bd5a35b0e89c5e3e",
