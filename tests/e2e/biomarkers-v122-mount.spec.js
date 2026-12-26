@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'cb5a8ea68b8169bd65b1f0e1226ee5028b1a97c984ce559cc4dc82b78d289fb7', 'src/learning.css':'aa659c8fb741ca99c90666f4d85a4c8815c3cfe7d56910b9e50fc060d740c931', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'195e215c566abadd4b967a5cc5a4cf336b702002af3dae2a4626c3dd6641616b','src/creatinine-discordance.mjs':'328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'src/troponin-ui.mjs':'e52fac4a4bb6819fc9fa6b24515744485054b27cf3225e9ef6c9aa256a45fc23', 'src/fit-validation-ui.mjs':'d6909ef5bbc7f74008d7ec4c76ff0fcdf33a58edc9dd610f841279c338b06894', 'src/learning.css':'aa659c8fb741ca99c90666f4d85a4c8815c3cfe7d56910b9e50fc060d740c931', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'195e215c566abadd4b967a5cc5a4cf336b702002af3dae2a4626c3dd6641616b','src/creatinine-discordance.mjs':'328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(manifest)).toHaveLength(70);
@@ -228,6 +228,7 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
    const choice=field('followup'),evidence=root.locator('[data-fit-decision-evidence]');
    await expect(choice).toBeFocused();await expect(choice).toHaveValue(expected);
    await expect(evidence).toContainText(loc('71,2 %','71.2%',lang));
+   await expect(evidence).toContainText(loc('436/1 514 (28,8 %)','436/1,514 (28.8%)',lang));
    const measure=()=>choice.evaluate(el=>{
     const r=el.getBoundingClientRect(),label=el.closest('label'),lr=label.getBoundingClientRect(),h=document.querySelector('.mirror-header').getBoundingClientRect(),f=document.querySelector('#fit-case [data-fit-decision-evidence] p').getBoundingClientRect();
     const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
