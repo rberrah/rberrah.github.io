@@ -35,8 +35,20 @@ export function assayRecoveryDecision(prediction, reference, alternative, locale
  const expected=alternative<reference?'lower':alternative>reference?'higher':'same';
  const ok=prediction===expected;
  const delta=alternative-reference;
- const n=v=>v.toLocaleString(locale,{maximumFractionDigits:2});
- return {ok,expected,delta,feedback:(locale==='fr'?'Écart rapporté : ':'Reported difference: ')+n(delta)+' ng/L. '+(ok?(locale==='fr'?'Prédiction corrigée ou compatible.':'Prediction corrected or consistent.'):(locale==='fr'?'Corrigez la direction prédite : la biologie est inchangée.':'Correct the predicted direction: biology is unchanged.'))};
+ const n=v=>(v>0?'+':'')+v.toLocaleString(locale,{maximumFractionDigits:2});
+ const words=(fr,en)=>locale==='fr'?fr:en;
+ const reason=ok
+  ? expected==='same'
+    ? words('Prédiction compatible : l’écart calculé est nul ; les deux mesures sont identiques dans cette expérience.','Prediction consistent: the calculated difference is zero; the two measurements are identical in this experiment.')
+    : words('Prédiction compatible : la différence calculée confirme le sens choisi ; le signal du dosage change sans changement biologique.','Prediction consistent: the calculated difference confirms the selected direction; the assay signal changes without a biological change.')
+  : prediction==='same'
+    ? words('Corrigez la direction prédite : « identique » exigerait un écart nul. Ici, la différence de récupération modifie le signal, pas la biologie.','Correct the predicted direction: “identical” would require a zero difference. Here the difference in recovery changes the signal, not biology.')
+    : prediction==='higher'
+      ? words('Corrigez la direction prédite : « plus élevé » exigerait un écart positif, ce qui contredit le résultat calculé. La biologie est inchangée.','Correct the predicted direction: “higher” would require a positive difference, which contradicts the calculated result. Biology is unchanged.')
+      : prediction==='lower'
+        ? words('Corrigez la direction prédite : « plus faible » exigerait un écart négatif, ce qui contredit le résultat calculé. La biologie est inchangée.','Correct the predicted direction: “lower” would require a negative difference, which contradicts the calculated result. Biology is unchanged.')
+        : words('Consignez une direction à partir de la comparaison. La biologie est inchangée.','Record a direction from the comparison. Biology is unchanged.');
+ return {ok,expected,delta,feedback:words('Écart rapporté : ','Reported difference: ')+n(delta)+' ng/L. '+reason};
 }
 function adjustedPlot(){const x=v=>35+270*Math.log(v/.5)/Math.log(4),a=study.adjusted;return '<figure class="bm-mechanism-figure"><svg viewBox="0 0 340 115" role="img" aria-label="'+l('Odds ratio ajusté, intervalle de confiance et référence 1','Adjusted odds ratio, confidence interval and reference 1')+'"><path d="M35 83H305 M'+x(1)+' 13V83" stroke="currentColor" fill="none" stroke-dasharray="3 3"/><path d="M'+x(a.low)+' 38H'+x(a.high)+' M'+x(a.low)+' 30V46 M'+x(a.high)+' 30V46" stroke="var(--a)" stroke-width="2.5"/><circle cx="'+x(a.or)+'" cy="38" r="5" fill="currentColor"/>'+[.5,.75,1,1.5,2].map(v=>'<text x="'+x(v)+'" y="100" text-anchor="middle" fill="currentColor" font-size="11">'+fmt(v,v===.75?2:1)+'</text>').join('')+'</svg><figcaption>'+l('OR ajusté publié et IC à 95 %, échelle logarithmique. La ligne de référence 1 est traversée.','Published adjusted OR and 95% CI, log scale. The interval crosses reference line 1.')+'</figcaption></figure>'}
 function results(showReclass=true,showEffect=true,stage='all'){
