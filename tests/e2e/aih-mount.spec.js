@@ -202,11 +202,18 @@ async function wdTransfer(page,testInfo){
  await q('transferPolicy').selectOption('retune');await expect(q('next')).toBeDisabled();
  // The actual contrast can be equal in a boundary case (perfect specificity).
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('aih-wisconsin-study-v1')));
- const m=(await import('../../portal/aih/src/wdbc-engine.mjs')).wdbcFinal(stored.family,stored.threshold).m;
+ const r=(await import('../../portal/aih/src/wdbc-engine.mjs')).wdbcFinal(stored.family,stored.threshold),m=r.m;
  const ppv=p=>{const tp=p*m.sensitivity,fp=(1-p)*(1-m.specificity);return tp+fp?tp/(tp+fp):null;};
  const expected=ppv(.1)===null||ppv(.4)===null?'undefined':Math.abs(ppv(.1)-ppv(.4))<1e-12?'same':'lower';
- await q('transferForecast').selectOption(expected);await q('transferPolicy').selectOption('validate');await expect(q('next')).toBeEnabled();
- await page.reload();await expect(q('next')).toBeEnabled();await expect(q('transferForecast')).toHaveValue(expected);
+ await q('transferForecast').selectOption(expected);await q('transferPolicy').selectOption('validate');await expect(q('next')).toBeDisabled();
+ const expectedCal=Number.isFinite(r.cal.slope)?r.cal.slope>1?'larger':r.cal.slope<1?'smaller':'equal':'unavailable',wrongCal=expectedCal==='smaller'?'larger':'smaller';
+ await expect(q('calibration-result')).toHaveCount(0);await q('calibrationForecast').selectOption(wrongCal);await expect(q('next')).toBeDisabled();
+ await expect(q('calibration-result')).toBeVisible();
+ await page.reload();await expect(q('calibrationForecast')).toHaveValue(wrongCal);await expect(q('next')).toBeDisabled();
+ if(testInfo)await q('calibration-result').screenshot({path:testInfo.outputPath('calibration-incorrect.png'),animations:'disabled'});
+ await q('calibrationForecast').selectOption(expectedCal);await expect(q('next')).toBeEnabled();
+ if(testInfo)await q('calibration-result').screenshot({path:testInfo.outputPath('calibration-corrected.png'),animations:'disabled'});
+ await page.reload();await expect(q('next')).toBeEnabled();await expect(q('transferForecast')).toHaveValue(expected);await expect(q('calibrationForecast')).toHaveValue(expectedCal);
  if(testInfo)await q('transfer-result').screenshot({path:testInfo.outputPath('transfer-result.png'),animations:'disabled'});
 }
 async function wdExports(page,family,threshold,replay){
@@ -217,6 +224,8 @@ async function wdExports(page,family,threshold,replay){
  expect(json.caseRows).toEqual([{label:'A',sourceRowIndex:208},{label:'B',sourceRowIndex:105}]);
  expect(json.modelsCompared).toContain(family);
  expect(json.thresholdTrials).toContainEqual({family,threshold:Number(threshold)});
+ expect(json.calibrationInterpretation.completed).toBe(true);
+ expect(json.calibrationInterpretation.first).not.toBe(json.calibrationInterpretation.prediction);expect(json.calibrationInterpretation.fitted).toBeCloseTo(2**json.calibration.slope,10);
  expect(json.transfer.completed).toBe(true);expect(json.transfer.firstPrediction).toBe('higher');expect(json.transfer.policy).toBe('validate');expect(json.transfer.scenarios.map(v=>v.prevalence)).toEqual([.1,.4]);
  const [script]=await Promise.all([page.waitForEvent('download'),page.locator('#wd-code').click()]);
  expect(script.suggestedFilename()).toBe('aih-wisconsin-reproduction.mjs');
