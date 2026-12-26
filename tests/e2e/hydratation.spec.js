@@ -415,9 +415,29 @@ $THETA
   expect(erreurs, `Erreurs relevées :\n${erreurs.join('\n')}`).toEqual([]);
 });
 
+test.describe('Translator before hydration', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('Translator import inputs are disabled until hydration restores the model draft', async ({ page }) => {
+    const response = await page.goto('/translator/?lang=en');
+    expect(response?.ok()).toBeTruthy();
+    const importer = page.locator('details.mlxtran-import');
+    await expect(importer).toHaveCount(1);
+    await expect(importer).toHaveAttribute('data-ready', 'false');
+    await expect(importer.locator('textarea')).toBeDisabled();
+    await expect(importer.locator('input[type="file"]')).toBeDisabled();
+    await expect(importer.locator('.import-button')).toBeDisabled();
+    const tabs = importer.getByRole('tab');
+    await expect(tabs).toHaveCount(4);
+    for (const tab of await tabs.all()) await expect(tab).toBeDisabled();
+  });
+});
+
 test('MLXTRAN preserves alternative administrations and a named combined output', async ({ page }) => {
   await page.goto('/translator/?lang=en');
   const importer = page.locator('.mlxtran-import');
+  await expect(importer).toHaveAttribute('data-ready', 'true');
+  await expect(importer.locator('textarea')).toBeEnabled();
   await importer.locator('textarea').fill(`
 [LONGITUDINAL]
 input = {KA, CL, V, K12, K21, V2}
