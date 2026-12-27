@@ -160,7 +160,7 @@ export function normalizeCase(id,input){
  d.unlocked=previousUnlocked;
  for(let i=0;i<d.unlocked;i++)if(!validStage(id,i,d)){d.unlocked=i;break}
  d.step=Number.isInteger(v.step)?Math.max(0,Math.min(d.unlocked,v.step)):0;
- if(id==='mechanistic'){d.revealed=v.revealed===true||d.unlocked>=5;d.posthoc=d.revealed&&v.posthoc===true;}
+ if(id==='mechanistic'){d.revealed=v.revealed===true||previousUnlocked>=5;d.posthoc=d.revealed&&(v.posthoc===true||d.unlocked<previousUnlocked||!Object.hasOwn(v,'recoveryQuant'));}
  else if(id==='phenotype'||id==='prepare'){
   // Old PREPARE displayed outcomes at stage 1; old phenotype held out J28 until stage 5.
   const legacy=id==='prepare'?!Object.hasOwn(v,'preparePrediction'):!Object.hasOwn(v,'phenPrediction');
@@ -217,7 +217,7 @@ export function transition(id,state,patch){
  if(id==='phenotype'&&['normal-only','genotype-only','both','swap'].includes(patch.phenReference)&&(state.phenReferenceFirst||'pending')==='pending')revised.phenReferenceFirst=patch.phenReference;
  if(id==='phenotype'&&[.4,.5,.6,.7,.8,.9].includes(patch.fm)&&state.fm!==patch.fm){revised.phenExposure='pending';revised.phenVerdict='pending';}
  if(id==='mechanistic'&&['integral','baseline','frozen'].includes(patch.recoveryQuant)&&(state.recoveryQuantFirst||'pending')==='pending')revised.recoveryQuantFirst=patch.recoveryQuant;
- if(id==='mechanistic'&&['assignment','functional','mode','fm','half','residual'].some(k=>Object.hasOwn(patch,k)&&state[k]!==patch[k])){revised.recoveryQuant='pending';revised.recoveryQuantFirst='pending';}
+ if(id==='mechanistic'&&['buildA','buildB','assignment','functional','mode','fm','half','residual'].some(k=>Object.hasOwn(patch,k)&&state[k]!==patch[k])){revised.recoveryQuant='pending';revised.recoveryQuantFirst='pending';}
  const s=normalizeCase(id,revised);
  // A revised stage-4 method requires a fresh transport interpretation and conclusion.
  if(id==='prepare'&&['design','missing','prepareMix','prepareJoint'].some(k=>Object.hasOwn(patch,k)&&state[k]!==s[k])){s.prepareTransport='pending';s.prepareBenefit='pending';s.prepareEvidence='pending';s.prepareLocal='pending';s.prepareVerdict='pending';}
