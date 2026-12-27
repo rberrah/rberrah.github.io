@@ -28,8 +28,13 @@ for (const lang of ['en','fr']) {
  const target=ui.transportContrast(direct.m).direction,wrong=target==='same'?'higher':'same';
  change('transferForecast',wrong);ck(state().transferFirst===wrong,'first prediction retained');ck(!!q('transferPolicy')&&q('next').disabled,'wrong forecast requires revision');
  change('transferPolicy','carry');ck(q('next').disabled,'carryover not justified');change('transferPolicy','retune');ck(q('next').disabled,'test retuning invalid');
- change('transferForecast',target);ck(q('next').disabled,'policy still invalid');change('transferPolicy','validate');ck(!q('next').disabled&&state().transferFirst===wrong,'repaired decision permits report');
- click('next');ck(!!q('conclusion'),'report');ck(state().transferPolicy==='validate'&&state().transferForecast===target,'completed transfer persists');
+ change('transferForecast',target);ck(q('next').disabled,'policy still invalid');change('transferPolicy','validate');ck(q('next').disabled&&state().transferFirst===wrong,'calibration interpretation still required');
+ const c=ui.calibrationOddsContrast(direct.cal.slope),badCal=c.direction==='smaller'?'larger':'smaller';
+ ck(!q('calibration-result'),'contrast results hidden before prediction');change('calibrationForecast',badCal);ck(q('next').disabled&&state().calibrationFirst===badCal,'wrong calibration retains first choice');
+ ck(markup.includes(fmt(c.fitted)),'actual measured diagnostic odds ratio displayed');
+ ck(markup.includes('id="wd-calibration-figure"')&&markup.includes('data-ratio-bar="original"')&&markup.includes('data-ratio-bar="fitted"'),'responsive ratio comparison uses both computed values');
+ change('calibrationForecast',c.direction);ck(!q('next').disabled&&state().calibrationFirst===badCal,'revised calibration allows report');
+ click('next');ck(!!q('conclusion'),'report');ck(state().transferPolicy==='validate'&&state().transferForecast===target,'completed transfer persists');ck(state().calibrationForecast===c.direction&&state().calibrationFirst===badCal,'calibration history persists');
  click('reset');ck(state().testSeen&&markup.includes(lang==='fr'?'Mode rejeu':'Replay mode'),'replay warning');
  click('next');change('edaPrediction','concave');change('axis','2');click('next');change('leakPrediction','better');click('leak');click('leak');click('next');
  change('modelPrediction','low');click('fit');change('family','tree-5');change('modelPrediction','low');click('fit');click('next');change('thresholdPrediction','more');click('threshold-run');ck(q('next').disabled,'one threshold insufficient on replay');change('threshold','0.7');click('threshold-run');change('threshold','0.3');click('threshold-run');click('next');
@@ -54,8 +59,11 @@ const ui=await import('../../portal/aih/src/wisconsin-ui.mjs?investigation=numer
 let n=0;const ck=x=>{assert.ok(x);n++};
 const base={step:4,axis:2,viewed:true,leakSeen:true,leakActive:false,family:'three',reason:'brier',threshold:.3,edaPrediction:'texture',leakPrediction:'same',modelPrediction:'low',thresholdPrediction:'more',thresholdTried:true,tried:['radius','three'],testSeen:false};
 for(const family of WDBC_FAMILIES)for(const threshold of [.1,.3,.5,.7]){
- const raw={...base,step:6,family,threshold,tried:['radius',family],testSeen:true,replay:true,conclusion:'secret'};
- const v=ui.restoreWisconsin(ui.serializeWisconsin(raw)),direct=wdbcFinal(family,threshold);
+ const direct=wdbcFinal(family,threshold),c=ui.calibrationOddsContrast(direct.cal.slope),d=ui.transportContrast(direct.m).direction;
+ const raw={...base,step:6,family,threshold,tried:['radius',family],testSeen:true,replay:true,conclusion:'secret',transferFirst:d,transferForecast:d,transferPolicy:'validate',calibrationFirst:c.direction,calibrationForecast:c.direction};
+ const v=ui.restoreWisconsin(ui.serializeWisconsin(raw));
+ ck(ui.restoreWisconsin(ui.serializeWisconsin({...raw,calibrationFirst:undefined,calibrationForecast:undefined})).step===5);
+ ck(v.calibrationForecast===c.direction);ck(Math.abs(c.fitted-Math.exp(Math.log(2)*direct.cal.slope))<1e-10);
  ck(v.step===6);ck(v.report.m.brier===direct.m.brier);ck(v.report.m.auc===direct.m.auc);ck(v.report.m.fn===direct.m.fn);ck(v.report.m.fp===direct.m.fp);ck(v.report.y.length===115);ck(v.replay&&v.testSeen);ck(!ui.serializeWisconsin(raw).includes('secret'));
 }
 ck(ui.restoreWisconsin(ui.serializeWisconsin(base)).step===4);ck(ui.restoreWisconsin(ui.serializeWisconsin({...base,tried:['three']})).step===3);ck(ui.restoreWisconsin(ui.serializeWisconsin({...base,leakActive:true})).step===0);ck(ui.restoreWisconsin(ui.serializeWisconsin({...base,family:'leak'})).step===0);ck(ui.restoreWisconsin(ui.serializeWisconsin({...base,step:0,testSeen:true})).testSeen);
@@ -89,4 +97,7 @@ for(const family of WDBC_FAMILIES)for(const threshold of [.1,.3,.5,.7]){
  }
  ck(['lower','same','undefined'].includes(c.direction));
 }
-console.log(n+' cumulative numeric and transfer checks passed');
+for(const [slope,expected,ratio] of [[.5,'smaller',Math.sqrt(2)],[1,'equal',2],[2,'larger',4],[-1,'smaller',.5],[null,'unavailable',null],[NaN,'unavailable',null]]){
+ const c=ui.calibrationOddsContrast(slope);ck(c.direction===expected);ck(ratio===null?c.fitted===null:near(c.fitted,ratio));
+}
+console.log(n+' cumulative numeric, calibration and transfer checks passed');
