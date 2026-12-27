@@ -213,10 +213,12 @@ async function wdTransfer(page,testInfo){
  await expect(graphic).toBeVisible();
  const bounds=await graphic.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,scale:Number(el.dataset.scaleMax),bars:[...el.querySelectorAll('[data-ratio-bar]')].map(b=>({id:b.dataset.ratioBar,percentage:parseFloat(b.style.width)}))}));
  expect(bounds.scroll).toBeLessThanOrEqual(bounds.width+1);
- expect(bounds.bars[0].percentage).toBeCloseTo(200/bounds.scale,8);
+ // Chromium serializes inline CSS percentages to six significant digits (e.g. 66.6667%).
+ // A 0.0001 percentage-point tolerance checks the computed length without requiring raw JS precision.
+ expect(Math.abs(bounds.bars[0].percentage-200/bounds.scale)).toBeLessThanOrEqual(0.0001);
  if(Number.isFinite(r.cal.slope)&&Number.isFinite(2**r.cal.slope)){
   expect(bounds.bars[1].id).toBe('fitted');
-  expect(bounds.bars[1].percentage).toBeCloseTo(100*(2**r.cal.slope)/bounds.scale,8);
+  expect(Math.abs(bounds.bars[1].percentage-100*(2**r.cal.slope)/bounds.scale)).toBeLessThanOrEqual(0.0001);
  }
 
  await page.reload();await expect(q('calibrationForecast')).toHaveValue(wrongCal);await expect(q('next')).toBeDisabled();
