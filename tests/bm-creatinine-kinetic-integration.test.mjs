@@ -25,7 +25,7 @@ test('guided assay actual event integration, persistence, report/export and lega
   locale.lang='en';await import('../portal/biomarkers/src/assay-ui.mjs?kinetic-guided-3');
   assert.match(root.innerHTML,/equilibrium limit/);assert.equal(state().bioKineticForecast,'2');
   change('bioKineticForecast','1.75');next();assert.equal(state().stage,'1');
-  change('designChoice','complete');next();assert.equal(state().stage,'2');next();assert.equal(state().stage,'3');click('data-case-worked');next();next();assert.equal(state().stage,'5');
+  change('designChoice','complete');next();assert.equal(state().stage,'2');next();assert.equal(state().stage,'2');change('precisionPrediction','different');next();assert.equal(state().stage,'2');change('precisionTransfer','higher');next();assert.equal(state().stage,'3');click('data-case-worked');next();next();assert.equal(state().stage,'5');
   assert.match(root.innerHTML,/First forecast at two half-lives: ×2/);
   click('data-case-export');const report=JSON.parse(await downloaded.text()).guidedInvestigation.biologicalDiscordance;
   assert.equal(report.completed,true);assert.equal(report.kinetics.firstChoice,'steady');assert.equal(report.kinetics.forecast.firstChoice,'2');assert.equal(report.kinetics.forecast.choice,'1.75');
