@@ -105,7 +105,7 @@ for(const lang of ['fr','en']){
  assert.equal((lower.match(/data-incremental-selected/g)||[]).length,1);
  assert.equal((upper.match(/data-incremental-selected/g)||[]).length,0);
  assert.ok(lower.includes(lang==='fr'?'aucun seuil n’est optimisé':'no threshold is optimized'));
- assert.ok(upper.includes(lang==='fr'?'hors':'outside'));
+ assert.ok(upper.includes(lang==='fr'?'pas dans cette fenêtre':'outside'));
  assert.ok(auditIncrementalBenefitPlot(identical,.3,lang).includes('data-delta="0"'));
 }
 console.log('Incremental net benefit: exact paired contrasts, zero/missing comparator, range and bilingual decisions passed');
