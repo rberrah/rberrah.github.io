@@ -313,7 +313,7 @@ test('PGx laboratory-to-PK dossier: retained uncertainty, responsive stages and 
   await page.locator('#case-next').click();
  }
  await expect(page.locator('#case-evidence')).toContainText('*2×2/*4');await expect(page.locator('#case-evidence')).toContainText('*2/*4×2');await expect(page.locator('.pgx-sidebar progress')).toHaveAttribute('value','7');
- await page.locator('[data-case-step="2"]').click();await page.locator('#case-fm').selectOption('0.65');await expect(page.locator('[data-case-step="5"]')).toBeDisabled();for(let i=2;i<5;i++)await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('Post hoc analysis');
+ await page.locator('[data-case-step="2"]').click();await page.locator('#case-fm').selectOption('0.65');await expect(page.locator('[data-case-step="5"]')).toBeDisabled();for(let i=2;i<4;i++)await page.locator('#case-next').click();await expect(page.locator('#case-recoveryQuant')).toHaveValue('pending');await expect(page.locator('#case-next')).toBeDisabled();await page.locator('#case-recoveryQuant').selectOption('integral');await page.locator('#case-next').click();await expect(page.locator('#case-evidence')).toContainText('Post hoc analysis');
 });
 
 test('PGx tools: exclusive views and six-enzyme report',async({page})=>{
