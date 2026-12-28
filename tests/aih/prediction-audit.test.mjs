@@ -56,3 +56,33 @@ for(const lang of ['fr','en'])for(const result of [r,a0]){
  assert.deepEqual(JSON.parse(JSON.stringify(report)),report);
 }
 console.log('Aggregate audit export contract passed in both languages and paired/unpaired cases');
+
+import {decisionCurve,decisionCurveWindow,auditDecisionCurvePlot} from '../../portal/aih/src/prediction-audit.mjs';
+const curve=decisionCurve(d);
+assert.equal(curve.length,19);
+assert.equal(curve[0].threshold,.05);assert.equal(curve.at(-1).threshold,.95);
+for(const point of curve){
+ const selected=evaluatePredictions(d,point.threshold);
+ for(const key of ['model','all','none','reference'])assert.ok(Math.abs(point[key]-selected.net[key])<1e-12);
+}
+assert.ok(Math.abs(curve.find(x=>x.threshold===.3).model-11/28)<1e-12);
+assert.ok(curve.some(x=>x.model<0));
+const wrong=decisionCurve({y:[0,0],p:[1,1]});assert.ok(wrong.every(x=>x.model<0&&x.reference===null));
+assert.ok(decisionCurve({y:[1,1],p:[1,1]}).every(x=>x.model===1&&x.all===1));
+assert.throws(()=>decisionCurve({y:[0,1],p:[0,1],ref:[.5]}));
+assert.throws(()=>decisionCurve({y:[0,2],p:[0,1]}));
+assert.throws(()=>decisionCurve({y:[0,1],p:[0,NaN]}));
+assert.equal(decisionCurveWindow(curve,'lower').length,10);assert.equal(decisionCurveWindow(curve,'upper').length,10);
+assert.throws(()=>decisionCurveWindow(curve,'invalid'),RangeError);
+for(const lang of ['fr','en']){
+ const visible=auditDecisionCurvePlot(curve,.3,lang,'lower'),outside=auditDecisionCurvePlot(curve,.3,lang,'upper');
+ assert.equal((visible.match(/data-decision-series=/g)||[]).length,4);
+ assert.match(visible,/data-decision-selected/);assert.doesNotMatch(outside,/data-decision-selected/);
+ assert.equal((auditDecisionCurvePlot(wrong,.3,lang).match(/data-decision-series=/g)||[]).length,3);
+ assert.match(outside,lang==='fr'?/hors de la fenêtre affichée/:/outside the visible window/);
+ assert.doesNotMatch(visible,/NaN|Infinity/);
+ const exported=makeAuditReport(evaluatePredictions(d,.3),.3,lang);
+ assert.deepEqual(exported.decisionCurve,curve);assert.equal(exported.metadata.decisionCurve.selectedThresholdOptimized,false);
+ assert.equal(exported.metadata.rawRowsIncluded,false);
+}
+console.log('Decision curve: nineteen thresholds, signed and degenerate cases, bilingual view and aggregate export passed');
