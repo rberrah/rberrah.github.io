@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -62,10 +62,10 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  mountConnectedCases(host,'en','case-phenotype');
  assert.match(host.innerHTML,/The ratios are reversed/);
  host.phenReference.value='both';host.phenReference.onchange();
- assert.doesNotMatch(host.innerHTML,/data-low-fm-results/);
+ assert.doesNotMatch(host.innerHTML,/data-low-fm-results/);assert.doesNotMatch(host.innerHTML,/data-low-fm-figure/);
  host.phenLowFm.value='double';host.phenLowFm.onchange();
  assert.match(host.innerHTML,/80% of normal CL comes from uninhibited pathways/);
- assert.match(host.innerHTML,/data-low-fm-results/);
+ assert.match(host.innerHTML,/data-low-fm-results/);assert.match(host.innerHTML,/data-low-fm-figure/);assert.equal((host.innerHTML.match(/data-fm-row=/g)||[]).length,4);
  mountConnectedCases(host,'fr','case-phenotype');
  assert.match(host.innerHTML,/80 % de la CL normale provient de voies non inhibées/);
  host.phenLowFm.value='same';host.phenLowFm.onchange();
@@ -143,4 +143,12 @@ test('low-fm comparison derives both exposure ratios from total clearance',()=>{
  near(a.before,.9);near(a.after,.85);near(a.ratio,18/17);
  near(a.highBefore,.6);near(a.highAfter,.4);near(a.highRatio,1.5);
  assert.ok(a.ratio<a.highRatio);
+});
+
+test('clearance visual partitions use the exact two-substrate witness',()=>{
+ const rows=phenotypeLowFmClearanceRows();
+ assert.equal(rows.length,4);
+ for(const [i,[fm,state,other,cyp,total]] of [[.8,'before',.2,.4,.6],[.8,'after',.2,.2,.4],[.2,'before',.8,.1,.9],[.2,'after',.8,.05,.85]].entries()){
+  const row=rows[i];near(row.fm,fm);assert.equal(row.state,state);near(row.other,other);near(row.cyp,cyp);near(row.total,total);near(row.other+row.cyp,row.total);
+ }
 });

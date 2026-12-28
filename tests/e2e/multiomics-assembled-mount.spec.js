@@ -576,9 +576,27 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await expect(c.getByTestId('nutri-omit-report')).toContainText(lang==='fr'?'exclusion après inspection':'exclusion after inspection');
   await c.locator('.report summary').click();await expect(c.locator('.report')).toContainText(lang==='fr'?'Rédigez d’abord':'Draft your conclusion first');
   await c.locator('textarea').fill(lang==='fr'?'La MAE augmente et la RMSE diminue. Il faut une cohorte indépendante.':'MAE increases, RMSE decreases. An independent cohort is needed.');
-  await capture('10-report');await page.reload();
+  await capture('10-report');
+  const transfer=c.getByTestId('nutri-diet-transfer'),openTransfer=c.getByTestId('nutri-diet-details').locator('summary');
+  await openTransfer.click();await transfer.getByTestId('nutri-diet-independent').click();
+  await expect(transfer.getByTestId('nutri-diet-feedback')).toContainText(lang==='fr'?'rompent les paires':'break mouse-level pairing');
+  await expect(transfer.getByTestId('nutri-diet-counts')).toHaveCount(0);
+  await transfer.getByTestId('nutri-diet-reuse').click();await expect(transfer.getByTestId('nutri-diet-feedback')).toContainText('30/10');
+  await transfer.getByTestId('nutri-diet-diet').click();await expect(transfer.getByTestId('nutri-diet-counts')).toContainText('32');await expect(transfer.getByTestId('nutri-diet-counts')).toContainText('8');
+  const groups=transfer.locator('[data-diet-group]');await expect(groups).toHaveCount(5);await expect(transfer.locator('[data-mouse-dot]')).toHaveCount(40);await expect(transfer.locator('[data-fit="yes"]')).toHaveCount(0);
+  await transfer.getByTestId('nutri-pre-all').click();await expect(transfer.getByTestId('nutri-pre-feedback')).toContainText('40');await expect(transfer.locator('[data-fit="yes"]')).toHaveCount(5);await expect(transfer.getByTestId('nutri-diet-report')).toHaveCount(0);
+  await transfer.getByTestId('nutri-pre-test').click();await expect(transfer.getByTestId('nutri-pre-feedback')).toContainText('8');await expect(transfer.locator('[data-fit="yes"]')).toHaveCount(1);await expect(transfer.locator('[data-diet-group="5"]')).toHaveAttribute('data-fit','yes');await expect(transfer.getByTestId('nutri-diet-report')).toHaveCount(0);
+  await transfer.screenshot({path:`test-results/nutrimouse-pilot/${width}-${lang}-${theme}-diet-wrong.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await transfer.getByTestId('nutri-pre-train').click();await expect(transfer.locator('[data-fit="yes"]')).toHaveCount(4);await expect(transfer.locator('[data-diet-group="5"]')).toHaveAttribute('data-fit','no');const report=transfer.getByTestId('nutri-diet-report');await expect(report).toContainText(lang==='fr'?'Ajuster sur les 40 souris':'Fit on all 40 mice');
+  await expect(report).toContainText(lang==='fr'?'Séparer les blocs indépendamment':'Split blocks independently');await expect(report).toContainText(lang==='fr'?'Aucun score prédictif calculé':'No predictive score computed');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  await transfer.screenshot({path:`test-results/nutrimouse-pilot/${width}-${lang}-${theme}-diet-correct.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await page.reload();
   await page.getByRole('button',{name:lang==='fr'?'Étude Nutrimouse complète':'Full Nutrimouse study',exact:true}).click();
   await expect(c.locator('textarea')).not.toHaveValue('');
+  await openTransfer.click();await expect(report).toBeVisible();await expect(transfer.getByTestId('nutri-pre-train')).toHaveAttribute('aria-pressed','true');
+  await transfer.getByTestId('nutri-diet-reuse').click();await expect(report).toHaveCount(0);await transfer.getByTestId('nutri-diet-diet').click();await expect(report).toHaveCount(0);
+  await transfer.getByTestId('nutri-diet-reset').click();await expect(transfer.getByTestId('nutri-diet-counts')).toHaveCount(0);
   // Continue from the actual completed regression learner journey, without seeding integration state.
   await page.getByTestId('nutri-open-integration').click();
   const mult=page.getByTestId('nutri-integration'),heading=page.getByTestId('nutri-integration-stage');
@@ -947,3 +965,27 @@ for(const [locale,width] of [['fr',320],['en',1280]])test('Mounted MultiOmics me
  await questionnaire.screenshot({path:info.outputPath('questionnaire-'+other+'.png'),animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
  await toggle(locale);await verifyDemo(locale);
 });
+
+for(const [width,lang,theme] of airwayEvidenceConfigs){
+ test(`Airway matrix practice ${width} ${lang} ${theme}`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.addInitScript(theme=>localStorage.setItem('pk-theme',theme),theme);
+  await page.goto('/multiomics/practice/?lang='+lang);
+  const c=page.locator('#airway-design-rank'), answer=c.getByTestId('airway-rank-answer'), check=c.getByTestId('airway-rank-check'), matrix=c.getByTestId('airway-rank-matrix');
+  await c.locator('input[value="interaction"]').check();
+  await answer.fill('x');await check.click();await expect(c.getByTestId('airway-rank-invalid')).toBeVisible();await expect(matrix).toHaveCount(0);
+  await answer.fill('0');await check.click();await expect(matrix).toHaveAttribute('data-rank','8');await expect(matrix).toHaveAttribute('data-df','0');
+  await expect(matrix.locator('tbody tr')).toHaveCount(8);await expect(matrix.locator('tbody tr').last().locator('td')).toHaveText(['1','0','0','1','1','0','0','1']);
+  await expect(c.getByTestId('airway-rank-report')).toHaveCount(0);
+  expect(await matrix.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await matrix.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-practice-matrix-interaction.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await c.locator('input[value="unpaired"]').check();await answer.fill('6');await check.click();await expect(matrix).toHaveAttribute('data-df','6');
+  await c.locator('input[value="paired"]').check();await answer.fill('5');await check.click();await expect(c.getByTestId('airway-rank-report')).toHaveCount(0);await expect(matrix).toHaveAttribute('data-rank','5');
+  await answer.fill('3');await check.click();await expect(c.getByTestId('airway-rank-report')).toContainText('~ subject_id * condition, df = 0');await expect(c.getByTestId('airway-rank-report')).toContainText('~ subject_id + condition, df = 3');
+  await matrix.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-practice-matrix-paired.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await page.reload();await expect(c.getByTestId('airway-rank-report')).toContainText('~ subject_id * condition, df = 0');
+  await page.goto('/multiomics/practice/?lang='+(lang==='fr'?'en':'fr'));await expect(c.getByTestId('airway-rank-report')).toContainText('~ subject_id * condition, df = 0');
+  await c.getByTestId('airway-rank-reset').click();await expect(matrix).toHaveCount(0);await expect(c.getByTestId('airway-rank-report')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ });
+}
