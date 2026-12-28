@@ -103,6 +103,9 @@ for(const lang of ['fr','en']){
  assert.equal((lower.match(/data-incremental-point/g)||[]).length,10);
  assert.equal((upper.match(/data-incremental-point/g)||[]).length,10);
  assert.equal((lower.match(/data-incremental-selected/g)||[]).length,1);
+ assert.equal((lower.match(/data-incremental-track/g)||[]).length,10);
+ assert.equal((lower.match(/data-incremental-value/g)||[]).length,11);
+ assert.ok(lower.includes('data-incremental-axis'));
  assert.equal((upper.match(/data-incremental-selected/g)||[]).length,0);
  assert.ok(lower.includes(lang==='fr'?'aucun seuil n’est optimisé':'no threshold is optimized'));
  assert.ok(upper.includes(lang==='fr'?'pas dans cette fenêtre':'outside'));
