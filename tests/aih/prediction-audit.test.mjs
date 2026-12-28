@@ -86,3 +86,26 @@ for(const lang of ['fr','en']){
  assert.equal(exported.metadata.rawRowsIncluded,false);
 }
 console.log('Decision curve: nineteen thresholds, signed and degenerate cases, bilingual view and aggregate export passed');
+
+import {incrementalDecisionCurve,auditIncrementalBenefitPlot} from '../../portal/aih/src/prediction-audit.mjs';
+const incremental=incrementalDecisionCurve(curve);
+assert.equal(incremental.length,19);
+for(let i=0;i<curve.length;i++)assert.equal(incremental[i].delta,curve[i].model-curve[i].reference);
+assert.ok(Math.abs(incremental.find(r=>r.threshold===.3).delta-3/28)<1e-12);
+assert.deepEqual(incrementalDecisionCurve(wrong),[]);
+assert.equal(auditIncrementalBenefitPlot(wrong,.3,'fr'),'');
+assert.throws(()=>incrementalDecisionCurve([curve[0],wrong[0]]),RangeError);
+assert.throws(()=>incrementalDecisionCurve([{threshold:.2,model:NaN,reference:0}]),RangeError);
+const identical=decisionCurve({y:[0,1],p:[.4,.8],ref:[.4,.8]});
+assert.ok(incrementalDecisionCurve(identical).every(r=>r.delta===0));
+for(const lang of ['fr','en']){
+ const lower=auditIncrementalBenefitPlot(curve,.3,lang,'lower'),upper=auditIncrementalBenefitPlot(curve,.3,lang,'upper');
+ assert.equal((lower.match(/data-incremental-point/g)||[]).length,10);
+ assert.equal((upper.match(/data-incremental-point/g)||[]).length,10);
+ assert.equal((lower.match(/data-incremental-selected/g)||[]).length,1);
+ assert.equal((upper.match(/data-incremental-selected/g)||[]).length,0);
+ assert.ok(lower.includes(lang==='fr'?'aucun seuil n’est optimisé':'no threshold is optimized'));
+ assert.ok(upper.includes(lang==='fr'?'pas dans cette fenêtre':'outside'));
+ assert.ok(auditIncrementalBenefitPlot(identical,.3,lang).includes('data-delta="0"'));
+}
+console.log('Incremental net benefit: exact paired contrasts, zero/missing comparator, range and bilingual decisions passed');

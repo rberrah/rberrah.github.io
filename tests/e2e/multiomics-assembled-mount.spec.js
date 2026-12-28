@@ -989,3 +989,34 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  });
 }
+
+for(const [width,lang,theme] of [[320,'fr','light'],[390,'en','dark'],[1440,'fr','dark'],[1440,'en','light']])test('Mounted Airway normalization: prediction, reversal, persistence and localization '+width+' '+lang+' '+theme,async({page},info)=>{
+ await page.setViewportSize({width,height:900});
+ await page.addInitScript(mode=>localStorage.setItem('pk-theme',mode),theme);
+ await page.goto('/multiomics/practice/?lang='+lang+'#airway-normalization');
+ const c=page.locator('#airway-normalization'),scenarios=[0,1,2].map(i=>c.getByTestId('norm-scenario-'+i));
+ const choice=(i,key,locale=lang)=>scenarios[i].getByRole('button',{name:({fr:{higher:'Supérieur',lower:'Inférieur',stable:'Égal'},en:{higher:'Higher',lower:'Lower',stable:'Equal'}})[locale][key],exact:true});
+ const status=i=>scenarios[i].getByRole('status');
+ await c.getByRole('button',{name:lang==='fr'?'Réinitialiser la normalisation':'Reset normalization'}).click();await expect(c.locator('figure')).toHaveCount(0);
+ await choice(0,'higher').click();await expect(status(0)).toContainText(lang==='fr'?'À corriger':'Revise');await choice(0,'stable').click();
+ await choice(1,'higher').click();await expect(status(1)).toContainText(lang==='fr'?'À corriger':'Revise');
+ const plot=scenarios[1].getByTestId('norm-figure-1');
+ await expect(plot.locator('.norm-difference')).toHaveText([/\+100/,/-50$/]);
+ expect(await plot.locator('.norm-bar').evaluateAll(nodes=>nodes.map(el=>el.style.width))).toEqual(['50%','100%','50%','25%']);
+ await choice(1,'lower').click();await choice(2,'higher').click();await expect(c.getByRole('status').last()).toContainText('3/3');
+ await page.reload();await expect(choice(1,'lower')).toHaveAttribute('aria-pressed','true');await expect(c.getByRole('status').last()).toContainText('3/3');
+ await expect(scenarios[1]).toContainText(lang==='fr'?/Première réponse\s*:\s*Supérieur/:/First prediction\s*:\s*Higher/);
+ await plot.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await expect.poll(()=>plot.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();return r.top>=Math.max(0,h?.bottom??0)-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1;})).toBe(true);
+ await page.screenshot({path:info.outputPath('normalization-reversal-viewport.png'),animations:'disabled'});
+ await plot.screenshot({path:info.outputPath('normalization-reversal-figure.png'),animations:'disabled'});
+ const m=page.getByTestId('nav-toggle'),other=lang==='fr'?'en':'fr';
+ if(await m.isVisible()&&await m.getAttribute('aria-expanded')!=='true')await m.click();
+ await page.getByTestId('language-toggle').getByRole('button',{name:other.toUpperCase(),exact:true}).click();
+ await expect(page.locator('html')).toHaveAttribute('lang',other);
+ if(await m.isVisible()&&await m.getAttribute('aria-expanded')==='true')await m.click();
+ await expect(choice(1,'lower',other)).toHaveAttribute('aria-pressed','true');await expect(c.getByRole('status').last()).toContainText('3/3');
+ await expect(scenarios[1]).toContainText(other==='fr'?'Le facteur de taille dépasse le rapport brut':'The size factor exceeds the raw ratio');
+ await c.getByRole('button',{name:other==='fr'?'Réinitialiser la normalisation':'Reset normalization'}).click();await expect(c.locator('figure')).toHaveCount(0);await expect(c.getByRole('status').last()).toContainText('0/3');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});

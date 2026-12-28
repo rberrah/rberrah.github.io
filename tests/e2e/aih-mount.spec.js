@@ -587,7 +587,7 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   await root.locator('#audit-text').fill('y,p\n0,.1\n0,.2');
   await root.locator('#audit-run').click();
   await expect(report).toContainText(lang==='fr'?'Courbe ROC indisponible':'ROC curve unavailable');
-  await expect(report.locator('svg.chart')).toHaveCount(2);
+  await expect(report.locator('svg.chart')).toHaveCount(2);await expect(report.locator('[data-incremental-benefit]')).toHaveCount(0);
   const guide=report.locator('[data-audit-guide]');
   await expect(guide).not.toHaveAttribute('open','');
   await guide.locator('summary').focus();await guide.locator('summary').press('Enter');
@@ -600,15 +600,15 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   expect(violations.map(v=>v.id)).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await root.locator('#audit-example').click();await expect(report.locator('svg.chart')).toHaveCount(3);
-  const curve=report.locator('[data-decision-curve]'),range=report.locator('#audit-decision-range');await expect(curve.locator('[data-decision-series]')).toHaveCount(4);await expect(curve.locator('[data-decision-selected]')).toHaveCount(1);
-  await range.selectOption('upper');await expect(curve.locator('[data-decision-selected]')).toHaveCount(0);await expect(curve).toContainText(lang==='fr'?'hors de la fenêtre affichée':'outside the visible window');await range.selectOption('lower');await expect(curve.locator('[data-decision-selected]')).toHaveCount(1);
+  const curve=report.locator('[data-decision-curve]'),range=report.locator('#audit-decision-range'),incremental=report.locator('[data-incremental-benefit]');await expect(incremental.locator('[data-incremental-point]')).toHaveCount(19);await expect(incremental.locator('[data-incremental-selected]')).toHaveCount(1);expect(Number(await incremental.locator('[data-incremental-selected]').getAttribute('data-delta'))).toBeCloseTo(3/28,12);await expect(curve.locator('[data-decision-series]')).toHaveCount(4);await expect(curve.locator('[data-decision-selected]')).toHaveCount(1);
+  await range.selectOption('upper');await expect(incremental.locator('[data-incremental-point]')).toHaveCount(10);await expect(incremental.locator('[data-incremental-selected]')).toHaveCount(0);await expect(curve.locator('[data-decision-selected]')).toHaveCount(0);await expect(curve).toContainText(lang==='fr'?'hors de la fenêtre affichée':'outside the visible window');await range.selectOption('lower');await expect(curve.locator('[data-decision-selected]')).toHaveCount(1);
   const points=await curve.locator('[data-decision-series]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points').split(' ').length));expect(points).toEqual([10,10,10,10]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  await curve.screenshot({path:info.outputPath('decision-curve-lower.png'),animations:'disabled'});await range.selectOption('all');await curve.screenshot({path:info.outputPath('decision-curve-full.png'),animations:'disabled'});await range.selectOption('lower');
+  await expect(incremental.locator('[data-incremental-point]')).toHaveCount(10);await incremental.locator('[data-incremental-selected]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await expect.poll(()=>incremental.locator('[data-incremental-selected]').evaluate(el=>{const r=el.getBoundingClientRect(),h=[...document.querySelectorAll('header')].filter(e=>['sticky','fixed'].includes(getComputedStyle(e).position));return r.top>=Math.max(0,...h.map(e=>e.getBoundingClientRect().bottom))-1&&r.bottom<=innerHeight+1;})).toBe(true);await page.screenshot({path:info.outputPath('incremental-benefit-viewport.png'),animations:'disabled'});await incremental.screenshot({path:info.outputPath('incremental-benefit-lower.png'),animations:'disabled',style:'.mirror-header {visibility:hidden!important}'});await curve.screenshot({path:info.outputPath('decision-curve-lower.png'),animations:'disabled'});await range.selectOption('all');await curve.screenshot({path:info.outputPath('decision-curve-full.png'),animations:'disabled'});await range.selectOption('lower');
   await guide.locator('summary').click();
   await expect(guide).toContainText(lang==='fr'?'pas une preuve d’équivalence':'not evidence of equivalence');
   await capture('paired-reference-guidance');
   await setLang(page,lang==='fr'?'en':'fr');
-  await expect(root.locator('#audit-text')).toHaveValue('y,p,p_ref\n1,.8,.5\n0,.2,.5\n1,.4,.5\n0,.6,.5');await expect(range).toHaveValue('lower');await expect(curve.locator('[data-decision-series]')).toHaveCount(4);
+  await expect(root.locator('#audit-text')).toHaveValue('y,p,p_ref\n1,.8,.5\n0,.2,.5\n1,.4,.5\n0,.6,.5');await expect(range).toHaveValue('lower');await expect(incremental.locator('[data-incremental-point]')).toHaveCount(10);await expect(curve.locator('[data-decision-series]')).toHaveCount(4);
   await guide.locator('summary').click();
   await expect(guide).toContainText(lang==='fr'?'not evidence of equivalence':'pas une preuve d’équivalence');
   const [download]=await Promise.all([page.waitForEvent('download'),root.locator('#audit-export').click()]);
