@@ -112,3 +112,29 @@ for(const lang of ['fr','en']){
  assert.ok(auditIncrementalBenefitPlot(identical,.3,lang).includes('data-delta="0"'));
 }
 console.log('Incremental net benefit: exact paired contrasts, zero/missing comparator, range and bilingual decisions passed');
+
+import {pairedDecisionChanges,auditPairedDecisionPanel} from '../../portal/aih/src/prediction-audit.mjs';
+for(const point of curve){
+ const selected=evaluatePredictions(d,point.threshold),c=selected.pairedDecisions;
+ assert.equal(c.deltaTP,selected.m.tp-selected.reference.tp);assert.equal(c.deltaFP,selected.m.fp-selected.reference.fp);
+ assert.ok(Math.abs(c.deltaNet-(selected.net.model-selected.net.reference))<1e-12);
+ assert.ok(Math.abs(c.tpContribution+c.fpContribution-c.deltaNet)<1e-12);
+ assert.equal(Object.values(c.events).reduce((a,b)=>a+b,0),2);
+ assert.equal(Object.values(c.nonevents).reduce((a,b)=>a+b,0),2);
+}
+const cancel=evaluatePredictions(d,.5).pairedDecisions;
+assert.equal(cancel.changed,2);assert.equal(cancel.deltaTP,-1);assert.equal(cancel.deltaFP,-1);assert.equal(cancel.deltaNet,0);
+assert.deepEqual(cancel.events,{added:0,removed:1,unchangedPositive:1,unchangedNegative:0});
+assert.deepEqual(cancel.nonevents,cancel.events);
+const swaps=pairedDecisionChanges({y:[1,1,0,0],p:[.8,.2,.9,.1],ref:[.2,.8,.1,.9]},.5);
+assert.equal(swaps.changed,4);assert.equal(swaps.deltaNet,0);assert.equal(swaps.events.added,1);assert.equal(swaps.nonevents.removed,1);
+assert.equal(pairedDecisionChanges({y:[0,1],p:[.1,.9]},.5),null);assert.equal(auditPairedDecisionPanel(null,'fr'),'');
+assert.throws(()=>pairedDecisionChanges({y:[0,1],p:[.1,.9],ref:[.1]},.5));assert.throws(()=>pairedDecisionChanges(d,1));
+for(const lang of ['fr','en']){
+ const panel=auditPairedDecisionPanel(cancel,lang);
+ assert.match(panel,/data-paired-changed="2"/);
+ assert.match(panel,lang==='fr'?/les contributions s’annulent/:/contributions cancel/);
+ assert.doesNotMatch(panel,/NaN|Infinity/);
+ assert.deepEqual(makeAuditReport(evaluatePredictions(d,.5),.5,lang).pairedDecisions,cancel);
+}
+console.log('Paired decision changes: all 19 thresholds, cancellation, swaps, missing comparator, bilingual panel and aggregate export passed');
