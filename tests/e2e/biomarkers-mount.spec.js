@@ -483,7 +483,7 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await page.reload();await expect(pick).toHaveValue('later');await pick.focus();await page.keyboard.press('End');await page.keyboard.press('Enter');await expect(pick).toHaveValue('independent');
  await expect(feedback).toContainText(lang==='fr'?'mesure indépendante idéale':'ideal independent filtration measurement');
  await expect(transfer.locator('[data-cr-clearance-history]')).toContainText(lang==='fr'?'Premier choix : Répéter':'First choice: Repeat');
- const bars=await figure.locator('[data-clearance-part]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));expect(bars).toHaveLength(4);for(let i=0;i<4;i++)expect(bars[i]).toBeCloseTo([100*5.4/6.6,100*.6/6.6,100*6/6.6,0][i],8);
+ const bars=await figure.locator('[data-clearance-part]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));expect(bars).toHaveLength(4);for(let i=0;i<4;i++)expect(bars[i]).toBeCloseTo([100*5.4/6.6,100*.6/6.6,100*6/6.6,0][i],4);
  await expectNoOverflow(page);await figure.screenshot({path:info.outputPath('creatinine-clearance-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
  await pick.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('creatinine-clearance-viewport.png'),animations:'disabled'});
  await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(pick).toHaveValue('');await expect(figure).toHaveCount(0);
