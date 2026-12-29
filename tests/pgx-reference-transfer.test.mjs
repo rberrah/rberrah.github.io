@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -35,13 +35,17 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
  assert.equal(s.phenLowFmFirst,'same');assert.equal(validStage('phenotype',4,s),false);
  for(const wrong of ['normal','other']){s=transition('phenotype',s,{phenDenominator:wrong});assert.equal(advance('phenotype',s).step,4);}
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenDenominator,'other');assert.equal(s.phenDenominatorFirst,'normal');
- s=transition('phenotype',s,{phenDenominator:'self'});assert.equal(validStage('phenotype',4,s),true);
+ s=transition('phenotype',s,{phenDenominator:'self'});assert.equal(validStage('phenotype',4,s),false);
+ for(const choice of ['point','universal']){s=transition('phenotype',s,{phenUnknownFm:choice});assert.equal(advance('phenotype',s).step,4);}
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenUnknownFmFirst,'point');assert.equal(s.phenUnknownFm,'universal');
+ s=transition('phenotype',s,{phenUnknownFm:'conditional'});assert.equal(validStage('phenotype',4,s),true);
  s=advance('phenotype',s);assert.equal(s.step,5);
  s=advance('phenotype',s);assert.equal(s.step,6);
  s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
  assert.equal(s.complete,true);
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
  assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');assert.equal(s.phenDenominatorFirst,'normal');
+ assert.equal(s.phenUnknownFmFirst,'point');const legacyFm={...s};delete legacyFm.phenUnknownFm;delete legacyFm.phenUnknownFmFirst;assert.equal(normalizeCase('phenotype',legacyFm).step,4);
  const legacyDen={...s};delete legacyDen.phenDenominator;delete legacyDen.phenDenominatorFirst;assert.equal(normalizeCase('phenotype',legacyDen).step,4);
  const legacyLow={...s};delete legacyLow.phenLowFm;delete legacyLow.phenLowFmFirst;
  assert.equal(normalizeCase('phenotype',legacyLow).step,4);
@@ -50,7 +54,7 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
  s=transition('phenotype',s,{phenReference:'normal-only'});
  assert.equal(s.step,4);assert.equal(s.complete,false);assert.equal(s.phenReferenceFirst,'swap');
  assert.equal(resetCase('phenotype',s).phenReferenceFirst,'pending');
- assert.equal(resetCase('phenotype',s).phenLowFmFirst,'pending');assert.equal(resetCase('phenotype',s).phenDenominatorFirst,'pending');
+ assert.equal(resetCase('phenotype',s).phenLowFmFirst,'pending');assert.equal(resetCase('phenotype',s).phenDenominatorFirst,'pending');assert.equal(resetCase('phenotype',s).phenUnknownFmFirst,'pending');
 });
 test('bilingual rendered transfer: no premature solution, option-specific correction and visible report',async()=>{
  let saved={phenotype:stage4('ratio')};
@@ -80,12 +84,13 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  assert.match(host.innerHTML,/5.9% versus 50%/);
  assert.doesNotMatch(host.innerHTML,/data-denominator-figure/);host.phenDenominator.value='normal';host.phenDenominator.onchange();assert.match(host.innerHTML,/combines the initial activity difference and inhibition/);assert.match(host.innerHTML,/data-denominator-figure/);
  mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/ce contraste combine/);host.phenDenominator.value='other';host.phenDenominator.onchange();assert.match(host.innerHTML,/Son activité de départ diffère/);host.phenDenominator.value='self';host.phenDenominator.onchange();assert.match(host.innerHTML,/comparez la même personne à elle-même/);mountConnectedCases(host,'en','case-phenotype');
+ assert.doesNotMatch(host.innerHTML,/data-unknown-fm-figure/);host.phenUnknownFm.value='point';host.phenUnknownFm.onchange();assert.match(host.innerHTML,/genotype and assumed activity cannot select that point/);assert.match(host.innerHTML,/data-unknown-fm-figure/);host.phenUnknownFm.value='universal';host.phenUnknownFm.onchange();assert.match(host.innerHTML,/no finite upper bound follows/);mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/aucune borne supérieure finie/);host.phenUnknownFm.value='conditional';host.phenUnknownFm.onchange();mountConnectedCases(host,'en','case-phenotype');assert.match(host.innerHTML,/not a confidence interval/);
  host['#case-next'].onclick();host['#case-next'].onclick();
  host.phenVerdict.value='compatible';host.phenVerdict.onchange();
  assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
  assert.match(host.innerHTML,/Final choice: ×2\.5 versus normal;/);
  assert.equal(saved.phenotype.phenReferenceFirst,'swap');
- assert.equal(saved.phenotype.phenLowFmFirst,'double');assert.equal(saved.phenotype.phenDenominatorFirst,'normal');assert.match(host.innerHTML,/Why revise: You obtain ×2.5/);
+ assert.equal(saved.phenotype.phenLowFmFirst,'double');assert.equal(saved.phenotype.phenDenominatorFirst,'normal');assert.equal(saved.phenotype.phenUnknownFmFirst,'point');assert.match(host.innerHTML,/Why revise: ×1.5 assumes fm = 80%/);assert.match(host.innerHTML,/Why revise: You obtain ×2.5/);
  assert.match(host.innerHTML,/Why revise the first choice: Doubling AUC/);
  assert.match(host.innerHTML,/Final choice: ×1\.06/);
  delete globalThis.localStorage;
@@ -160,3 +165,13 @@ test('clearance visual partitions use the exact two-substrate witness',()=>{
 });
 
 test('attribution decomposes normal-reference exposure into baseline and within-person contrasts',()=>{const a=phenotypeDenominatorWitness();near(a.normal,2.5);near(a.self,1.5);near(a.other,5/3);near(a.genetic,5/3);near(a.genetic*a.self,a.normal);assert.ok(a.self<a.normal);});
+
+test('unknown fm gives only conditional bounds and stronger inhibition changes the upper endpoint',()=>{
+ for(const g of [.25,.5,1]) for(const i of [.01,.25,.5,1]){
+  let last=1;
+  for(let n=0;n<=100;n++){const r=phenotypeUnknownFmRatio(n/100,g,i);assert.ok(r>=last-1e-12&&r<=1/i+1e-12);last=r;}
+  near(phenotypeUnknownFmRatio(0,g,i),1);near(phenotypeUnknownFmRatio(1,g,i),1/i);
+ }
+ near(phenotypeUnknownFmRatio(.5,.5,.5),1.2);near(phenotypeUnknownFmRatio(1,.5,.25),4);
+ for(const args of [[-1],[1.1],[NaN],[.5,0],[.5,.5,0],[.5,.5,1.1]])assert.equal(phenotypeUnknownFmRatio(...args),null);
+});
