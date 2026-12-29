@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitPredictionAccepted,fitPredictionFeedback,fitDecisionEvidence,fitFollowupAccepted,fitVerificationFigure} from '../src/fit-validation-ui.mjs';
+import {fitPredictionAccepted,fitPredictionFeedback,fitDecisionEvidence,fitFollowupAccepted,fitVerificationFigure} from '../portal/biomarkers/src/fit-validation-ui.mjs';
 for(const [locale,l] of [['FR',(fr,en)=>fr],['EN',(fr,en)=>en]]) test('FIT prediction and verification '+locale,()=>{
  assert.equal(fitPredictionAccepted('higher'),true);
  for(const choice of ['pending','same','lower','invalid']) assert.equal(fitPredictionAccepted(choice),false);
