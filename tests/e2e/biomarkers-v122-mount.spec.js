@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const base=(process.env.PORTAL_E2E_URL||'http://127.0.0.1:4181')+'/biomarkers/';
 const manifest=JSON.parse(readFileSync('integration/biomarkers-static.json','utf8'));
-const expected={ 'src/troponin-ui.mjs':'051d32d2ab0c0c7aefb9f66dfe59df627b6a18546eb4e4b860ca3be353446a75', 'src/fit-validation-ui.mjs':'fae3ad7080296fb414dde445507376f23ae949df80a18cc6602de8d0497124bc', 'src/learning.css':'aa659c8fb741ca99c90666f4d85a4c8815c3cfe7d56910b9e50fc060d740c931', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'5b9f9e51ea836437a0f73fbb7856ab0eda129d494eb44aae1f1b795f3afc2621','src/assay.mjs':'535265d7f3cf955242943f8766c056b983f9064a83ec23fc35b0fb8414874eaa','src/creatinine-discordance.mjs':'328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
+const expected={ 'src/troponin-ui.mjs':'051d32d2ab0c0c7aefb9f66dfe59df627b6a18546eb4e4b860ca3be353446a75', 'src/fit-validation-ui.mjs':'b1d681e476dbb9b13040cabe608fd4b8830ac7127c235316fa5e03234acb7fc9', 'src/learning.css':'aa659c8fb741ca99c90666f4d85a4c8815c3cfe7d56910b9e50fc060d740c931', 'game/index.html':'db18e7a1871011d2bbfa0a43df4a857afae397ea85a8d436154897327a20ea21','src/assay-ui.mjs':'5b9f9e51ea836437a0f73fbb7856ab0eda129d494eb44aae1f1b795f3afc2621','src/assay.mjs':'535265d7f3cf955242943f8766c056b983f9064a83ec23fc35b0fb8414874eaa','src/creatinine-discordance.mjs':'328b506b08ef0f89fac315e3a71aa97ebe5d050df5f7de60a1553bd19daf2efc', 'src/mechanism-identifiability.mjs':'735047f9c478411fa435e8d725789df939e4407f45ab9630988a4ed084d051cf','src/progress.mjs':'01ae3a1cb12700e5d99d77f28704cb9684533873996c76719f1dfdc519318422','src/reference-journey.mjs':'1e5763fee63f8807b401369b70b4115967c2c736a348d710e881efcb3234d2b2' };
 test('Bm v1.2.2 exact mounted assets (no stale candidate)',async({request})=>{
  test.setTimeout(120000);
  expect(Object.keys(manifest)).toHaveLength(70);
@@ -241,6 +241,7 @@ for(const width of [320,390,1440])for(const lang of ['fr','en'])for(const theme 
     const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
     return {top:r.top,bottom:r.bottom,labelTop:lr.top,labelBottom:lr.bottom,header:h.bottom,feedbackTop:f.top,feedbackBottom:f.bottom,viewport:innerHeight,hit:hit===el||el.contains(hit)};
    });
+   await testInfo.attach(name+'-geometry-before-assertion',{body:JSON.stringify(await measure()),contentType:'application/json'});
    await expect.poll(async()=>{const g=await measure();return g.labelTop>=g.header-1&&g.top>=g.header-1&&g.labelBottom<=g.viewport&&g.bottom<=g.viewport&&g.hit&&g.feedbackTop<g.viewport-24;}).toBe(true);
    const geometry=await measure();
    await testInfo.attach(name+'-geometry',{body:JSON.stringify(geometry),contentType:'application/json'});
