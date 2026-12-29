@@ -78,7 +78,16 @@ const pick=async (site,c,scan,filename)=>{
     if(c.dossier==='phenotype'){if(i===0)await page.locator('#case-method').selectOption('joint');if(i===1)await page.locator('#case-qc').selectOption('ratio-only');if(i===2){await page.locator('#case-phenPrediction').selectOption('lower');await page.locator('#case-phenExposure').selectOption('model');}if(i===4){await page.locator('#case-phenRecovery').selectOption('higher');await page.locator('#case-phenReference').selectOption('swap');assert.equal(await page.locator('#case-next').isDisabled(),true,'Wrong phenReference must block progression');await page.reload({waitUntil:'domcontentloaded'});await page.locator('#case-phenReference').waitFor({state:'visible'});assert.equal(await page.locator('#case-phenReference').inputValue(),'swap');assert.equal(await page.locator('#case-next').isDisabled(),true);await page.locator('#case-phenReference').selectOption('both');assert.equal(await page.locator('#case-next').isDisabled(),true);await page.locator('#case-phenLowFm').selectOption('double');assert.equal(await page.locator('#case-next').isDisabled(),true);await page.reload({waitUntil:'domcontentloaded'});await page.locator('#case-phenLowFm').waitFor({state:'visible'});assert.equal(await page.locator('#case-phenLowFm').inputValue(),'double');await page.locator('#case-phenLowFm').selectOption('model');assert.equal(await page.locator('#case-next').isEnabled(),true);}if(i===6)await page.locator('#case-phenVerdict').selectOption('compatible');return;}if(c.dossier!=='mechanistic')return;
     if(i===0){await page.locator('#case-buildA').selectOption('2');await page.locator('#case-buildB').selectOption('1');}
     if(i===2)await page.locator('#case-prediction').selectOption('higher');
-    if(i===4)await page.locator('#case-recoveryPrediction').selectOption('lower');
+    if(i===4){
+     await page.locator('#case-recoveryPrediction').selectOption('lower');
+     const quant=page.locator('#case-recoveryQuant'),next=page.locator('#case-next');
+     assert.equal(await next.isDisabled(),true,'Recovery quantitative decision must precede progression');
+     await quant.selectOption('baseline');assert.equal(await next.isDisabled(),true,'Immediate baseline is not the dynamic integral');
+     await page.reload({waitUntil:'domcontentloaded'});await quant.waitFor({state:'visible'});
+     assert.equal(await quant.inputValue(),'baseline');assert.equal(await next.isDisabled(),true);
+     await quant.selectOption('integral');assert.equal(await next.isEnabled(),true);
+     assert.equal(await page.locator('[data-recovery-figure] [data-recovery-row]').count(),3);
+    }
     if(i===6)await page.locator('#case-verdict').selectOption('uncertain');
    }
    for(let i=0;i<c.stage;i++){await prepareStage(i);await page.locator('#case-next').click();}
