@@ -120,9 +120,9 @@
     "size": 1454
   },
   "core-adapter.css": {
-    "git": "cafbeb6c7f748e4c7543c8da4b6f6a4db4d7263e",
-    "sha256": "85e820ffb45062966d48f8e538df5f902afdca5f451fb78e439beb93289c131b",
-    "size": 36236
+    "git": "5a9928102d2441a9f9fd07a4729048bcbea2c89e",
+    "sha256": "59c30be81c09d521587df9d59ab4b7f181fe4ccac45ca0d07c5ed08f53ffd36d",
+    "size": 36551
   },
   "exercices/index.html": {
     "git": "8ff8fc9cf44d884711800e9ba54dca86b721ee74",
@@ -455,9 +455,9 @@
     "size": 1071
   },
   "src/prediction-audit.mjs": {
-    "git": "f83d00926582d99d92e7398906a2cf4b75cbacfa",
-    "sha256": "a6fcc95535b9762a19b80db0fbf7df134d2c9f61a35402b8f9e735d4e2058723",
-    "size": 27814
+    "git": "20f33d2005da755eb1238faf85c6b799b7caddac",
+    "sha256": "55645033d495fa0e64e8f4469eb339bba0167220f62715ace02df36625d55a1b",
+    "size": 33052
   },
   "src/regression-ui.mjs": {
     "git": "0810993fa12c6499acaf12dd08b56b693a68547f",
