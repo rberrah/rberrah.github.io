@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -32,13 +32,17 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
  assert.equal(s.phenLowFm,'double');assert.equal(s.phenLowFmFirst,'same');
  s=transition('phenotype',s,{phenLowFm:'model'});
- assert.equal(s.phenLowFmFirst,'same');assert.equal(validStage('phenotype',4,s),true);
+ assert.equal(s.phenLowFmFirst,'same');assert.equal(validStage('phenotype',4,s),false);
+ for(const wrong of ['normal','other']){s=transition('phenotype',s,{phenDenominator:wrong});assert.equal(advance('phenotype',s).step,4);}
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenDenominator,'other');assert.equal(s.phenDenominatorFirst,'normal');
+ s=transition('phenotype',s,{phenDenominator:'self'});assert.equal(validStage('phenotype',4,s),true);
  s=advance('phenotype',s);assert.equal(s.step,5);
  s=advance('phenotype',s);assert.equal(s.step,6);
  s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
  assert.equal(s.complete,true);
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
- assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');
+ assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');assert.equal(s.phenDenominatorFirst,'normal');
+ const legacyDen={...s};delete legacyDen.phenDenominator;delete legacyDen.phenDenominatorFirst;assert.equal(normalizeCase('phenotype',legacyDen).step,4);
  const legacyLow={...s};delete legacyLow.phenLowFm;delete legacyLow.phenLowFmFirst;
  assert.equal(normalizeCase('phenotype',legacyLow).step,4);
  const legacy={...s};delete legacy.phenReference;delete legacy.phenReferenceFirst;
@@ -46,7 +50,7 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
  s=transition('phenotype',s,{phenReference:'normal-only'});
  assert.equal(s.step,4);assert.equal(s.complete,false);assert.equal(s.phenReferenceFirst,'swap');
  assert.equal(resetCase('phenotype',s).phenReferenceFirst,'pending');
- assert.equal(resetCase('phenotype',s).phenLowFmFirst,'pending');
+ assert.equal(resetCase('phenotype',s).phenLowFmFirst,'pending');assert.equal(resetCase('phenotype',s).phenDenominatorFirst,'pending');
 });
 test('bilingual rendered transfer: no premature solution, option-specific correction and visible report',async()=>{
  let saved={phenotype:stage4('ratio')};
@@ -74,12 +78,14 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  assert.match(host.innerHTML,/5,9 % contre 50 %/);
  mountConnectedCases(host,'en','case-phenotype');
  assert.match(host.innerHTML,/5.9% versus 50%/);
+ assert.doesNotMatch(host.innerHTML,/data-denominator-figure/);host.phenDenominator.value='normal';host.phenDenominator.onchange();assert.match(host.innerHTML,/combines the initial activity difference and inhibition/);assert.match(host.innerHTML,/data-denominator-figure/);
+ mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/ce contraste combine/);host.phenDenominator.value='other';host.phenDenominator.onchange();assert.match(host.innerHTML,/Son activité de départ diffère/);host.phenDenominator.value='self';host.phenDenominator.onchange();assert.match(host.innerHTML,/comparez la même personne à elle-même/);mountConnectedCases(host,'en','case-phenotype');
  host['#case-next'].onclick();host['#case-next'].onclick();
  host.phenVerdict.value='compatible';host.phenVerdict.onchange();
  assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
  assert.match(host.innerHTML,/Final choice: ×2\.5 versus normal;/);
  assert.equal(saved.phenotype.phenReferenceFirst,'swap');
- assert.equal(saved.phenotype.phenLowFmFirst,'double');
+ assert.equal(saved.phenotype.phenLowFmFirst,'double');assert.equal(saved.phenotype.phenDenominatorFirst,'normal');assert.match(host.innerHTML,/Why revise: You obtain ×2.5/);
  assert.match(host.innerHTML,/Why revise the first choice: Doubling AUC/);
  assert.match(host.innerHTML,/Final choice: ×1\.06/);
  delete globalThis.localStorage;
@@ -152,3 +158,5 @@ test('clearance visual partitions use the exact two-substrate witness',()=>{
   const row=rows[i];near(row.fm,fm);assert.equal(row.state,state);near(row.other,other);near(row.cyp,cyp);near(row.total,total);near(row.other+row.cyp,row.total);
  }
 });
+
+test('attribution decomposes normal-reference exposure into baseline and within-person contrasts',()=>{const a=phenotypeDenominatorWitness();near(a.normal,2.5);near(a.self,1.5);near(a.other,5/3);near(a.genetic,5/3);near(a.genetic*a.self,a.normal);assert.ok(a.self<a.normal);});
