@@ -612,7 +612,18 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   await expect(pair.locator('[data-paired-limit]')).toContainText(lang==='fr'?'les contributions s’annulent':'contributions cancel');
   await expect(pair.locator('[data-paired-contributions]')).toBeVisible();
   expect(await pair.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  const skip=page.locator('.mirror-skip');
+  await expect(skip).not.toBeFocused();
+  expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).toBe('inset(50%)');
+  await pair.locator('[data-paired-changed]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:info.outputPath('paired-decision-viewport.png'),animations:'disabled'});
   await pair.screenshot({path:info.outputPath('paired-decision-cancellation.png'),animations:'disabled',style:'.mirror-header {visibility:hidden!important}'});
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).toBe('none');
+  await skip.press('Tab');
+  await expect(skip).not.toBeFocused();
+  expect(await skip.evaluate(el=>getComputedStyle(el).clipPath)).toBe('inset(50%)');
   await slider.evaluate(el=>{el.value='.3';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(pair.locator('[data-paired-changed]')).toHaveAttribute('data-paired-changed','1');
   await guide.locator('summary').click();

@@ -252,3 +252,7 @@ body.explain-shell[data-ex-visual="pmx"]{--bg:var(--ex-page);--panel:var(--ex-su
 [data-incremental-benefit] .aih-incremental-track{grid-area:track;position:relative;display:block;height:.8rem;border:1px solid currentColor;border-radius:.15rem;min-width:0;}
 [data-incremental-benefit] [data-incremental-selected]{font-weight:700;outline:1px solid currentColor;border-radius:.2rem;}
 @media(max-width:760px){[data-incremental-benefit] :is(.aih-incremental-head,.aih-incremental-row){grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"label value" "track track";gap:.15rem .5rem;padding:.3rem .1rem;}}
+
+/* Hide the keyboard skip link even inside a sticky shell while it is not focused.
+   Transform alone may leave it visible after scrolling or stitched mobile captures. */
+.explain-shell .mirror-skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%);transform:none}
