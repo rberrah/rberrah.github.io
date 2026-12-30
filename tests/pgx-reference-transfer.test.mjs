@@ -61,7 +61,7 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
  const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?reference-render-test');
  const host={innerHTML:'',querySelectorAll(sel){
-  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+  if(sel==='[data-case-key]'){const selects=[...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el});const radios=[...this.innerHTML.matchAll(/<input type="radio" name="phenUnknownFm" id="([^"]+)" data-case-key="([^"]+)" value="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:m[3],focus(){}};this[m[2]+'-'+m[3]]=el;return el});return [...selects,...radios]}return [];
  },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
  mountConnectedCases(host,'fr','case-phenotype');
  assert.match(host.innerHTML,/choisir la bonne référence/);assert.doesNotMatch(host.innerHTML,/CL pré =/);
@@ -84,7 +84,7 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  assert.match(host.innerHTML,/5.9% versus 50%/);
  assert.doesNotMatch(host.innerHTML,/data-denominator-figure/);host.phenDenominator.value='normal';host.phenDenominator.onchange();assert.match(host.innerHTML,/combines the initial activity difference and inhibition/);assert.match(host.innerHTML,/data-denominator-figure/);
  mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/ce contraste combine/);host.phenDenominator.value='other';host.phenDenominator.onchange();assert.match(host.innerHTML,/Son activité de départ diffère/);host.phenDenominator.value='self';host.phenDenominator.onchange();assert.match(host.innerHTML,/comparez la même personne à elle-même/);mountConnectedCases(host,'en','case-phenotype');
- assert.doesNotMatch(host.innerHTML,/data-unknown-fm-figure/);host.phenUnknownFm.value='point';host.phenUnknownFm.onchange();assert.match(host.innerHTML,/genotype and assumed activity cannot select that point/);assert.match(host.innerHTML,/data-unknown-fm-figure/);host.phenUnknownFm.value='universal';host.phenUnknownFm.onchange();assert.match(host.innerHTML,/no finite upper bound follows/);mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/aucune borne supérieure finie/);host.phenUnknownFm.value='conditional';host.phenUnknownFm.onchange();mountConnectedCases(host,'en','case-phenotype');assert.match(host.innerHTML,/not a confidence interval/);
+ assert.doesNotMatch(host.innerHTML,/data-unknown-fm-figure/);assert.equal((host.innerHTML.match(/type="radio" name="phenUnknownFm"/g)||[]).length,3);assert.match(host.innerHTML,/no finite upper bound without more information/);host['phenUnknownFm-point'].onchange();assert.match(host.innerHTML,/genotype and assumed activity cannot select that point/);assert.match(host.innerHTML,/data-unknown-fm-figure/);host['phenUnknownFm-universal'].onchange();assert.match(host.innerHTML,/no finite upper bound follows/);mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/aucune borne supérieure finie/);host['phenUnknownFm-conditional'].onchange();mountConnectedCases(host,'en','case-phenotype');assert.match(host.innerHTML,/not a confidence interval/);
  host['#case-next'].onclick();host['#case-next'].onclick();
  host.phenVerdict.value='compatible';host.phenVerdict.onchange();
  assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
@@ -121,7 +121,7 @@ test('PREPARE prediction precedes constant-RR sensitivity output and local abste
  let saved={prepare:p};globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
  const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?prepare-transport-render');
  const host={innerHTML:'',querySelectorAll(sel){
-  if(sel==='[data-case-key]'){return [...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el})}return [];
+  if(sel==='[data-case-key]'){const selects=[...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el});const radios=[...this.innerHTML.matchAll(/<input type="radio" name="phenUnknownFm" id="([^"]+)" data-case-key="([^"]+)" value="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:m[3],focus(){}};this[m[2]+'-'+m[3]]=el;return el});return [...selects,...radios]}return [];
  },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
  try{
   mountConnectedCases(host,'en','case-prepare');
