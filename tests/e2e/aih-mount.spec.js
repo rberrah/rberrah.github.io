@@ -550,13 +550,19 @@ test('AIH synthetic investigation '+width+' '+lang+' '+theme,async({page},testIn
  await q('threshold').selectOption('0.5');await expect(q('next')).toBeDisabled();await q('threshold').selectOption('0.7');
  await capture('06-threshold');await next('07-report');
  await expect(q('family')).toHaveCount(0);await expect(q('threshold')).toHaveCount(0);await expect(q('prev')).toHaveCount(0);
+ await expect(q('subgroup-figure')).toHaveCount(0);await q('subgroup-global').click();await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'métrique globale agrège':'overall metric combines');await q('subgroup-gap').click();await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'preuve d’iniquité':'proof of unfairness');
+ await q('subgroup-denominator').focus();await page.keyboard.press('Space');await expect(q('subgroup-denominator')).toHaveAttribute('aria-pressed','true');await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'nombre d’événements':'number of events');await expect(q('subgroup-figure').locator('[data-dg-sensitivity]')).toHaveCount(2);
+ await q('subgroup-decision').screenshot({path:testInfo.outputPath('07-subgroup-decision.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
  await expect(q('conclusion')).toBeVisible();await q('conclusion').fill('Synthetic teaching conclusion.');
  const [download]=await Promise.all([page.waitForEvent('download'),q('export').click()]);
  expect(download.suggestedFilename()).toBe('aih-synthetic-development-report.json');
  const json=JSON.parse(readFileSync(await download.path(),'utf8'));
  expect(json.provenance).toBe('synthetic teaching simulation');expect(json.protocol.rate).toBe(rate);expect(json.protocol.family).toBe(family);expect(json.protocol.threshold).toBe(.7);expect(json.replay).toBe(false);expect(json.conclusion).toBe('Synthetic teaching conclusion.');
  expect(json.modelForecasts).toEqual({basic:'higher',[family]:'lower'});expect(json.thresholdTrials[family]).toEqual([.3,.7]);
- const {developmentFinal}=await import('../../portal/aih/src/development-game.mjs');const expected=developmentFinal(json.protocol);
+ const {developmentFinal,subgroupSensitivity}=await import('../../portal/aih/src/development-game.mjs');const expected=developmentFinal(json.protocol);
+ expect(json.subgroupInterpretation).toEqual({first:'global',current:'denominator'});expect(json.subgroupSensitivity).toEqual(subgroupSensitivity(expected.groups));
+ const intervals=await q('subgroup-figure').locator('[data-dg-group]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.dgGroup,+el.dataset.lo,+el.dataset.hi]));
+ expect(intervals).toEqual(json.subgroupSensitivity.filter(g=>g.ci).map(g=>[g.group,...g.ci]));
  for(const [actual,reference] of [[json.metrics,expected.m],[json.baseline,expected.baseline],[json.conditionalPairedBrierCI,expected.ci]])for(const key of Object.keys(reference)){
   if(typeof reference[key]==='number')expect(actual[key],key).toBeCloseTo(reference[key],10);
   else expect(actual[key],key).toEqual(reference[key]);
