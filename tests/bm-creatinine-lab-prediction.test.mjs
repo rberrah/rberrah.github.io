@@ -42,7 +42,7 @@ for(const locale of ['fr','en'])test('creatinine free exploration and persisted 
  assert.ok(panel().includes(locale==='fr'?'Correct : une mesure indépendante':'Correct: an ideal independent'));
  assert.ok(panel().includes('data-cr-precision-choice'));assert.ok(!panel().includes('data-cr-precision-figure'));
  const precision=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-precision-choice'});
- precision('a');assert.ok(panel().includes('data-cr-precision-figure'));assert.equal(state().clearancePrecisionFirst,'a');
+ precision('a');assert.ok(panel().includes('data-cr-precision-figure'));assert.ok(panel().includes(locale==='fr'?'A : 5,0–5,8 L/h ; B : 5,6–6,4 L/h.':'A: 5.0–5.8 L/h; B: 5.6–6.4 L/h.'));assert.equal(state().clearancePrecisionFirst,'a');
  precision('both');await reload();assert.equal(state().clearancePrecisionFirst,'a');assert.equal(state().clearancePrecision,'both');assert.ok(panel().includes(locale==='fr'?'Exact : 5,7':'Correct: 5.7'));
  pick('later');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.ok(!panel().includes('data-cr-precision-choice'));pick('independent');assert.ok(!panel().includes('data-cr-precision-figure'));
  precision('b');precision('both');
