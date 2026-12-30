@@ -1144,3 +1144,36 @@ test('Mounted scientific explanations, visual captions and reference scopes swit
   await expect(english.getByText('60 subjects across the union of layers',{exact:false})).toBeVisible();
   await expect(english).not.toContainText('60 sujets dans l’union des couches');
 });
+
+// Exact source transfer exercise repeated on the assembled canonical mount.
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1280,'fr'],[1280,'en']])test('Mounted Airway incomplete pair '+width+' '+lang,async({page})=>{
+ await page.setViewportSize({width:Number(width),height:900});
+ await page.goto('/multiomics/practice/?lang='+lang+'#airway-incomplete-pair');
+ const section=page.locator('#airway-incomplete-pair');
+ const matrix=section.getByTestId('airway-incomplete-matrix');
+ await expect(matrix.locator('tbody tr')).toHaveCount(4);
+ await expect(matrix.locator('.pair-present')).toHaveCount(7);
+ await expect(matrix.locator('.pair-missing')).toHaveText(lang==='fr'?'Manquante':'Missing');
+ const choices=section.locator('fieldset button');
+ await expect(choices).toHaveCount(3);
+ await expect(choices.nth(0)).toBeEnabled();
+ await choices.nth(0).focus();
+ await page.keyboard.press('Enter');
+ await expect(section.getByRole('status')).toContainText(lang==='fr'?'Trois paires':'Three complete pairs');
+ await choices.nth(2).click();
+ await expect(section.getByRole('status')).toContainText(lang==='fr'?'Le rang reste 5':'Rank remains 5');
+ await choices.nth(1).focus();
+ await page.keyboard.press('Space');
+ await expect(section.getByRole('status')).toContainText('7 − 5 = 2');
+ await page.reload();
+ await expect(choices.nth(1)).toHaveAttribute('aria-pressed','true');
+ await expect(section).toContainText(lang==='fr'?'Première réponse: 1':'First answer: 1');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await matrix.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await page.screenshot({path:'test-results/airway-pilot/transfer-matrix-viewport-'+lang+'-'+width+'.png',animations:'disabled'});
+ await section.screenshot({path:'test-results/airway-pilot/transfer-'+lang+'-'+width+'.png',animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+ await section.getByRole('button',{name:lang==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+ await page.reload();
+ await expect(section.getByRole('status')).toHaveCount(0);
+ await expect(choices.nth(1)).toHaveAttribute('aria-pressed','false');
+});
