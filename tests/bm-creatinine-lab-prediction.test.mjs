@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.document={querySelectorAll:()=>[],documentElement:{lang:'en'}};
-const {predictionLabel,predictionFeedback,creatinineClearanceTransfer}=await import('../portal/biomarkers/src/creatinine-biology-ui.mjs');
+const {predictionLabel,predictionFeedback,creatinineClearanceTransfer,filtrationUncertaintyWitness}=await import('../portal/biomarkers/src/creatinine-biology-ui.mjs');
 const {creatinine}=await import('../portal/biomarkers/src/creatinine-biology.mjs');
 for(const locale of ['fr','en'])test('creatinine calculated correction '+locale,()=>{
  for(const [p,expected] of [[{loss:20},'lower'],[{},'same'],[{bias:10},'higher']]){
@@ -40,8 +40,14 @@ for(const locale of ['fr','en'])test('creatinine free exploration and persisted 
  assert.ok(!panel().includes('data-cr-clearance-figure'));pick('repeat');assert.ok(panel().includes('data-cr-clearance-figure'));assert.equal(state().clearanceFirst,'repeat');
  pick('later');await reload();assert.equal(state().clearanceChoice,'later');pick('independent');assert.equal(state().clearanceFirst,'repeat');assert.equal(state().clearanceChoice,'independent');
  assert.ok(panel().includes(locale==='fr'?'Correct : une mesure indépendante':'Correct: an ideal independent'));
+ assert.ok(panel().includes('data-cr-precision-choice'));assert.ok(!panel().includes('data-cr-precision-figure'));
+ const precision=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-precision-choice'});
+ precision('a');assert.ok(panel().includes('data-cr-precision-figure'));assert.equal(state().clearancePrecisionFirst,'a');
+ precision('both');await reload();assert.equal(state().clearancePrecisionFirst,'a');assert.equal(state().clearancePrecision,'both');assert.ok(panel().includes(locale==='fr'?'Exact : 5,7':'Correct: 5.7'));
+ pick('later');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.ok(!panel().includes('data-cr-precision-choice'));pick('independent');assert.ok(!panel().includes('data-cr-precision-figure'));
+ precision('b');precision('both');
  root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-clearance-reset'})});
- assert.equal(state().clearanceChoice,'');assert.equal(state().clearanceFirst,'');assert.ok(!panel().includes('data-cr-clearance-figure'));
+ assert.equal(state().clearanceChoice,'');assert.equal(state().clearanceFirst,'');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.ok(!panel().includes('data-cr-clearance-figure'));
 
 });
 
@@ -51,4 +57,10 @@ for(const locale of ['fr','en'])test('filtration versus secretion counterexample
  assert.ok(Math.abs(a.clearance-b.clearance)<1e-12);assert.ok(Math.abs(a.c24-b.c24)<1e-12);assert.ok(Math.abs(a.c72-b.c72)<1e-12);assert.ok(x.maxTrajectoryDifference<1e-12);assert.equal(x.trajectory.length,145);assert.equal(x.trajectory[0].t,0);assert.equal(x.trajectory.at(-1).t,72);for(const q of x.trajectory){assert.ok(Math.abs(q.a-q.b)<1e-12);assert.ok(q.a>=80&&q.a<=100);}
  assert.ok(!creatinineClearanceTransfer('repeat',locale).correct);assert.ok(!creatinineClearanceTransfer('later',locale).correct);
  assert.notEqual(creatinineClearanceTransfer('repeat',locale).feedback,creatinineClearanceTransfer('later',locale).feedback);
+});
+
+test('bounded uncertainty can overlap or invalidate both scenarios',()=>{
+ const w=filtrationUncertaintyWitness();assert.equal(w.observed,5.7);assert.equal(w.bound,.4);
+ assert.deepEqual(w.wide,[{center:5.4,lo:5,hi:5.8,compatible:true},{center:6,lo:5.6,hi:6.4,compatible:true}]);
+ assert.deepEqual(w.narrow,[{center:5.4,lo:5.2,hi:5.6,compatible:false},{center:6,lo:5.8,hi:6.2,compatible:false}]);
 });

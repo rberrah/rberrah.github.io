@@ -476,18 +476,27 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();await expect(prediction).toHaveCount(0);
  await lab.locator('[data-cr-mode="predict"]').click();await expect(prediction).toHaveValue('');await expect(plots).toHaveCount(0);
  await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();
- const transfer=lab.locator('[data-cr-clearance-transfer]'),pick=transfer.locator('[data-cr-clearance-choice]'),figure=transfer.locator('[data-cr-clearance-figure]'),feedback=transfer.getByRole('status');
- await expect(figure).toHaveCount(0);await pick.selectOption('repeat');await expect(feedback).toContainText(lang==='fr'?'pas sa cause':'not its cause');
- await pick.selectOption('later');await expect(feedback).toContainText(lang==='fr'?'les deux trajectoires se superposent':'both trajectories overlap');
- await transfer.screenshot({path:info.outputPath('creatinine-clearance-wrong.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await page.reload();await expect(pick).toHaveValue('later');await pick.focus();await page.keyboard.press('End');await page.keyboard.press('Enter');await expect(pick).toHaveValue('independent');
+ const transfer=lab.locator('[data-cr-clearance-transfer]'),pick=v=>transfer.locator('[data-cr-clearance-choice][value="'+v+'"]'),figure=transfer.locator('[data-cr-clearance-figure]'),feedback=transfer.locator('[data-cr-clearance-feedback]');
+ await expect(figure).toHaveCount(0);await pick('repeat').check();await expect(feedback).toContainText(lang==='fr'?'pas sa cause':'not its cause');
+ await pick('later').check();await expect(feedback).toContainText(lang==='fr'?'les deux trajectoires se superposent':'both trajectories overlap');
+ await transfer.screenshot({path:info.outputPath('decision-creatinine-clearance-wrong.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(pick('later')).toBeChecked();await pick('independent').focus();await page.keyboard.press('Space');await expect(pick('independent')).toBeChecked();
  await expect(feedback).toContainText(lang==='fr'?'mesure indépendante idéale':'ideal independent filtration measurement');
  await expect(transfer.locator('[data-cr-clearance-history]')).toContainText(lang==='fr'?'Premier choix : Répéter':'First choice: Repeat');
  const bars=await figure.locator('[data-clearance-part]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));expect(bars).toHaveLength(4);for(let i=0;i<4;i++)expect(Math.abs(bars[i]-[100*5.4/6.6,100*.6/6.6,100*6/6.6,0][i])).toBeLessThanOrEqual(.000051); // six-significant-digit CSS serialization, model values tested separately
- const kinetics=transfer.locator('[data-cr-clearance-kinetics]');await expect(kinetics).toBeVisible();const curves=await kinetics.locator('polyline').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points')));expect(curves).toHaveLength(2);expect(curves[0]).toBe(curves[1]);await kinetics.screenshot({path:info.outputPath('creatinine-clearance-kinetics.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await expectNoOverflow(page);await figure.screenshot({path:info.outputPath('creatinine-clearance-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await pick.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('creatinine-clearance-viewport.png'),animations:'disabled'});
- await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(pick).toHaveValue('');await expect(figure).toHaveCount(0);
+ const kinetics=transfer.locator('[data-cr-clearance-kinetics]');await expect(kinetics).toBeVisible();const curves=await kinetics.locator('polyline').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points')));expect(curves).toHaveLength(2);expect(curves[0]).toBe(curves[1]);await kinetics.screenshot({path:info.outputPath('decision-creatinine-clearance-kinetics.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await expectNoOverflow(page);await figure.screenshot({path:info.outputPath('decision-creatinine-clearance-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await pick('independent').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-creatinine-clearance-viewport.png'),animations:'disabled'});
+ const precision=transfer.locator('[data-cr-precision]'),choice=v=>precision.locator('[data-cr-precision-choice][value="'+v+'"]'),fig=precision.locator('[data-cr-precision-figure]'),result=precision.locator('[data-cr-precision-feedback]');
+ await expect(fig).toHaveCount(0);await choice('a').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');await choice('b').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');
+ await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'incompatible avec les deux hypothèses':'incompatible with both hypotheses');
+ expect(await fig.locator('[data-cr-precision-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5,5.8],[5.6,6.4]]);
+ await expectNoOverflow(page);await precision.screenshot({path:info.outputPath('decision-creatinine-precision.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
+ const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
+ await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
+ await pick('later').check();await expect(precision).toHaveCount(0);await pick('independent').check();await expect(fig).toHaveCount(0);
+ await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(transfer.locator('[data-cr-clearance-choice]:checked')).toHaveCount(0);await expect(figure).toHaveCount(0);
 });
 
  // M04: predict before reveal, reason about one threshold crossing, preserve first choice and locale.
@@ -497,15 +506,15 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await expect(root).toBeVisible();await expect(result).toBeHidden();await root.locator('#m04-save').click();await expect(result).toBeHidden();
  await pick(0).focus();await page.keyboard.press('Space');await root.locator('#m04-save').click();
  await expect(status).toContainText(lang==='fr'?'La corrélation ne supprime pas le biais':'Correlation does not remove bias');await expect(result).toBeVisible();await expect(result).toHaveAttribute('open','');
- await root.locator('#m04-status').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('m04-wrong-viewport.png'),animations:'disabled'});
+ await root.locator('#m04-status').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-m04-wrong-viewport.png'),animations:'disabled'});
  await pick(3).check();await root.locator('#m04-save').click();await expect(status).toContainText(lang==='fr'?'ne fait pas franchir le seuil à tous':'does not move every sample across the threshold');
  await page.reload();await expect(pick(3)).toBeChecked();await expect(result).toHaveAttribute('open','');await expect(status).toContainText('0 / 3');
  await pick(1).focus();await page.keyboard.press('Space');await root.locator('#m04-save').click();await expect(status).toContainText('0 / 1');await expect(status).toContainText(lang==='fr'?'seul 100 → 115':'only 100 → 115');
  await expect(result.locator('tbody tr')).toHaveCount(3);await expect(result.locator('tbody tr').nth(1)).toContainText('<110 → ≥110');
  expect(await result.locator('svg rect').evaluateAll(nodes=>nodes.map(el=>Number(el.getAttribute('width'))))).toEqual([50,65,100,115,150,165]);
  await expect(result.locator('svg line[stroke-dasharray]')).toHaveAttribute('x1','155');
- await expectNoOverflow(page);await result.locator('figure').screenshot({path:info.outputPath('m04-threshold-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await result.locator('figure').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('m04-figure-viewport.png'),animations:'disabled'});
+ await expectNoOverflow(page);await result.locator('figure').screenshot({path:info.outputPath('decision-m04-threshold-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await result.locator('figure').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-m04-figure-viewport.png'),animations:'disabled'});
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
  await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(status).toContainText(other==='fr'?'Initiale / actuelle : 0 / 1':'First / current: 0 / 1');await expect(result).toBeVisible();
  await root.locator('#m04-reset').click();await expect(result).toBeHidden();await page.reload();await expect(result).toBeHidden();await expect(root.locator('input:checked')).toHaveCount(0);
