@@ -489,15 +489,20 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await pick('independent').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-creatinine-clearance-viewport.png'),animations:'disabled'});
  const precision=transfer.locator('[data-cr-precision]'),choice=v=>precision.locator('[data-cr-precision-choice][value="'+v+'"]'),fig=precision.locator('[data-cr-precision-figure]'),result=precision.locator('[data-cr-precision-feedback]');
  await expect(fig).toHaveCount(0);await choice('a').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');await choice('b').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');
- await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'incompatible avec les deux hypothèses':'incompatible with both hypotheses');
+ await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'Les intervalles se chevauchent':'The intervals overlap');
  expect(await fig.locator('[data-cr-precision-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5,5.8],[5.6,6.4]]);
  await expect(fig).toContainText(lang==='fr'?'A : 5,0–5,8 L/h ; B : 5,6–6,4 L/h. Pointillé : 5,7 L/h. Échelle tronquée : 4,8–6,6 L/h.':'A: 5.0–5.8 L/h; B: 5.6–6.4 L/h. Dashed line: 5.7 L/h. Truncated scale: 4.8–6.6 L/h.');
  expect(await fig.locator('p').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14);
 
  await expectNoOverflow(page);await precision.screenshot({path:info.outputPath('decision-creatinine-precision.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await page.reload();await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
+ const narrow=precision.locator('[data-cr-narrow]'),nchoice=v=>narrow.locator('[data-cr-narrow-choice][value="'+v+'"]'),nfig=narrow.locator('[data-cr-narrow-figure]'),nresult=narrow.locator('[data-cr-narrow-feedback]');
+ await expect(nfig).toHaveCount(0);await nchoice('a').check();await expect(nresult).toContainText(lang==='fr'?'au-delà de 5,6':'above 5.6');await nchoice('b').check();await expect(nresult).toContainText(lang==='fr'?'en dessous de 5,8':'below 5.8');await nchoice('neither').focus();await page.keyboard.press('Space');await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');
+ expect(await nfig.locator('[data-cr-narrow-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5.2,5.6],[5.8,6.2]]);
+ await expectNoOverflow(page);await narrow.screenshot({path:info.outputPath('decision-creatinine-narrow.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+
+ await page.reload();await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
- await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
+ await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
  await pick('later').check();await expect(precision).toHaveCount(0);await pick('independent').check();await expect(fig).toHaveCount(0);
  await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(transfer.locator('[data-cr-clearance-choice]:checked')).toHaveCount(0);await expect(figure).toHaveCount(0);
 });
