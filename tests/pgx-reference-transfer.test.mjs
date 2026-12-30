@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio,phenotypeEffectiveFractionWitness} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -174,4 +174,19 @@ test('unknown fm gives only conditional bounds and stronger inhibition changes t
  }
  near(phenotypeUnknownFmRatio(.5,.5,.5),1.2);near(phenotypeUnknownFmRatio(1,.5,.25),4);
  for(const args of [[-1],[1.1],[NaN],[.5,0],[.5,.5,0],[.5,.5,1.1]])assert.equal(phenotypeUnknownFmRatio(...args),null);
+});
+
+test('effective subject-specific fraction decomposes additional inhibition without changing the normal reference',()=>{
+ const w=phenotypeEffectiveFractionWitness();near(w.alternative,.2);near(w.normalCyp,.8);near(w.beforeCyp,.4);near(w.duringCyp,.2);near(w.effective,2/3);near(w.ratio,1.5);near(w.normalReferenceRatio,2.5);near(w.incorrectNormalFractionRatio,5/3);
+ for(let n=0;n<=100;n++)for(const g of [.1,.5,1])for(const i of [.1,.25,.5,1]){
+  const fm=n/100,a=phenotypeEffectiveFractionWitness(fm,g,i);near(a.ratio,1/(1-a.effective+a.effective*i));near(a.ratio,phenotypeUnknownFmRatio(fm,g,i));near(a.normalReferenceRatio,1/a.during);assert.ok(a.effective>=0&&a.effective<=1);
+ }
+ for(const args of [[-1],[1.1],[NaN],[.5,0],[.5,.5,0]])assert.equal(phenotypeEffectiveFractionWitness(...args),null);
+ for(const method of ['joint','ratio']){
+  let s=stage4(method);
+  s=transition('phenotype',s,{phenEffectiveFm:'normal'});s=transition('phenotype',s,{phenEffectiveFm:'self'});
+  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenEffectiveFmFirst,'normal');assert.equal(s.phenEffectiveFm,'self');
+  assert.equal(normalizeCase('phenotype',{phenEffectiveFm:'bogus'}).phenEffectiveFm,'pending');
+  assert.equal(defaultCase('phenotype').phenEffectiveFm,'pending');
+ }
 });
