@@ -1,5 +1,6 @@
 import {generate,rng,fit,sigmoid,metrics,bins,SEED,roc} from './model.mjs';
 import {pairedBrierCI,auditCalibration,courseLink} from './journeys.mjs';
+import {wilson} from './validation.mjs';
 
 // A fixed synthetic binary prognosis task. Missingness depends only on a measured baseline group.
 export const DEVELOPMENT_MODELS=['basic','mean','median','indicator'];
@@ -42,6 +43,13 @@ export function developmentFinal({rate=.3,family='mean',threshold=.3}={}){
  const groups=[0,1].map(g=>{const a=test.filter(r=>r.group===g);return {group:g,n:a.length,events:a.reduce((s,r)=>s+r.y,0),...devEvaluate(a,model.predict,threshold).m};});
  return {family,threshold,rate,n:test.length,events:r.y.reduce((a,b)=>a+b,0),impute:model.impute,coefficients:model.coefficients,developmentIds:model.ids,testIds:test.map(r=>r.id),...r,baseline:baseline.m,ci,calibration,groups,roc:roc(r.y,r.p)};
 }
+// Pointwise binomial intervals conditional on the frozen model and independent synthetic test rows.
+export function subgroupSensitivity(groups){
+ return groups.map(g=>{
+  if(!Number.isInteger(g.tp)||!Number.isInteger(g.fn)||g.tp<0||g.fn<0||g.events!==g.tp+g.fn)throw new RangeError('Invalid event counts');
+  return {group:g.group,tp:g.tp,events:g.events,sensitivity:g.events?g.tp/g.events:null,ci:wilson(g.tp,g.events)};
+ });
+}
 // Development-only trace and threshold experiments. Never load test rows here.
 const trialCache=new Map(),auditCache=new Map(),leakCache=new Map();
 function developmentAudit(rate){
@@ -66,7 +74,7 @@ export function developmentInvestigation(rate,family){
 }
 const DG_EXPOSURE='aih-synthetic-development-test-exposed-v1';
 function exposure(){try{return localStorage.getItem(DG_EXPOSURE)==='1'}catch{return false;}}
-const devInitial=()=>({step:0,rate:.3,leak:false,inspected:false,family:'mean',threshold:.3,reason:'accuracy',locked:null,missingPrediction:'',leakPrediction:'',modelPrediction:'',thresholdPrediction:'',trials:{},thresholdTrials:{},testSeen:exposure(),replay:false});
+const devInitial=()=>({step:0,rate:.3,leak:false,inspected:false,family:'mean',threshold:.3,reason:'accuracy',locked:null,missingPrediction:'',leakPrediction:'',modelPrediction:'',thresholdPrediction:'',groupChoice:'',groupFirst:'',trials:{},thresholdTrials:{},testSeen:exposure(),replay:false});
 let devState=devInitial(),devReport=null;
 function rememberExposure(){try{localStorage.setItem(DG_EXPOSURE,'1')}catch{}}
 
@@ -149,9 +157,29 @@ export function mountDevelopmentGame(parent,lang){
    table(t('Sous-groupes exploratoires, sans conclusion d’équité','Exploratory subgroups, no fairness conclusion'),[t('Groupe','Group'),'n',t('Événements','Events'),'AUROC','Brier'],r.groups.map(g=>[g.group,g.n,g.events,num(g.auc),num(g.brier)]));diagnostics.append(sec.lastElementChild);
    sec.append(element('h3',t('Rapport final','Final report')),element('p',t('Différence de Brier modèle − constant, IC 95 % bootstrap apparié conditionnel (300 tirages) : ','Model minus constant Brier difference, conditional paired 95% bootstrap CI (300 resamples): ')+num(r.ci.delta)+' ['+num(r.ci.lo)+' ; '+num(r.ci.hi)+']. '+(r.ci.hi<0?t('Le modèle améliore le Brier sur ce test simulé.','The model improves Brier on this simulated test.'):t('L’amélioration du Brier n’est pas établie sur ce test simulé.','Brier improvement is not established on this simulated test.'))),element('p',t('Le test ne sert pas à retoucher le modèle. Ce cas ne valide pas une utilisation clinique : il manque une validation externe réelle, l’étude des conséquences et une taille d’échantillon justifiée. L’IC ne tient pas compte de l’incertitude de développement.','Do not use the test to revise the model. This case does not validate clinical use: real external validation, assessment of consequences and justified sample size are missing. The CI does not account for development uncertainty.')));
    sec.append(diagnostics);
+   const audit=element('section');audit.id='dg-subgroup-decision';
+   audit.append(element('h3',t('Que conclure sur les sous-groupes ?','What can we conclude about subgroups?')),element('p',t('Au seuil figé, comparez la sensibilité chez les sujets ayant réellement eu l’événement. Quelle interprétation est défendable ?','At the frozen threshold, compare sensitivity among subjects who actually experienced the event. Which interpretation is defensible?')));
+   const options=[['global',t('La performance globale suffit à garantir une sensibilité identique','Overall performance guarantees identical sensitivity')],['gap',t('Toute différence observée démontre une iniquité','Any observed difference establishes unfairness')],['denominator',t('Comparer les vrais positifs aux événements par groupe et quantifier l’incertitude','Compare true positives with events within each group and quantify uncertainty')]];
+   const buttons=element('div');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',t('Votre interprétation','Your interpretation'));buttons.style.cssText='display:grid;gap:.45rem;min-width:0';
+   const output=element('div');output.id='dg-subgroup-result';const evidence=subgroupSensitivity(r.groups),pct=v=>v==null?'—':new Intl.NumberFormat(lang,{style:'percent',maximumFractionDigits:1}).format(v);
+   function renderEvidence(){
+    for(const b of buttons.children)b.setAttribute('aria-pressed',String(b.id==='dg-subgroup-'+st.groupChoice));
+    output.replaceChildren();if(!st.groupChoice)return;
+    const message=st.groupChoice==='denominator'?t('Exact : le dénominateur est le nombre d’événements, pas le nombre total de patients.','Correct: the denominator is the number of events, not the total number of patients.'):st.groupChoice==='global'?t('À revoir : une métrique globale agrège les groupes et peut masquer des sensibilités différentes.','Revise: an overall metric combines groups and can hide different sensitivities.'):t('À revoir : une différence observée peut refléter l’incertitude ou un changement de distribution ; ce n’est pas à elle seule une preuve d’iniquité.','Revise: an observed difference may reflect uncertainty or distribution shifts; it is not proof of unfairness on its own.');
+    const feedback=element('p',message);feedback.id='dg-subgroup-feedback';feedback.setAttribute('role','status');output.append(feedback);
+    const figure=element('figure');figure.id='dg-subgroup-figure';figure.style.cssText='margin:.75rem 0;min-width:0';figure.append(element('figcaption',t('Sensibilités et IC 95 % de Wilson, au seuil figé','Sensitivities and Wilson 95% CIs at the frozen threshold')));
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 340 142');svg.setAttribute('role','img');svg.setAttribute('aria-label',t('Sensibilité par groupe, points et intervalles de Wilson de zéro à cent pour cent','Sensitivity by group, points and Wilson intervals from zero to one hundred percent'));svg.style.cssText='width:100%;height:auto;max-width:680px';
+    const X=p=>42+260*p,add=(tag,attrs,txt)=>{const el=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;svg.append(el);};
+    for(const b of [0,.25,.5,.75,1]){add('line',{x1:X(b),x2:X(b),y1:15,y2:110,stroke:'currentColor',opacity:.18});add('text',{x:X(b),y:130,'text-anchor':'middle','font-size':11,fill:'currentColor'},pct(b));}
+    evidence.forEach((g,i)=>{const y=35+48*i;add('text',{x:8,y:y+4,'font-size':12,fill:'currentColor'},'G'+g.group);if(g.ci){add('line',{x1:X(g.ci[0]),x2:X(g.ci[1]),y1:y,y2:y,stroke:'currentColor','stroke-width':3,'data-dg-group':g.group,'data-lo':g.ci[0],'data-hi':g.ci[1]});for(const edge of g.ci)add('line',{x1:X(edge),x2:X(edge),y1:y-5,y2:y+5,stroke:'currentColor','stroke-width':2});add('circle',{cx:X(g.sensitivity),cy:y,r:5,fill:'currentColor'});}});
+    figure.append(svg);for(const g of evidence){const line=element('p',t('Groupe ','Group ')+g.group+' : '+g.tp+'/'+g.events+' · '+(g.ci?pct(g.sensitivity)+' ['+pct(g.ci[0])+' ; '+pct(g.ci[1])+']':t('non estimable (aucun événement)','not estimable (no events)')));line.dataset.dgSensitivity=String(g.group);figure.append(line);}output.append(figure,element('p',t('Ces IC sont ponctuels, décrivent l’incertitude d’échantillonnage sous le modèle figé et ne constituent pas un test de différence entre groupes. Ils n’intègrent pas l’incertitude d’ajustement. Les groupes sont fictifs : ni équité, ni iniquité clinique n’est démontrée.','These pointwise CIs describe sampling uncertainty under the frozen model and are not a test of group differences. They omit fitting uncertainty. The groups are fictional: neither clinical fairness nor unfairness is established.')));
+    output.append(element('p',t('Premier choix : ','First choice: ')+options.find(a=>a[0]===st.groupFirst)?.[1]+' · '+t('Choix actuel : ','Current choice: ')+options.find(a=>a[0]===st.groupChoice)?.[1]));
+   }
+   for(const [key,label] of options){const b=element('button',label);b.type='button';b.id='dg-subgroup-'+key;b.style.cssText='white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:left';b.onclick=()=>{if(!st.groupFirst)st.groupFirst=key;st.groupChoice=key;renderEvidence();};buttons.append(b);}
+   audit.append(buttons,output);sec.append(audit);renderEvidence();
    const lab=element('label',t('Votre conclusion : stratégie, erreurs, limites','Your conclusion: strategy, errors, limitations')),answer=element('textarea');answer.id='dg-conclusion';lab.htmlFor=answer.id;answer.rows=4;sec.append(lab,answer);
    sec.append(element('p',t('Votre texte n’est pas enregistré dans le navigateur. Vous pouvez exporter le rapport.','Your text is not stored in the browser. You can export the report.')));
-   const download=element('button',t('Exporter le rapport JSON','Export JSON report'));download.id='dg-export';download.onclick=()=>{const data={provenance:'synthetic teaching simulation',protocol:st.locked,replay:st.replay,missingPrediction:st.missingPrediction,leakPrediction:st.leakPrediction,modelForecasts:st.trials,thresholdTrials:st.thresholdTrials,metrics:r.m,baseline:r.baseline,impute:r.impute,coefficients:r.coefficients,conditionalPairedBrierCI:r.ci,calibration:r.calibration,groups:r.groups,conclusion:answer.value};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='aih-synthetic-development-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};sec.append(download);
+   const download=element('button',t('Exporter le rapport JSON','Export JSON report'));download.id='dg-export';download.onclick=()=>{const data={provenance:'synthetic teaching simulation',protocol:st.locked,replay:st.replay,missingPrediction:st.missingPrediction,leakPrediction:st.leakPrediction,modelForecasts:st.trials,thresholdTrials:st.thresholdTrials,metrics:r.m,baseline:r.baseline,impute:r.impute,coefficients:r.coefficients,conditionalPairedBrierCI:r.ci,calibration:r.calibration,groups:r.groups,subgroupSensitivity:evidence,subgroupInterpretation:{first:st.groupFirst,current:st.groupChoice},conclusion:answer.value};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='aih-synthetic-development-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};sec.append(download);
   }
   if(st.testSeen&&step<4)sec.append(element('p',t('Mode rejeu : le test a déjà été ouvert dans ce navigateur.','Replay mode: the test has already been opened in this browser.')));
   if(step===4)sec.append(element('p',t('La détection du rejeu est locale : effacer le stockage ou changer de navigateur ne crée pas un nouveau test.','Replay detection is local: clearing storage or changing browsers does not create a new test.')));
