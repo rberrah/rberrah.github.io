@@ -1177,3 +1177,32 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1280,'fr'],[1280,'en']])test('
  await expect(section.getByRole('status')).toHaveCount(0);
  await expect(choices.nth(1)).toHaveAttribute('aria-pressed','false');
 });
+
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1280,'fr'],[1280,'en']])test('Mounted Airway filtering versus refitting '+width+' '+lang,async({page})=>{
+ await page.setViewportSize({width:Number(width),height:900});
+ await page.goto('/multiomics/practice/?lang='+lang+'#airway-multiplicity');
+ const bh=page.locator('#airway-multiplicity');
+ await bh.getByRole('button',{name:'3',exact:true}).click();
+ await expect(bh.getByTestId('airway-bh-game-transfer')).toBeHidden();
+ await bh.getByRole('button',{name:'1',exact:true}).click();
+ await expect(bh.getByTestId('airway-bh-game-transfer')).toBeVisible();
+ await bh.getByTestId('airway-bh-game-transfer').click();
+ await expect(page).toHaveURL(/case=review/);
+ await page.getByTestId('airway-plan-effect').selectOption({label:'2'});
+ await page.getByRole('button',{name:lang==='fr'?'Moins de gènes ou autant':'Fewer genes or the same',exact:true}).click();
+ await page.getByTestId('airway-lock').click();
+ const marker=page.getByTestId('airway-marker-transfer');
+ await expect(marker.getByTestId('airway-marker-compare')).toHaveCount(0);
+ await marker.getByTestId('airway-marker-keep').click();
+ await expect(marker.getByTestId('airway-marker-feedback')).toContainText(lang==='fr'?'ne dispense pas':'does not waive');
+ await marker.getByTestId('airway-marker-refit').click();
+ await expect(marker.getByTestId('airway-marker-feedback')).toContainText(lang==='fr'?'ne réajuste pas':'does not refit');
+ await marker.getByTestId('airway-marker-exclude').focus();
+ await page.keyboard.press('Space');
+ await expect(marker.getByTestId('airway-marker-feedback')).toContainText(lang==='fr'?'Exact : les deux conditions':'Correct: both conditions');
+ await expect(marker.getByTestId('airway-marker-compare')).toContainText(lang==='fr'?'2,63':'2.63');
+ await page.reload();
+ await expect(marker.getByTestId('airway-marker-exclude')).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await marker.screenshot({path:'test-results/airway-pilot/marker-transfer-'+lang+'-'+width+'.png',animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+});

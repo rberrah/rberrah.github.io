@@ -30,7 +30,7 @@ assert.throws(()=>developmentInvestigation(.3,'leak'),RangeError);
 assert.throws(()=>developmentInvestigation(.7,'basic'),RangeError);
 console.log(n+' development trace/threshold checks passed');
 class Node{
- constructor(tag,ns=null){this.tagName=tag;this.namespaceURI=ns;this.children=[];this.attrs={};this.value='';this.disabled=false;this._text='';this.parent=null;}
+ constructor(tag,ns=null){this.tagName=tag;this.namespaceURI=ns;this.children=[];this.attrs={};this.style={cssText:''};this.dataset={};this.value='';this.disabled=false;this._text='';this.parent=null;}
  append(...nodes){for(const node of nodes){if(node.parent)node.parent.children=node.parent.children.filter(x=>x!==node);node.parent=this;this.children.push(node);}}
  replaceChildren(...nodes){for(const x of this.children)x.parent=null;this.children=[];this._text='';this.append(...nodes);}
  set textContent(v){this.replaceChildren();this._text=String(v)}
@@ -72,6 +72,13 @@ for(const [lang,rate,family] of [['fr',.6,'indicator'],['en',0,'basic']]){
  choose('threshold',.5);ck(el('next').disabled);choose('threshold',.7);ck(!el('next').disabled);
  click('next');ck(!el('family')&&!el('threshold')&&!el('prev')&&!el('next'));
  ck(el('conclusion')&&el('export'));
+ ck(el('subgroup-decision')&&!el('subgroup-figure'));
+ click('subgroup-global');ck(has(root,lang==='fr'?'une métrique globale':'an overall metric'));
+ click('subgroup-gap');ck(has(root,lang==='fr'?'pas à elle seule une preuve':'not proof of unfairness'));
+ click('subgroup-denominator');ck(has(root,lang==='fr'?'le dénominateur est le nombre':'the denominator is the number'));
+ ck(el('subgroup-figure')&&el('subgroup-denominator').attrs['aria-pressed']==='true');
+ ck(el('subgroup-figure').all().some(x=>x.tagName==='line'&&x.attrs['data-dg-group']!==undefined));
+
  ck(has(root,lang==='fr'?'Rapport final':'Final report'));
  ck(store.get('aih-synthetic-development-test-exposed-v1')==='1');
  if(lang==='en')ck(has(root,'Replay mode'));
