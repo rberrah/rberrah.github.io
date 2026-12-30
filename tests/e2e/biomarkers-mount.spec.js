@@ -460,7 +460,7 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong c
 
 
 // Preserve free lab exploration while testing the optional challenge and local history.
-for(const [width,lang] of [[320,'fr'],[390,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
  await page.setViewportSize({width,height:900});await page.goto(base+'chapitres/m03/?lang='+lang);
  const lab=page.locator('[data-creatinine-lab]'),plots=lab.locator('.bm-biology-charts'),prediction=lab.locator('[data-cr-prediction]');
  await expect(plots).toBeVisible();await lab.locator('[data-cr-preset="interference"]').click();await expect(plots).toBeVisible();
@@ -476,4 +476,15 @@ for(const [width,lang] of [[320,'fr'],[390,'en']])test('Bm creatinine optional p
  await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();await expect(prediction).toHaveCount(0);
  await lab.locator('[data-cr-mode="predict"]').click();await expect(prediction).toHaveValue('');await expect(plots).toHaveCount(0);
  await lab.locator('[data-cr-mode="explore"]').click();await expect(plots).toBeVisible();
+ const transfer=lab.locator('[data-cr-clearance-transfer]'),pick=transfer.locator('[data-cr-clearance-choice]'),figure=transfer.locator('[data-cr-clearance-figure]'),feedback=transfer.getByRole('status');
+ await expect(figure).toHaveCount(0);await pick.selectOption('repeat');await expect(feedback).toContainText(lang==='fr'?'pas sa cause':'not its cause');
+ await pick.selectOption('later');await expect(feedback).toContainText(lang==='fr'?'les deux trajectoires se superposent':'both trajectories overlap');
+ await transfer.screenshot({path:info.outputPath('creatinine-clearance-wrong.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(pick).toHaveValue('later');await pick.focus();await page.keyboard.press('End');await page.keyboard.press('Enter');await expect(pick).toHaveValue('independent');
+ await expect(feedback).toContainText(lang==='fr'?'mesure indépendante idéale':'ideal independent filtration measurement');
+ await expect(transfer.locator('[data-cr-clearance-history]')).toContainText(lang==='fr'?'Premier choix : Répéter':'First choice: Repeat');
+ const bars=await figure.locator('[data-clearance-part]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));expect(bars).toHaveLength(4);for(let i=0;i<4;i++)expect(bars[i]).toBeCloseTo([100*5.4/6.6,100*.6/6.6,100*6/6.6,0][i],8);
+ await expectNoOverflow(page);await figure.screenshot({path:info.outputPath('creatinine-clearance-figure.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await pick.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('creatinine-clearance-viewport.png'),animations:'disabled'});
+ await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(pick).toHaveValue('');await expect(figure).toHaveCount(0);
 });
