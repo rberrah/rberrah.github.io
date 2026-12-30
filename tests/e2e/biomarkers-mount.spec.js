@@ -491,6 +491,9 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await expect(fig).toHaveCount(0);await choice('a').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');await choice('b').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');
  await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'incompatible avec les deux hypothèses':'incompatible with both hypotheses');
  expect(await fig.locator('[data-cr-precision-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5,5.8],[5.6,6.4]]);
+ await expect(fig).toContainText(lang==='fr'?'A : 5,0–5,8 L/h ; B : 5,6–6,4 L/h. Pointillé : 5,7 L/h. Échelle tronquée : 4,8–6,6 L/h.':'A: 5.0–5.8 L/h; B: 5.6–6.4 L/h. Dashed line: 5.7 L/h. Truncated scale: 4.8–6.6 L/h.');
+ expect(await fig.locator('p').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14);
+
  await expectNoOverflow(page);await precision.screenshot({path:info.outputPath('decision-creatinine-precision.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
  await page.reload();await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
