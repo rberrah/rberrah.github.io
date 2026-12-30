@@ -360,9 +360,9 @@
     "size": 2062
   },
   "src/development-game.mjs": {
-    "git": "3eb2aebc238c20dbdcb3939f32f547159dffbf35",
-    "sha256": "a4164822ba64d5a950f76c38215c5e4643ee62d65662114fcacdb4cfac729252",
-    "size": 30685
+    "git": "5035aaaa59ba470f44b79de136fe112fd0783690",
+    "sha256": "2da82a510a683011d2f556a48f50cf90c7bf29cb168c9ce39b15317d05eb1fc2",
+    "size": 36764
   },
   "src/ecosystem.mjs": {
     "git": "b1a0206f2e539423b40e4ff39a1d76aaeec05e2b",
