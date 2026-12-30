@@ -18,3 +18,15 @@ FR — Si seul le score génétique est connu, s'abstenir de chiffrer l'AUC. Rev
 EN — If only the genetic score is known, abstain from quantifying AUC. Return to the calibration assumptions, then resume the existing Game uncertainty decision.
 
 Integration proposal only: reuse #397 decision and state; no new simulator, no observed data, no dosing recommendation. Native route, keyboard, locale/reload and manifest checks required before release.
+
+## Recovery and transfer acceptance / Correction et transfert
+
+FR — Choix A : convertir directement le score en g. Incorrect : une catégorie fonctionnelle ne fournit pas une calibration quantitative. Choix B : demander une calibration spécifique au substrat et au contexte. Correct : conserver le score comme information qualitative, puis utiliser g seulement comme hypothèse explicite. Choix C : supposer que toutes les voies sont CYP2D6. Incorrect : la clairance alternative de 2.4 L/h reste présente dans ce scénario.
+
+EN — Choice A: convert the score directly into g. Incorrect: a functional category does not supply quantitative calibration. Choice B: request substrate- and context-specific calibration. Correct: retain the score as qualitative information and use g only as an explicit assumption. Choice C: assume all clearance is CYP2D6. Incorrect: alternative clearance of 2.4 L/h remains in this scenario.
+
+FR — Transfert : si fm=0, modifier i ne change ni CL ni AUC dans ce modèle. Si fm est inconnu, ne pas annoncer un rapport exact. Après correction, reprendre la décision existante et conserver le premier choix et le choix corrigé au changement de langue et au rechargement.
+
+EN — Transfer: if fm=0, changing i affects neither CL nor AUC in this model. If fm is unknown, do not report an exact ratio. After recovery, resume the existing decision and retain first and corrected choices across language changes and reload.
+
+Acceptance reference: 48 arithmetic identity checks executed in V8 for R=(1-fm+fm*g)/(1-fm+fm*g*i)=1/(1-f_eff+f_eff*i). These are not native UI tests. All quantities are fictional assumptions, not measurements.
