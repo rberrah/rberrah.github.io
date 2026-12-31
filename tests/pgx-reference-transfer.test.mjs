@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio,phenotypeEffectiveFractionWitness} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio,phenotypeEffectiveFractionWitness,contextualExposure} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -189,4 +189,20 @@ test('effective subject-specific fraction decomposes additional inhibition witho
   assert.equal(normalizeCase('phenotype',{phenEffectiveFm:'bogus'}).phenEffectiveFm,'pending');
   assert.equal(defaultCase('phenotype').phenEffectiveFm,'pending');
  }
+});
+
+test('contextual activity interval preserves denominator and distinguishes zero-clearance cases',()=>{
+ const f=contextualExposure,range=f({fm:.8,g:.5,iMin:.25,iMax:.75});
+ assert.equal(range.status,'conditional');near(range.min,1.2);near(range.max,2);near(f({fm:.8,g:.5,iMin:0,iMax:1}).max,3);
+ assert.deepEqual(f({fm:1,g:1,iMin:0,iMax:.5}),{status:'unbounded',min:2});
+ assert.deepEqual(f({fm:1,g:0,iMin:0,iMax:1}),{status:'undefined-baseline'});
+ assert.deepEqual(f({fm:1,g:1,iMin:0,iMax:0}),{status:'no-finite-exposure'});
+ assert.deepEqual(f({fm:0,g:1,iMin:0,iMax:1}),{status:'conditional',min:1,max:1});
+ assert.throws(()=>f({fm:.8,g:.5,iMin:.8,iMax:.2}),RangeError);
+ for(let n=0;n<100;n++)for(const g of [.1,.5,1,2]){const fm=n/100,r=f({fm,g,iMin:0,iMax:1});near(r.min,1);near(r.max,(1-fm+fm*g)/(1-fm));}
+ for(const method of ['joint','ratio']){let s=stage4(method);s=transition('phenotype',s,{phenContext:'ci'});s=transition('phenotype',s,{phenContext:'range'});s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenContextFirst,'ci');assert.equal(s.phenContext,'range');assert.equal(defaultCase('phenotype').phenContext,'pending');}
+});
+
+test('mechanistic recovery retains first error across reload and invalidates on changed turnover',()=>{
+ let s=defaultCase('mechanistic');s={...s,buildA:'1',buildB:'2',prediction:'higher',recoveryPrediction:'lower',step:4,unlocked:4};for(const wrong of ['baseline','frozen']){s=transition('mechanistic',s,{recoveryQuant:wrong});assert.equal(advance('mechanistic',s).step,4);}s=normalizeCase('mechanistic',JSON.parse(JSON.stringify(s)));assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(s.recoveryQuant,'frozen');s=transition('mechanistic',s,{recoveryQuant:'integral'});assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(advance('mechanistic',s).step,5);s=advance('mechanistic',s);s=transition('mechanistic',s,{half:72});assert.equal(s.recoveryQuant,'pending');assert.equal(s.recoveryQuantFirst,'pending');assert.equal(s.step,2);
 });
