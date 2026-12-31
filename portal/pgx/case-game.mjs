@@ -138,7 +138,7 @@ function historyView(id,lang,s){
   if(id==='phenotype'){
    const a=phenotypeAnalysis({...s,...x});
    const qc={'ratio-only':T('Ratio J14 exclu','Day 14 ratio excluded'),visit:T('Visite J14 exclue','Day 14 visit excluded'),pool:T('Horaires mélangés (exploratoire)','Mixed times (exploratory)')}[x.qc];
-   return '<li>'+qc+' — '+T('ratio exposé','exposed ratio')+' '+f(a.ratio)+'; '+(x.method==='joint'?'CL '+f(a.clMean)+' L/h; fm '+f(x.fm)+'; '+T('activité compatible','compatible activity')+' '+(a.activity.activity===null?T('incompatible','incompatible'):f(a.activity.activity)):T('ratios seuls','ratios only'))+'</li>';
+   return '<li>'+qc+' — '+T('ratio exposé','exposed ratio')+' '+f(a.ratio)+'; '+(x.method==='joint'?'CL '+f(a.clMean)+' L/h; fm '+f(x.fm)+'; '+(a.activity.activity===null?T('Activité : aucune valeur compatible (incompatible avec le modèle)','Activity: no compatible value (incompatible with model)'):T('activité compatible','compatible activity')+' '+f(a.activity.activity)):T('ratios seuls','ratios only'))+'</li>';
   }
   if(x.kind==='weighted')return '<li>P — '+T('choix','choice')+': '+({crude:T('brut','crude'),weighted:T('pondéré','weighted'),adjusted:T('ajustement non justifié','unsupported adjustment')}[x.choice])+'</li>';
   if(x.kind==='synthetic')return '<li>F — '+T('choix','choice')+': '+({crude:T('brut','crude'),common:T('poids communs','common weights'),actionability:T('actionnabilité hors contexte','irrelevant actionability')}[x.choice])+'</li>';
