@@ -360,9 +360,9 @@
     "size": 2062
   },
   "src/development-game.mjs": {
-    "git": "5035aaaa59ba470f44b79de136fe112fd0783690",
-    "sha256": "2da82a510a683011d2f556a48f50cf90c7bf29cb168c9ce39b15317d05eb1fc2",
-    "size": 36764
+    "git": "ea4eee45029e29ee7a7420e110a16dda857ad6da",
+    "sha256": "a517ccc01be94b4d1de12ed38af1a985c6fb7834380375f388067e3dd02847f7",
+    "size": 37339
   },
   "src/ecosystem.mjs": {
     "git": "b1a0206f2e539423b40e4ff39a1d76aaeec05e2b",
@@ -385,9 +385,9 @@
     "size": 7164
   },
   "src/foundations.mjs": {
-    "git": "8c78a475a0ebf95201945e0b15e520c118a32df9",
-    "sha256": "c0753b0bb73e58c81ee2ff70f01cc982bba896d8d70dd25efcaae2728c1e9e27",
-    "size": 17769
+    "git": "29aafac6bc64d00187005dba7d4a3d3b5d0d3bdf",
+    "sha256": "7bfb89d616a189f5c9ae660db623adc63f7917000e7b3f8fa4ab8b1e94a8e09a",
+    "size": 21257
   },
   "src/importance-ui.mjs": {
     "git": "9f1f3a9f3402dfa229e21c50ca39b0a1b3b3c8db",
