@@ -190,3 +190,8 @@ test('effective subject-specific fraction decomposes additional inhibition witho
   assert.equal(defaultCase('phenotype').phenEffectiveFm,'pending');
  }
 });
+
+
+test('mechanistic recovery retains first error across reload and invalidates on changed turnover',()=>{
+ let s=defaultCase('mechanistic');s={...s,buildA:'1',buildB:'2',prediction:'higher',recoveryPrediction:'lower',step:4,unlocked:4};for(const wrong of ['baseline','frozen']){s=transition('mechanistic',s,{recoveryQuant:wrong});assert.equal(advance('mechanistic',s).step,4);}s=normalizeCase('mechanistic',JSON.parse(JSON.stringify(s)));assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(s.recoveryQuant,'frozen');s=transition('mechanistic',s,{recoveryQuant:'integral'});assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(advance('mechanistic',s).step,5);s=advance('mechanistic',s);s=transition('mechanistic',s,{half:72});assert.equal(s.recoveryQuant,'pending');assert.equal(s.recoveryQuantFirst,'pending');assert.equal(s.step,2);
+});
