@@ -44,10 +44,22 @@ for(const locale of ['fr','en'])test('creatinine free exploration and persisted 
  const precision=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-precision-choice'});
  precision('a');assert.ok(panel().includes('data-cr-precision-figure'));assert.ok(panel().includes(locale==='fr'?'A : 5,0–5,8 L/h ; B : 5,6–6,4 L/h.':'A: 5.0–5.8 L/h; B: 5.6–6.4 L/h.'));assert.equal(state().clearancePrecisionFirst,'a');
  precision('both');await reload();assert.equal(state().clearancePrecisionFirst,'a');assert.equal(state().clearancePrecision,'both');assert.ok(panel().includes(locale==='fr'?'Exact : 5,7':'Correct: 5.7'));
- pick('later');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.ok(!panel().includes('data-cr-precision-choice'));pick('independent');assert.ok(!panel().includes('data-cr-precision-figure'));
- precision('b');precision('both');
+ const narrow=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-narrow-choice'});
+ assert.ok(!panel().includes('data-cr-narrow-figure'));narrow('a');assert.ok(panel().includes(locale==='fr'?'au-delà de 5,6':'above 5.6'));narrow('b');assert.ok(panel().includes(locale==='fr'?'en dessous de 5,8':'below 5.8'));narrow('neither');assert.ok(panel().includes('data-cr-narrow-figure'));await reload();assert.equal(state().clearanceNarrowFirst,'a');assert.equal(state().clearanceNarrow,'neither');
+
+ pick('later');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.equal(state().clearanceNarrow,'');assert.equal(state().clearanceNarrowFirst,'');assert.ok(!panel().includes('data-cr-precision-choice'));pick('independent');assert.ok(!panel().includes('data-cr-precision-figure'));
+ precision('b');precision('both');narrow('neither');
  root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-clearance-reset'})});
- assert.equal(state().clearanceChoice,'');assert.equal(state().clearanceFirst,'');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.ok(!panel().includes('data-cr-clearance-figure'));
+ assert.equal(state().clearanceChoice,'');assert.equal(state().clearanceFirst,'');assert.equal(state().clearancePrecision,'');assert.equal(state().clearancePrecisionFirst,'');assert.equal(state().clearanceNarrow,'');assert.equal(state().clearanceNarrowFirst,'');assert.ok(!panel().includes('data-cr-clearance-figure'));
+ const kinetic=()=>root.querySelector('[data-cr-kinetic-output]').innerHTML;
+ const kpick=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-kinetic-choice'});
+ assert.ok(!kinetic().includes('<figure>'));kpick('instant');assert.ok(kinetic().includes(locale==='fr'?'La clairance change immédiatement':'Clearance changes immediately'));assert.ok(kinetic().includes('<figure>'));
+ kpick('unchanged');assert.ok(kinetic().includes(locale==='fr'?'Le délai ne signifie pas':'Delay does not mean'));
+ await reload();assert.equal(state().kineticFirst,'instant');assert.equal(state().kineticChoice,'unchanged');
+ kpick('gradual');assert.equal(state().kineticFirst,'instant');assert.ok(kinetic().includes(locale==='fr'?'Correct : le bilan de masse':'Correct: mass balance'));assert.ok(kinetic().includes('72 h'));
+ root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-kinetic-reset'})});
+ assert.equal(state().kineticFirst,'');assert.equal(state().kineticChoice,'');assert.ok(!kinetic().includes('<figure>'));
+
 
 });
 
