@@ -391,7 +391,7 @@ jobs:
         continue-on-error: true
         run: npm run test:pmetrics-npod
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pmetrics-source-build-provenance
