@@ -505,6 +505,17 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await expect(kineticDelay).toBeVisible();await expect(kf).toHaveCount(0);await kp('instant').check();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'La clairance change immédiatement':'Clearance changes immediately');await kp('unchanged').check();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'Le délai ne signifie pas':'Delay does not mean');
  await kp('gradual').focus();await page.keyboard.press('Space');await expect(kp('gradual')).toBeChecked();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'Correct : le bilan de masse':'Correct: mass balance');await expect(kf).toContainText('72 h');
  await expectNoOverflow(page);await kineticDelay.screenshot({path:info.outputPath('decision-creatinine-kinetic.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ const rcvPanel=lab.locator('[data-cr-variability]'),rcvPick=v=>rcvPanel.locator('[data-cr-variability-choice][value="'+v+'"]'),rcvFigure=rcvPanel.locator('figure');
+ await expect(rcvPanel).toBeVisible();await expect(rcvFigure).toHaveCount(0);
+ await rcvPick('all').check();await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'variabilité biologique':'biological or analytical variation');
+ await rcvPick('none').check();await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'pas un diagnostic':'not a diagnosis');
+ await rcvPick('last').focus();await page.keyboard.press('Space');await expect(rcvPick('last')).toBeChecked();
+ await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'Correct : +20 %':'Correct: +20%');
+ await expect(rcvFigure).toContainText('96 µmol/L');await expect(rcvFigure).toContainText('0–110 µmol/L');
+ await expectNoOverflow(page);await rcvPanel.screenshot({path:info.outputPath('decision-creatinine-rcv.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(rcvPick('last')).toBeChecked();await expect(rcvPanel).toContainText(lang==='fr'?'Premier choix : Toute hausse':'First choice: Any rise');
+ await rcvPanel.locator('[data-cr-variability-reset]').click();await expect(rcvFigure).toHaveCount(0);
+ await page.reload();await expect(rcvPanel.locator('[data-cr-variability-choice]:checked')).toHaveCount(0);
  await page.reload();await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(kp('gradual')).toBeChecked();await expect(kineticDelay).toContainText(lang==='fr'?'Premier choix : Doublement immédiat':'First choice: Immediate doubling');await expect(nresult).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
  await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
