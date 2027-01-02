@@ -510,7 +510,7 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await revise.focus();await page.keyboard.press('Enter');await expect(revise).toHaveAttribute('aria-pressed','true');await expect(discordance.getByTestId('airway-discordance-revision')).toContainText(lang==='fr'?'oui':'yes');
   await expect(pending).toHaveCount(0);await expect(report.locator('textarea')).toBeVisible();
   await discordance.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-discordance-correct.png`,animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
-  await report.locator('details summary').click();
+  await report.locator('details summary').filter({hasText:lang==='fr'?'Comparer avec les éléments de référence':'Compare with reference interpretation'}).click();
   await expect(report).toContainText(lang==='fr'?'Rédigez d’abord':'Draft your interpretation first');
   await expect(rubric).toHaveCount(0);
   const draft=lang==='fr'?'Expression de CRISPLD2, pas de preuve clinique.':'CRISPLD2 expression, no clinical proof.';
@@ -521,7 +521,7 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await screenshot('09-report');await rubric.scrollIntoViewIfNeeded();
   await page.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-viewport-rubric.png`,animations:'disabled'});
   await page.reload();await expect(report.locator('textarea')).toHaveValue(draft);await expect(revise).toHaveAttribute('aria-pressed','true');await expect(discordance.getByTestId('airway-discordance-revision')).toContainText(lang==='fr'?'oui':'yes');
-  await report.locator('details summary').click();await expect(rubric).toBeVisible();
+  await report.locator('details summary').filter({hasText:lang==='fr'?'Comparer avec les éléments de référence':'Compare with reference interpretation'}).click();await expect(rubric).toBeVisible();
   await report.locator('textarea').fill('');await expect(rubric).toHaveCount(0);
  });
 }
@@ -1025,8 +1025,16 @@ for(const [width,lang,theme] of [[320,'fr','light'],[390,'en','dark'],[1440,'fr'
  await choice(1,'lower').click();await choice(2,'higher').click();await expect(c.getByRole('status').last()).toContainText('3/3');
  await page.reload();await expect(choice(1,'lower')).toHaveAttribute('aria-pressed','true');await expect(c.getByRole('status').last()).toContainText('3/3');
  await expect(scenarios[1]).toContainText(lang==='fr'?/Première réponse\s*:\s*Supérieur/:/First prediction\s*:\s*Higher/);
- await plot.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
- await expect.poll(()=>plot.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();return r.top>=Math.max(0,h?.bottom??0)-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1;})).toBe(true);
+ // Center within the viewport area below the actual sticky header rather than the whole viewport.
+ await expect.poll(()=>plot.evaluate(el=>{
+  const r=el.getBoundingClientRect(),header=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+  const top=Math.max(0,header?.bottom??0),available=innerHeight-top;
+  if(r.height>available+1)return false; // do not pass an oversized/clipped chart
+  const desired=top+(available-r.height)/2;
+  if(Math.abs(r.top-desired)>2)window.scrollBy({top:r.top-desired,behavior:'instant'});
+  const after=el.getBoundingClientRect(),h=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+  return after.top>=Math.max(0,h?.bottom??0)-1&&after.bottom<=innerHeight+1&&after.left>=-1&&after.right<=innerWidth+1;
+ })).toBe(true);
  await page.screenshot({path:info.outputPath('normalization-reversal-viewport.png'),animations:'disabled'});
  await plot.screenshot({path:info.outputPath('normalization-reversal-figure.png'),animations:'disabled'});
  const m=page.getByTestId('nav-toggle'),other=lang==='fr'?'en':'fr';
