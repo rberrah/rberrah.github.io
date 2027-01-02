@@ -665,3 +665,19 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  await section.screenshot({path:info.outputPath('course-subgroup-precision-'+lang+'-'+width+'.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
 });
+
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('AIH discrimination course prevalence transfer '+width+' '+lang,async({page},info)=>{
+ await page.setViewportSize({width:Number(width),height:900});await direct(page,'chapitres/clinical-roc/',lang);
+ const section=page.locator('[data-prevalence-transfer]'),pick=v=>section.locator('[data-prevalence-choice="'+v+'"]'),fig=section.locator('[data-prevalence-figure]');
+ await page.locator('a[href="#foundation-prevalence"]').click();await expect(section).toBeFocused();
+ await expect(fig).toHaveCount(0);await pick('same').click();await expect(section.getByRole('status')).toContainText(lang==='fr'?'pas à la prédiction positive':'not on a positive prediction');
+ await pick('lower').click();await expect(section.getByRole('status')).toContainText(lang==='fr'?'faux positifs diminuent':'false positives decrease');
+ await pick('higher').focus();await page.keyboard.press('Space');await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section.getByRole('status')).toContainText(lang==='fr'?'Exact':'Correct');
+ const rows=await fig.locator('[data-prevalence-row]').evaluateAll(nodes=>nodes.map(e=>[+e.dataset.tp,+e.dataset.fp,+e.dataset.fn,+e.dataset.tn,+e.dataset.ppv]));
+ expect(rows.map(r=>r.slice(0,4))).toEqual([[80,90,20,810],[320,60,80,540]]);expect(rows[0][4]).toBeCloseTo(80/170,12);expect(rows[1][4]).toBeCloseTo(320/380,12);
+ await expect(section).toContainText(lang==='fr'?'47,1 % à 84,2 %':'47.1% to 84.2%');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await section.screenshot({path:info.outputPath('course-prevalence-'+lang+'-'+width+'.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
+ await page.reload();await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section).toContainText(lang==='fr'?'Premier choix : La VPP reste identique':'First choice: PPV stays the same');
+ const other=lang==='fr'?'en':'fr';await setLang(page,other);await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section).toContainText(other==='fr'?'Premier choix : La VPP reste identique':'First choice: PPV stays the same');
+ await section.locator('[data-prevalence-reset]').click();await expect(fig).toHaveCount(0);await expect(pick('same')).toBeFocused();
+});
