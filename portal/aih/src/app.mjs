@@ -9,7 +9,7 @@ import {mountBoostWorkshop} from './boost-workshop.mjs';
 import {mountDevelopmentGame} from './development-game.mjs';
 import {mountWisconsin} from './wisconsin-ui.mjs';
 import {mountPredictionAudit} from './prediction-audit.mjs';
-import {foundationMarkup} from './foundations.mjs';
+import {foundationMarkup,mountPrevalenceTransfer} from './foundations.mjs';
 import {optimizationLesson,mountOptimization} from './optimization-ui.mjs';
 import {mountValidation} from './validation-ui.mjs';
 import {mountCalibration} from './calibration-ui.mjs';
@@ -115,7 +115,7 @@ function renderPage(){
  if(id==='learn'&&route.section==='ensemble-module'){$('main-content').innerHTML=backLink('learn')+treeLesson(lang);mountTreeWorkshop($('tw-embedded'),lang);mountBoostWorkshop($('bw-embedded'),lang);return;}
  if(id==='learn'&&route.section==='neural-module'){$('main-content').innerHTML=backLink('learn')+neuralLesson(lang);mountNeural($('nn-embedded'),lang,'tools');return;}
  if(id==='learn'&&route.section==='regression-lab'){$('main-content').innerHTML=backLink('learn')+optimizationLesson(lang);mountOptimization($('opt-embedded'),lang);mountRegression($('reg-embedded'),lang,'explore');return;}
- if(id==='learn'&&route.section){const chapter=foundationMarkup(route.section,lang);if(chapter){$('main-content').innerHTML=backLink('learn')+chapter;if(['clinical-calibration','clinical-generalization'].includes(route.section))$('main-content').querySelector('article').insertAdjacentHTML('beforeend','<p><a href="/aih/chapitres/calibration-audit/?lang='+lang+'">'+tr('Atelier approfondi : calibration et incertitude','In-depth workshop: calibration and uncertainty')+'</a></p>');return;}}
+ if(id==='learn'&&route.section){const chapter=foundationMarkup(route.section,lang);if(chapter){$('main-content').innerHTML=backLink('learn')+chapter;mountPrevalenceTransfer($('main-content').querySelector('[data-prevalence-transfer]'),lang);if(['clinical-calibration','clinical-generalization'].includes(route.section))$('main-content').querySelector('article').insertAdjacentHTML('beforeend','<p><a href="/aih/chapitres/calibration-audit/?lang='+lang+'">'+tr('Atelier approfondi : calibration et incertitude','In-depth workshop: calibration and uncertainty')+'</a></p>');return;}}
  if(id==='learn'&&route.section){
   const lessons={'selection-module':mountSelection,'validation-module':mountValidation,'split-audit':mountSplitAudit,'pmx-bridges':mountPmxBridges,'importance-module':mountImportance,'causal-module':mountCausal,'causal-paths':mountCausalPaths,'symbolic-module':mountSymbolic,'unsupervised-module':mountUnsupervised,'rmt-module':mountRmt,'interpretation-course':mountInterpretationLesson};
   const mount=lessons[route.section];if(!mount)throw Error('Missing lesson '+route.section);
@@ -188,7 +188,7 @@ function updateLab(){
 // Local lesson headings are not legacy application routes.
 function focusCourseAnchor(hash){
  const local=(LAB_SECTIONS[currentRoute().section]||[]).map(([id])=>'#'+id);
- if(hash!=='#aih-related-activities'&&!/^#foundation-[0-3]$/.test(hash)&&!local.includes(hash))return false;
+ if(hash!=='#aih-related-activities'&&!/^#foundation-(?:[0-3]|subgroup|prevalence)$/.test(hash)&&!local.includes(hash))return false;
  const el=$('main-content').querySelector(hash);
  if(!el)return false;
  el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'});return true;
