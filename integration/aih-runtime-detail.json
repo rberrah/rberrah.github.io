@@ -315,9 +315,9 @@
     "size": 1386
   },
   "src/app.mjs": {
-    "git": "67d8a202d40fd1a715db18a75115701dc4809efc",
-    "sha256": "bab41c867511029a50188e99bac374b9dfdf4dca8b6d365a854fb9be33c1fe18",
-    "size": 45669
+    "git": "b7334379a48647995f78617f7d7094507b24738a",
+    "sha256": "3d579daa089f961127ad9d70141bbce562d8bed3ce9f0484ee919db6d363d756",
+    "size": 45809
   },
   "src/boost-workshop.mjs": {
     "git": "470d8934d882e94b142bdabc349bc8145e529230",
@@ -385,9 +385,9 @@
     "size": 7164
   },
   "src/foundations.mjs": {
-    "git": "29aafac6bc64d00187005dba7d4a3d3b5d0d3bdf",
-    "sha256": "7bfb89d616a189f5c9ae660db623adc63f7917000e7b3f8fa4ab8b1e94a8e09a",
-    "size": 21257
+    "git": "e1c40e08227a335257d31e740410202f50f6d859",
+    "sha256": "559b5d1cbf4b9ecfcf3e66dfc8caba57927b848847827b6acb846a65b7492cfd",
+    "size": 26929
   },
   "src/importance-ui.mjs": {
     "git": "9f1f3a9f3402dfa229e21c50ca39b0a1b3b3c8db",
