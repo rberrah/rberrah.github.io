@@ -67,12 +67,13 @@ for(const locale of ['fr','en'])test('creatinine free exploration and persisted 
  root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-variability-reset'})});assert.equal(state().variabilityFirst,'');assert.equal(state().variabilityChoice,'');assert.ok(!rcv().includes('<figure>'));
  const production=()=>root.querySelector('[data-cr-production-output]').innerHTML;
  const ppick=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-production-choice'});
- assert.ok(!production().includes('<figure>'));ppick('yes');assert.ok(production().includes(locale==='fr'?'rapport production/clairance':'generation/clearance ratio'));assert.ok(production().includes('<figure>'));
+ assert.ok(!production().includes('<figure '));ppick('yes');assert.ok(production().includes(locale==='fr'?'rapport production/clairance':'generation/clearance ratio'));assert.ok(production().includes('<figure '));
  ppick('no');assert.ok(production().includes(locale==='fr'?'diminution proportionnelle':'proportional reductions'));assert.ok(production().includes('A = B'));assert.ok(production().includes('stroke-dasharray="5 3"'));
- const rows=[...production().matchAll(/<tr><th scope="row">(\d+)<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map(m=>m.slice(1).map(x=>Number(x.replace(',','.'))));
+ assert.ok(production().includes('data-cr-production-table'));assert.ok(production().includes('white-space:nowrap'));assert.ok(production().indexOf('<svg')<production().indexOf('<table'));
+ const rows=[...production().matchAll(/<tr><th scope="row"[^>]*>(\d+)<\/th><td[^>]*>([^<]+)<\/td><td[^>]*>([^<]+)<\/td><td[^>]*>([^<]+)<\/td><\/tr>/g)].map(m=>m.slice(1).map(x=>Number(x.replace(',','.'))));
  assert.equal(rows.length,4);for(const [t,a,b,c] of rows){assert.equal(a,b);assert.ok(Math.abs(a-576/6.6)<=.051);assert.ok(Math.abs(c-(576/3.3+(576/6.6-576/3.3)*Math.exp(-3.3*t/42)))<=.051);}
- await reload();assert.equal(state().productionFirst,'yes');assert.equal(state().productionChoice,'no');assert.ok(production().includes('<figure>'));
- root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-production-reset'})});assert.equal(state().productionFirst,'');assert.equal(state().productionChoice,'');assert.ok(!production().includes('<figure>'));
+ await reload();assert.equal(state().productionFirst,'yes');assert.equal(state().productionChoice,'no');assert.ok(production().includes('<figure '));
+ root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-production-reset'})});assert.equal(state().productionFirst,'');assert.equal(state().productionChoice,'');assert.ok(!production().includes('<figure '));
 
 
 
