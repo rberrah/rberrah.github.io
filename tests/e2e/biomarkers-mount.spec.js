@@ -460,7 +460,7 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong c
 
 
 // Preserve free lab exploration while testing the optional challenge and local history.
-for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
+for(const [width,lang] of [[320,'fr'],[320,'en'],[390,'en'],[1440,'fr'],[1440,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
  await page.setViewportSize({width,height:900});await page.goto(base+'chapitres/m03/?lang='+lang);
  const lab=page.locator('[data-creatinine-lab]'),plots=lab.locator('.bm-biology-charts'),prediction=lab.locator('[data-cr-prediction]');
  await expect(plots).toBeVisible();await lab.locator('[data-cr-preset="interference"]').click();await expect(plots).toBeVisible();
@@ -524,13 +524,16 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await expect(prodFigure.locator('svg[role=img]')).toBeVisible();await expect(prodFigure.locator('polyline')).toHaveCount(2);
  const trajectory=await prodFigure.locator('tbody tr').evaluateAll(rows=>rows.map(tr=>[...tr.children].map(c=>Number(c.textContent.replace(',','.')))));
  expect(trajectory).toHaveLength(4);for(const [t,a,b,c] of trajectory){expect(a).toBe(b);expect(Math.abs(a-576/6.6)).toBeLessThanOrEqual(.051);expect(Math.abs(c-(576/3.3+(576/6.6-576/3.3)*Math.exp(-3.3*t/42)))).toBeLessThanOrEqual(.051);}
+ const table=prodFigure.locator('[data-cr-production-table]');
+ const tableFits=async()=>{const layout=await table.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,cells:[...el.querySelectorAll('th,td')].map(c=>{const r=document.createRange();r.selectNodeContents(c);const boxes=[...r.getClientRects()],cell=c.getBoundingClientRect();return {lines:boxes.length,contained:boxes.every(b=>b.left>=cell.left-1&&b.right<=cell.right+1),nowrap:getComputedStyle(c).whiteSpace==='nowrap',font:parseFloat(getComputedStyle(c).fontSize)};})}));expect(layout.scroll).toBeLessThanOrEqual(layout.width+1);expect(layout.cells).toHaveLength(20);for(const cell of layout.cells){expect(cell.lines).toBe(1);expect(cell.contained).toBeTruthy();expect(cell.nowrap).toBeTruthy();expect(cell.font).toBeGreaterThanOrEqual(13);}};
+ await tableFits();await table.screenshot({path:info.outputPath('decision-creatinine-production-table.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
  await expectNoOverflow(page);await productionPanel.screenshot({path:info.outputPath('decision-creatinine-production.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
  await page.reload();await expect(prodPick('no')).toBeChecked();await expect(productionPanel).toContainText(lang==='fr'?'Premier choix : Oui':'First choice: Yes');
 
  await page.reload();await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(kp('gradual')).toBeChecked();await expect(kineticDelay).toContainText(lang==='fr'?'Premier choix : Doublement immédiat':'First choice: Immediate doubling');await expect(nresult).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
  await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
- await expect(prodPick('no')).toBeChecked();await expect(productionPanel).toContainText(other==='fr'?'Premier choix : Oui':'First choice: Yes');await productionPanel.locator('[data-cr-production-reset]').click();await expect(prodFigure).toHaveCount(0);
+ await expect(prodPick('no')).toBeChecked();await expect(productionPanel).toContainText(other==='fr'?'Premier choix : Oui':'First choice: Yes');await tableFits();await productionPanel.locator('[data-cr-production-reset]').click();await expect(prodFigure).toHaveCount(0);
  await expect(kp('gradual')).toBeChecked();await expect(kineticDelay).toContainText(other==='fr'?'Premier choix : Doublement immédiat':'First choice: Immediate doubling');await kineticDelay.locator('[data-cr-kinetic-reset]').click();await expect(kf).toHaveCount(0);
  await pick('later').check();await expect(precision).toHaveCount(0);await pick('independent').check();await expect(fig).toHaveCount(0);
  await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(transfer.locator('[data-cr-clearance-choice]:checked')).toHaveCount(0);await expect(figure).toHaveCount(0);
