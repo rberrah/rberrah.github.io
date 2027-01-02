@@ -427,6 +427,11 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   /** @param {string} name */
   const screenshot=async name=>{expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);await c.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-${name}.png`,style:'[data-testid="site-header"] { visibility: hidden !important; }'});};
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  const map=c.getByTestId('airway-progress').locator('ol'),steps=map.locator('li');await expect(steps).toHaveCount(6);
+  const names=lang==='fr'?['Question et plan','Contrôle des métadonnées','Choix du modèle','Analyse et résultats','Sensibilité et limites','Rapport scientifique']:['Question and design','Metadata audit','Model choice','Analysis and results','Sensitivity and limitations','Scientific report'];
+  for(let i=0;i<6;i++){await expect(steps.nth(i).locator('.stage-label')).toBeVisible();await expect(steps.nth(i).locator('.stage-label')).toHaveText(names[i]);}
+  await expect(map.locator('[aria-current=step]')).toHaveCount(1);await expect(steps.first()).toHaveAttribute('aria-current','step');
+  await map.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-mission-map.png`});
   await screenshot('01-mission');
   const missionHeight=await c.evaluate(e=>e.getBoundingClientRect().height);
   console.log(`Airway ${width} ${lang} ${theme} mission height ${missionHeight}`);
@@ -491,7 +496,21 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   await expect(c.getByTestId('airway-followup-report')).toContainText(lang==='fr'?'Expérience proposée, non réalisée':'Proposed experiment, not performed');
   await expect(c.getByTestId('airway-function-report')).toContainText('+30');await expect(c.getByTestId('airway-function-report')).toContainText(lang==='fr'?'Premiers choix':'First choices');
   const report=c.getByTestId('airway-report'),rubric=report.getByTestId('airway-report-rubric');
-  await report.locator('details summary').click();
+  await expect(steps.last()).toHaveAttribute('aria-current','step');
+  const discordance=report.getByTestId('airway-discordance-transfer'),pending=report.getByTestId('airway-synthesis-pending');
+  const observed=report.getByTestId('airway-estimand-report');await expect(observed).toContainText(lang==='fr'?'Contraste commun ajusté':'Common contrast adjusted');
+  await expect(pending).toBeVisible();await expect(report.locator('textarea')).toHaveCount(0);
+  await discordance.getByRole('button',{name:lang==='fr'?'Rejeter le contraste ARN':'Discard the RNA contrast',exact:true}).click();
+  await expect(discordance.getByRole('status')).toContainText(lang==='fr'?'les analytes sont distincts':'the analytes differ');await expect(pending).toBeVisible();
+  await discordance.getByRole('button',{name:lang==='fr'?'Conclure à une absence de fonction':'Conclude absence of function',exact:true}).click();
+  await expect(discordance.getByRole('status')).toContainText(lang==='fr'?'ne démontre pas une absence de fonction':'does not establish absence of function');await expect(report.locator('textarea')).toHaveCount(0);
+  await discordance.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-discordance-wrong.png`,animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await page.reload();await expect(discordance.getByRole('button',{name:lang==='fr'?'Conclure à une absence de fonction':'Conclude absence of function',exact:true})).toHaveAttribute('aria-pressed','true');
+  const revise=discordance.getByRole('button',{name:lang==='fr'?'Vérifier qualité, délai et appariement':'Check quality, timing and matching',exact:true});
+  await revise.focus();await page.keyboard.press('Enter');await expect(revise).toHaveAttribute('aria-pressed','true');await expect(discordance.getByTestId('airway-discordance-revision')).toContainText(lang==='fr'?'oui':'yes');
+  await expect(pending).toHaveCount(0);await expect(report.locator('textarea')).toBeVisible();
+  await discordance.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-discordance-correct.png`,animations:'disabled',style:'[data-testid="site-header"] { visibility: hidden !important; }'});
+  await report.locator('details summary').filter({hasText:lang==='fr'?'Comparer avec les éléments de référence':'Compare with reference interpretation'}).click();
   await expect(report).toContainText(lang==='fr'?'Rédigez d’abord':'Draft your interpretation first');
   await expect(rubric).toHaveCount(0);
   const draft=lang==='fr'?'Expression de CRISPLD2, pas de preuve clinique.':'CRISPLD2 expression, no clinical proof.';
@@ -501,8 +520,8 @@ for(const [width,lang,theme] of airwayEvidenceConfigs){
   for(let i=0;i<4;i++)await expect(rubric.locator('li').nth(i)).toContainText(labels[i]);
   await screenshot('09-report');await rubric.scrollIntoViewIfNeeded();
   await page.screenshot({path:`test-results/airway-pilot/${width}-${lang}-${theme}-viewport-rubric.png`,animations:'disabled'});
-  await page.reload();await expect(report.locator('textarea')).toHaveValue(draft);
-  await report.locator('details summary').click();await expect(rubric).toBeVisible();
+  await page.reload();await expect(report.locator('textarea')).toHaveValue(draft);await expect(revise).toHaveAttribute('aria-pressed','true');await expect(discordance.getByTestId('airway-discordance-revision')).toContainText(lang==='fr'?'oui':'yes');
+  await report.locator('details summary').filter({hasText:lang==='fr'?'Comparer avec les éléments de référence':'Compare with reference interpretation'}).click();await expect(rubric).toBeVisible();
   await report.locator('textarea').fill('');await expect(rubric).toHaveCount(0);
  });
 }
@@ -1006,8 +1025,16 @@ for(const [width,lang,theme] of [[320,'fr','light'],[390,'en','dark'],[1440,'fr'
  await choice(1,'lower').click();await choice(2,'higher').click();await expect(c.getByRole('status').last()).toContainText('3/3');
  await page.reload();await expect(choice(1,'lower')).toHaveAttribute('aria-pressed','true');await expect(c.getByRole('status').last()).toContainText('3/3');
  await expect(scenarios[1]).toContainText(lang==='fr'?/Première réponse\s*:\s*Supérieur/:/First prediction\s*:\s*Higher/);
- await plot.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
- await expect.poll(()=>plot.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();return r.top>=Math.max(0,h?.bottom??0)-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1;})).toBe(true);
+ // Center within the viewport area below the actual sticky header rather than the whole viewport.
+ await expect.poll(()=>plot.evaluate(el=>{
+  const r=el.getBoundingClientRect(),header=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+  const top=Math.max(0,header?.bottom??0),available=innerHeight-top;
+  if(r.height>available+1)return false; // do not pass an oversized/clipped chart
+  const desired=top+(available-r.height)/2;
+  if(Math.abs(r.top-desired)>2)window.scrollBy({top:r.top-desired,behavior:'instant'});
+  const after=el.getBoundingClientRect(),h=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect();
+  return after.top>=Math.max(0,h?.bottom??0)-1&&after.bottom<=innerHeight+1&&after.left>=-1&&after.right<=innerWidth+1;
+ })).toBe(true);
  await page.screenshot({path:info.outputPath('normalization-reversal-viewport.png'),animations:'disabled'});
  await plot.screenshot({path:info.outputPath('normalization-reversal-figure.png'),animations:'disabled'});
  const m=page.getByTestId('nav-toggle'),other=lang==='fr'?'en':'fr';

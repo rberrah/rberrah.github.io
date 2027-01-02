@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio,phenotypeEffectiveFractionWitness} from '../portal/pgx/case-game.mjs';
+import {defaultCase,transition,advance,normalizeCase,resetCase,validStage,recordViewed,phenotypeReferenceWitness,phenotypeLowFmWitness,phenotypeLowFmClearanceRows,phenotypeDenominatorWitness,phenotypeUnknownFmRatio,phenotypeEffectiveFractionWitness,contextualExposure} from '../portal/pgx/case-game.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-12,`${x} != ${y}`);
 function stage4(method){
@@ -38,14 +38,20 @@ for(const method of ['joint','ratio'])test(`reference decision gates ${method}, 
  s=transition('phenotype',s,{phenDenominator:'self'});assert.equal(validStage('phenotype',4,s),false);
  for(const choice of ['point','universal']){s=transition('phenotype',s,{phenUnknownFm:choice});assert.equal(advance('phenotype',s).step,4);}
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenUnknownFmFirst,'point');assert.equal(s.phenUnknownFm,'universal');
- s=transition('phenotype',s,{phenUnknownFm:'conditional'});assert.equal(validStage('phenotype',4,s),true);
+ s=transition('phenotype',s,{phenUnknownFm:'conditional'});assert.equal(validStage('phenotype',4,s),false);
+ for(const wrong of ['normal','combined']){s=transition('phenotype',s,{phenEffectiveFm:wrong});assert.equal(advance('phenotype',s).step,4);}
+ s=transition('phenotype',s,{phenEffectiveFm:'self'});assert.equal(s.phenEffectiveFmFirst,'normal');assert.equal(validStage('phenotype',4,s),false);
+ for(const wrong of ['point','ci']){s=transition('phenotype',s,{phenContext:wrong});assert.equal(advance('phenotype',s).step,4);}
+ s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenContextFirst,'point');assert.equal(s.phenContext,'ci');
+ s=transition('phenotype',s,{phenContext:'range'});assert.equal(validStage('phenotype',4,s),true);
  s=advance('phenotype',s);assert.equal(s.step,5);
  s=advance('phenotype',s);assert.equal(s.step,6);
  s=transition('phenotype',s,{phenVerdict:'compatible'});s=advance('phenotype',s);
  assert.equal(s.complete,true);
  s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));
- assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');assert.equal(s.phenDenominatorFirst,'normal');
+ assert.equal(s.complete,true);assert.equal(s.phenReferenceFirst,'swap');assert.equal(s.phenLowFmFirst,'same');assert.equal(s.phenDenominatorFirst,'normal');assert.equal(s.phenEffectiveFmFirst,'normal');assert.equal(s.phenContextFirst,'point');
  assert.equal(s.phenUnknownFmFirst,'point');const legacyFm={...s};delete legacyFm.phenUnknownFm;delete legacyFm.phenUnknownFmFirst;assert.equal(normalizeCase('phenotype',legacyFm).step,4);
+ for(const key of ['phenEffectiveFm','phenContext']){const legacy={...s};delete legacy[key];delete legacy[key+'First'];assert.equal(normalizeCase('phenotype',legacy).step,4);}
  const legacyDen={...s};delete legacyDen.phenDenominator;delete legacyDen.phenDenominatorFirst;assert.equal(normalizeCase('phenotype',legacyDen).step,4);
  const legacyLow={...s};delete legacyLow.phenLowFm;delete legacyLow.phenLowFmFirst;
  assert.equal(normalizeCase('phenotype',legacyLow).step,4);
@@ -61,7 +67,7 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  globalThis.localStorage={getItem:()=>JSON.stringify(saved),setItem:(_,v)=>{saved=JSON.parse(v)}};
  const {mountConnectedCases}=await import('../portal/pgx/case-game.mjs?reference-render-test');
  const host={innerHTML:'',querySelectorAll(sel){
-  if(sel==='[data-case-key]'){const selects=[...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el});const radios=[...this.innerHTML.matchAll(/<input type="radio" name="phenUnknownFm" id="([^"]+)" data-case-key="([^"]+)" value="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:m[3],focus(){}};this[m[2]+'-'+m[3]]=el;return el});return [...selects,...radios]}return [];
+  if(sel==='[data-case-key]'){const selects=[...this.innerHTML.matchAll(/<select id="([^"]+)" data-case-key="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:'',focus(){}};this[m[2]]=el;return el});const radios=[...this.innerHTML.matchAll(/<input type="radio" name="(?:phenUnknownFm|phenEffectiveFm|phenContext)" id="([^"]+)" data-case-key="([^"]+)" value="([^"]+)"/g)].map(m=>{const el={id:m[1],dataset:{caseKey:m[2]},value:m[3],focus(){}};this[m[2]+'-'+m[3]]=el;return el});return [...selects,...radios]}return [];
  },querySelector(sel){return this[sel]??(this[sel]={focus(){}})}};
  mountConnectedCases(host,'fr','case-phenotype');
  assert.match(host.innerHTML,/choisir la bonne référence/);assert.doesNotMatch(host.innerHTML,/CL pré =/);
@@ -85,6 +91,12 @@ test('bilingual rendered transfer: no premature solution, option-specific correc
  assert.doesNotMatch(host.innerHTML,/data-denominator-figure/);host.phenDenominator.value='normal';host.phenDenominator.onchange();assert.match(host.innerHTML,/combines the initial activity difference and inhibition/);assert.match(host.innerHTML,/data-denominator-figure/);
  mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/ce contraste combine/);host.phenDenominator.value='other';host.phenDenominator.onchange();assert.match(host.innerHTML,/Son activité de départ diffère/);host.phenDenominator.value='self';host.phenDenominator.onchange();assert.match(host.innerHTML,/comparez la même personne à elle-même/);mountConnectedCases(host,'en','case-phenotype');
  assert.doesNotMatch(host.innerHTML,/data-unknown-fm-figure/);assert.equal((host.innerHTML.match(/type="radio" name="phenUnknownFm"/g)||[]).length,3);assert.match(host.innerHTML,/no finite upper bound without more information/);host['phenUnknownFm-point'].onchange();assert.match(host.innerHTML,/genotype and assumed activity cannot select that point/);assert.match(host.innerHTML,/data-unknown-fm-figure/);host['phenUnknownFm-universal'].onchange();assert.match(host.innerHTML,/no finite upper bound follows/);mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/aucune borne supérieure finie/);host['phenUnknownFm-conditional'].onchange();mountConnectedCases(host,'en','case-phenotype');assert.match(host.innerHTML,/not a confidence interval/);
+ assert.doesNotMatch(host.innerHTML,/data-effective-fm-figure/);host['phenEffectiveFm-normal'].onchange();assert.match(host.innerHTML,/Revise:/);assert.match(host.innerHTML,/data-effective-fm-figure/);
+ host['phenEffectiveFm-combined'].onchange();assert.match(host.innerHTML,/combines both effects/);host['phenEffectiveFm-self'].onchange();
+ assert.match(host.innerHTML,/0.40\/0.60 = 2\/3/);assert.doesNotMatch(host.innerHTML,/data-context-fm-figure/);
+ host['phenContext-point'].onchange();assert.match(host.innerHTML,/assumes exactly i = 0.50/);host['phenContext-ci'].onchange();assert.match(host.innerHTML,/not from sampling/);
+ mountConnectedCases(host,'fr','case-phenotype');assert.match(host.innerHTML,/non d’un échantillonnage/);host['phenContext-range'].onchange();
+ mountConnectedCases(host,'en','case-phenotype');assert.match(host.innerHTML,/Calculated bounds:/);assert.match(host.innerHTML,/Calculated bounds: ×1\.2–×2(?:[.<]|\s)/);assert.equal(saved.phenotype.phenEffectiveFmFirst,'normal');assert.equal(saved.phenotype.phenContextFirst,'point');
  host['#case-next'].onclick();host['#case-next'].onclick();
  host.phenVerdict.value='compatible';host.phenVerdict.onchange();
  assert.match(host.innerHTML,/First choice: ×1\.5 versus normal;/);
@@ -189,4 +201,20 @@ test('effective subject-specific fraction decomposes additional inhibition witho
   assert.equal(normalizeCase('phenotype',{phenEffectiveFm:'bogus'}).phenEffectiveFm,'pending');
   assert.equal(defaultCase('phenotype').phenEffectiveFm,'pending');
  }
+});
+
+test('contextual activity interval preserves denominator and distinguishes zero-clearance cases',()=>{
+ const f=contextualExposure,range=f({fm:.8,g:.5,iMin:.25,iMax:.75});
+ assert.equal(range.status,'conditional');near(range.min,1.2);near(range.max,2);near(f({fm:.8,g:.5,iMin:0,iMax:1}).max,3);
+ assert.deepEqual(f({fm:1,g:1,iMin:0,iMax:.5}),{status:'unbounded',min:2});
+ assert.deepEqual(f({fm:1,g:0,iMin:0,iMax:1}),{status:'undefined-baseline'});
+ assert.deepEqual(f({fm:1,g:1,iMin:0,iMax:0}),{status:'no-finite-exposure'});
+ assert.deepEqual(f({fm:0,g:1,iMin:0,iMax:1}),{status:'conditional',min:1,max:1});
+ assert.throws(()=>f({fm:.8,g:.5,iMin:.8,iMax:.2}),RangeError);
+ for(let n=0;n<100;n++)for(const g of [.1,.5,1,2]){const fm=n/100,r=f({fm,g,iMin:0,iMax:1});near(r.min,1);near(r.max,(1-fm+fm*g)/(1-fm));}
+ for(const method of ['joint','ratio']){let s=stage4(method);s=transition('phenotype',s,{phenContext:'ci'});s=transition('phenotype',s,{phenContext:'range'});s=normalizeCase('phenotype',JSON.parse(JSON.stringify(s)));assert.equal(s.phenContextFirst,'ci');assert.equal(s.phenContext,'range');assert.equal(defaultCase('phenotype').phenContext,'pending');}
+});
+
+test('mechanistic recovery retains first error across reload and invalidates on changed turnover',()=>{
+ let s=defaultCase('mechanistic');s={...s,buildA:'1',buildB:'2',prediction:'higher',recoveryPrediction:'lower',step:4,unlocked:4};for(const wrong of ['baseline','frozen']){s=transition('mechanistic',s,{recoveryQuant:wrong});assert.equal(advance('mechanistic',s).step,4);}s=normalizeCase('mechanistic',JSON.parse(JSON.stringify(s)));assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(s.recoveryQuant,'frozen');s=transition('mechanistic',s,{recoveryQuant:'integral'});assert.equal(s.recoveryQuantFirst,'baseline');assert.equal(advance('mechanistic',s).step,5);s=advance('mechanistic',s);s=transition('mechanistic',s,{half:72});assert.equal(s.recoveryQuant,'pending');assert.equal(s.recoveryQuantFirst,'pending');assert.equal(s.step,2);
 });
