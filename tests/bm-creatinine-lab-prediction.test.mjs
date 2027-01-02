@@ -59,6 +59,21 @@ for(const locale of ['fr','en'])test('creatinine free exploration and persisted 
  kpick('gradual');assert.equal(state().kineticFirst,'instant');assert.ok(kinetic().includes(locale==='fr'?'Correct : le bilan de masse':'Correct: mass balance'));assert.ok(kinetic().includes('72 h'));
  root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-kinetic-reset'})});
  assert.equal(state().kineticFirst,'');assert.equal(state().kineticChoice,'');assert.ok(!kinetic().includes('<figure>'));
+ const rcv=()=>root.querySelector('[data-cr-variability-output]').innerHTML;
+ const rpick=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-variability-choice'});
+ assert.ok(!rcv().includes('<figure>'));rpick('all');assert.ok(rcv().includes(locale==='fr'?'variabilité biologique':'biological or analytical variation'));
+ rpick('none');assert.ok(rcv().includes(locale==='fr'?'pas un diagnostic':'not a diagnosis'));rpick('last');assert.ok(rcv().includes(locale==='fr'?'Correct : +20 %':'Correct: +20%'));assert.ok(rcv().includes('96 µmol/L'));
+ await reload();assert.equal(state().variabilityFirst,'all');assert.equal(state().variabilityChoice,'last');
+ root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-variability-reset'})});assert.equal(state().variabilityFirst,'');assert.equal(state().variabilityChoice,'');assert.ok(!rcv().includes('<figure>'));
+ const production=()=>root.querySelector('[data-cr-production-output]').innerHTML;
+ const ppick=value=>root.emit('change',{value,hasAttribute:k=>k==='data-cr-production-choice'});
+ assert.ok(!production().includes('<figure>'));ppick('yes');assert.ok(production().includes(locale==='fr'?'rapport production/clairance':'generation/clearance ratio'));assert.ok(production().includes('<figure>'));
+ ppick('no');assert.ok(production().includes(locale==='fr'?'diminution proportionnelle':'proportional reductions'));assert.ok(production().includes('A = B'));assert.ok(production().includes('stroke-dasharray="5 3"'));
+ const rows=[...production().matchAll(/<tr><th scope="row">(\d+)<\/th><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].map(m=>m.slice(1).map(x=>Number(x.replace(',','.'))));
+ assert.equal(rows.length,4);for(const [t,a,b,c] of rows){assert.equal(a,b);assert.ok(Math.abs(a-576/6.6)<=.051);assert.ok(Math.abs(c-(576/3.3+(576/6.6-576/3.3)*Math.exp(-3.3*t/42)))<=.051);}
+ await reload();assert.equal(state().productionFirst,'yes');assert.equal(state().productionChoice,'no');assert.ok(production().includes('<figure>'));
+ root.emit('click',{closest:()=>({dataset:{},hasAttribute:k=>k==='data-cr-production-reset'})});assert.equal(state().productionFirst,'');assert.equal(state().productionChoice,'');assert.ok(!production().includes('<figure>'));
+
 
 
 });
