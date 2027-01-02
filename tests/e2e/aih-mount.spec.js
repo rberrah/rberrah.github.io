@@ -551,7 +551,7 @@ test('AIH synthetic investigation '+width+' '+lang+' '+theme,async({page},testIn
  await capture('06-threshold');await next('07-report');
  await expect(q('family')).toHaveCount(0);await expect(q('threshold')).toHaveCount(0);await expect(q('prev')).toHaveCount(0);
  await expect(q('subgroup-figure')).toHaveCount(0);await q('subgroup-global').click();await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'métrique globale agrège':'overall metric combines');await q('subgroup-gap').click();await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'preuve d’iniquité':'proof of unfairness');
- await q('subgroup-denominator').focus();await page.keyboard.press('Space');await expect(q('subgroup-denominator')).toHaveAttribute('aria-pressed','true');await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'nombre d’événements':'number of events');await expect(q('subgroup-figure').locator('[data-dg-sensitivity]')).toHaveCount(2);
+ await q('subgroup-denominator').focus();await page.keyboard.press('Space');await expect(q('subgroup-denominator')).toHaveAttribute('aria-pressed','true');await expect(q('subgroup-feedback')).toContainText(lang==='fr'?'nombre d’événements':'number of events');await expect(q('subgroup-figure').locator('[data-dg-sensitivity]')).toHaveCount(2);await expect(q('subgroup-figure').locator('[data-dg-axis]')).toContainText('100');await expect(q('subgroup-decision').locator('a[href*="foundation-subgroup"]')).toBeVisible();
  await q('subgroup-decision').screenshot({path:testInfo.outputPath('07-subgroup-decision.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
  await expect(q('conclusion')).toBeVisible();await q('conclusion').fill('Synthetic teaching conclusion.');
  const [download]=await Promise.all([page.waitForEvent('download'),q('export').click()]);
@@ -654,3 +654,30 @@ for(const [width,lang,theme] of [[320,'fr','dark'],[390,'en','light'],[1440,'fr'
   expect(errors).toEqual([]);
  });
 }
+
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('AIH course subgroup precision '+width+' '+lang,async({page},info)=>{
+ await page.setViewportSize({width:Number(width),height:900});await direct(page,'chapitres/clinical-generalization/',lang);
+ const section=page.locator('[data-subgroup-precision]'),details=section.locator('[data-subgroup-worked]');
+ await expect(details).not.toHaveAttribute('open','');await details.locator('summary').focus();await page.keyboard.press('Enter');await expect(details).toHaveAttribute('open','');
+ const rows=await details.locator('[data-subgroup-precision-row]').evaluateAll(nodes=>nodes.map(e=>[+e.dataset.tp,+e.dataset.events,+e.dataset.lo,+e.dataset.hi]));
+ expect(rows.map(r=>r.slice(0,2))).toEqual([[8,10],[80,100]]);expect(rows[0][3]-rows[0][2]).toBeGreaterThan(rows[1][3]-rows[1][2]);
+ await expect(details).toContainText(lang==='fr'?'ne démontrent ni équivalence':'establish neither equivalence');await expect(section.locator('a')).toHaveAttribute('href','/aih/game/development/?lang='+lang);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await section.screenshot({path:info.outputPath('course-subgroup-precision-'+lang+'-'+width+'.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
+});
+
+for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('AIH discrimination course prevalence transfer '+width+' '+lang,async({page},info)=>{
+ await page.setViewportSize({width:Number(width),height:900});await direct(page,'chapitres/clinical-roc/',lang);
+ const section=page.locator('[data-prevalence-transfer]'),pick=v=>section.locator('[data-prevalence-choice="'+v+'"]'),fig=section.locator('[data-prevalence-figure]');
+ await page.locator('a[href="#foundation-prevalence"]').click();await expect(section).toBeFocused();
+ await expect(fig).toHaveCount(0);await pick('same').click();await expect(section.getByRole('status')).toContainText(lang==='fr'?'pas à la prédiction positive':'not on a positive prediction');
+ await pick('lower').click();await expect(section.getByRole('status')).toContainText(lang==='fr'?'faux positifs diminuent':'false positives decrease');
+ await pick('higher').focus();await page.keyboard.press('Space');await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section.getByRole('status')).toContainText(lang==='fr'?'Exact':'Correct');
+ const rows=await fig.locator('[data-prevalence-row]').evaluateAll(nodes=>nodes.map(e=>[+e.dataset.tp,+e.dataset.fp,+e.dataset.fn,+e.dataset.tn,+e.dataset.ppv]));
+ expect(rows.map(r=>r.slice(0,4))).toEqual([[80,90,20,810],[320,60,80,540]]);expect(rows[0][4]).toBeCloseTo(80/170,12);expect(rows[1][4]).toBeCloseTo(320/380,12);
+ await expect(section).toContainText(lang==='fr'?'47,1 % à 84,2 %':'47.1% to 84.2%');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await section.screenshot({path:info.outputPath('course-prevalence-'+lang+'-'+width+'.png'),animations:'disabled',style:'#shell-header{visibility:hidden!important}'});
+ await page.reload();await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section).toContainText(lang==='fr'?'Premier choix : La VPP reste identique':'First choice: PPV stays the same');
+ const other=lang==='fr'?'en':'fr';await setLang(page,other);await expect(pick('higher')).toHaveAttribute('aria-pressed','true');await expect(section).toContainText(other==='fr'?'Premier choix : La VPP reste identique':'First choice: PPV stays the same');
+ await section.locator('[data-prevalence-reset]').click();await expect(fig).toHaveCount(0);await expect(pick('same')).toBeFocused();
+});

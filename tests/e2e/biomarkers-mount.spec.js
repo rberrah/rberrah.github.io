@@ -460,7 +460,7 @@ for(const [lang,width] of [['fr',320],['en',390]])test('Bm FIT follow-up wrong c
 
 
 // Preserve free lab exploration while testing the optional challenge and local history.
-for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
+for(const [width,lang] of [[320,'fr'],[320,'en'],[390,'en'],[1440,'fr'],[1440,'en']])test('Bm creatinine optional prediction mode '+lang+' '+width,async({page},info)=>{
  await page.setViewportSize({width,height:900});await page.goto(base+'chapitres/m03/?lang='+lang);
  const lab=page.locator('[data-creatinine-lab]'),plots=lab.locator('.bm-biology-charts'),prediction=lab.locator('[data-cr-prediction]');
  await expect(plots).toBeVisible();await lab.locator('[data-cr-preset="interference"]').click();await expect(plots).toBeVisible();
@@ -489,15 +489,52 @@ for(const [width,lang] of [[320,'fr'],[390,'en'],[1440,'fr'],[1440,'en']])test('
  await pick('independent').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('decision-creatinine-clearance-viewport.png'),animations:'disabled'});
  const precision=transfer.locator('[data-cr-precision]'),choice=v=>precision.locator('[data-cr-precision-choice][value="'+v+'"]'),fig=precision.locator('[data-cr-precision-figure]'),result=precision.locator('[data-cr-precision-feedback]');
  await expect(fig).toHaveCount(0);await choice('a').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');await choice('b').check();await expect(result).toContainText(lang==='fr'?'À revoir':'Revise');
- await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'incompatible avec les deux hypothèses':'incompatible with both hypotheses');
+ await choice('both').focus();await page.keyboard.press('Space');await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(lang==='fr'?'Les intervalles se chevauchent':'The intervals overlap');
  expect(await fig.locator('[data-cr-precision-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5,5.8],[5.6,6.4]]);
  await expect(fig).toContainText(lang==='fr'?'A : 5,0–5,8 L/h ; B : 5,6–6,4 L/h. Pointillé : 5,7 L/h. Échelle tronquée : 4,8–6,6 L/h.':'A: 5.0–5.8 L/h; B: 5.6–6.4 L/h. Dashed line: 5.7 L/h. Truncated scale: 4.8–6.6 L/h.');
  expect(await fig.locator('p').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(14);
 
  await expectNoOverflow(page);await precision.screenshot({path:info.outputPath('decision-creatinine-precision.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
- await page.reload();await expect(choice('both')).toBeChecked();await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
+ const narrow=precision.locator('[data-cr-narrow]'),nchoice=v=>narrow.locator('[data-cr-narrow-choice][value="'+v+'"]'),nfig=narrow.locator('[data-cr-narrow-figure]'),nresult=narrow.locator('[data-cr-narrow-feedback]');
+ await expect(nfig).toHaveCount(0);await nchoice('a').check();await expect(nresult).toContainText(lang==='fr'?'au-delà de 5,6':'above 5.6');await nchoice('b').check();await expect(nresult).toContainText(lang==='fr'?'en dessous de 5,8':'below 5.8');await nchoice('neither').focus();await page.keyboard.press('Space');await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(lang==='fr'?'Exact : 5,7':'Correct: 5.7');
+ expect(await nfig.locator('[data-cr-narrow-interval]').evaluateAll(nodes=>nodes.map(el=>[+el.dataset.lo,+el.dataset.hi]))).toEqual([[5.2,5.6],[5.8,6.2]]);
+ await expectNoOverflow(page);await narrow.screenshot({path:info.outputPath('decision-creatinine-narrow.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+
+
+ const kineticDelay=page.locator('[data-cr-kinetic-delay]'),kp=v=>kineticDelay.locator('[data-cr-kinetic-choice][value="'+v+'"]'),kf=kineticDelay.locator('figure');
+ await expect(kineticDelay).toBeVisible();await expect(kf).toHaveCount(0);await kp('instant').check();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'La clairance change immédiatement':'Clearance changes immediately');await kp('unchanged').check();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'Le délai ne signifie pas':'Delay does not mean');
+ await kp('gradual').focus();await page.keyboard.press('Space');await expect(kp('gradual')).toBeChecked();await expect(kineticDelay.locator('[role=status]')).toContainText(lang==='fr'?'Correct : le bilan de masse':'Correct: mass balance');await expect(kf).toContainText('72 h');
+ await expectNoOverflow(page);await kineticDelay.screenshot({path:info.outputPath('decision-creatinine-kinetic.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ const rcvPanel=lab.locator('[data-cr-variability]'),rcvPick=v=>rcvPanel.locator('[data-cr-variability-choice][value="'+v+'"]'),rcvFigure=rcvPanel.locator('figure');
+ await expect(rcvPanel).toBeVisible();await expect(rcvFigure).toHaveCount(0);
+ await rcvPick('all').check();await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'variabilité biologique':'biological or analytical variation');
+ await rcvPick('none').check();await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'pas un diagnostic':'not a diagnosis');
+ await rcvPick('last').focus();await page.keyboard.press('Space');await expect(rcvPick('last')).toBeChecked();
+ await expect(rcvPanel.locator('[role=status]')).toContainText(lang==='fr'?'Correct : +20 %':'Correct: +20%');
+ await expect(rcvFigure).toContainText('96 µmol/L');await expect(rcvFigure).toContainText('0–110 µmol/L');
+ await expectNoOverflow(page);await rcvPanel.screenshot({path:info.outputPath('decision-creatinine-rcv.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(rcvPick('last')).toBeChecked();await expect(rcvPanel).toContainText(lang==='fr'?'Premier choix : Toute hausse':'First choice: Any rise');
+ await rcvPanel.locator('[data-cr-variability-reset]').click();await expect(rcvFigure).toHaveCount(0);
+ await page.reload();await expect(rcvPanel.locator('[data-cr-variability-choice]:checked')).toHaveCount(0);
+ const productionPanel=lab.locator('[data-cr-production]'),prodPick=v=>productionPanel.locator('[data-cr-production-choice][value="'+v+'"]'),prodFigure=productionPanel.locator('figure');
+ await expect(productionPanel).toBeVisible();await expect(prodFigure).toHaveCount(0);
+ await prodPick('yes').check();await expect(productionPanel.locator('[role=status]')).toContainText(lang==='fr'?'rapport production/clairance':'generation/clearance ratio');
+ await prodPick('no').focus();await page.keyboard.press('Space');await expect(prodPick('no')).toBeChecked();
+ await expect(productionPanel.locator('[role=status]')).toContainText(lang==='fr'?'diminution proportionnelle':'proportional reductions');
+ await expect(prodFigure.locator('svg[role=img]')).toBeVisible();await expect(prodFigure.locator('polyline')).toHaveCount(2);
+ const trajectory=await prodFigure.locator('tbody tr').evaluateAll(rows=>rows.map(tr=>[...tr.children].map(c=>Number(c.textContent.replace(',','.')))));
+ expect(trajectory).toHaveLength(4);for(const [t,a,b,c] of trajectory){expect(a).toBe(b);expect(Math.abs(a-576/6.6)).toBeLessThanOrEqual(.051);expect(Math.abs(c-(576/3.3+(576/6.6-576/3.3)*Math.exp(-3.3*t/42)))).toBeLessThanOrEqual(.051);}
+ const table=prodFigure.locator('[data-cr-production-table]');
+ const tableFits=async()=>{const layout=await table.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,cells:[...el.querySelectorAll('th,td')].map(c=>{const r=document.createRange();r.selectNodeContents(c);const boxes=[...r.getClientRects()],cell=c.getBoundingClientRect();return {lines:boxes.length,contained:boxes.every(b=>b.left>=cell.left-1&&b.right<=cell.right+1),nowrap:getComputedStyle(c).whiteSpace==='nowrap',font:parseFloat(getComputedStyle(c).fontSize)};})}));expect(layout.scroll).toBeLessThanOrEqual(layout.width+1);expect(layout.cells).toHaveLength(20);for(const cell of layout.cells){expect(cell.lines).toBe(1);expect(cell.contained).toBeTruthy();expect(cell.nowrap).toBeTruthy();expect(cell.font).toBeGreaterThanOrEqual(13);}};
+ await tableFits();await table.screenshot({path:info.outputPath('decision-creatinine-production-table.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await expectNoOverflow(page);await productionPanel.screenshot({path:info.outputPath('decision-creatinine-production.png'),animations:'disabled',style:'.mirror-header,header{visibility:hidden!important}'});
+ await page.reload();await expect(prodPick('no')).toBeChecked();await expect(productionPanel).toContainText(lang==='fr'?'Premier choix : Oui':'First choice: Yes');
+
+ await page.reload();await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(kp('gradual')).toBeChecked();await expect(kineticDelay).toContainText(lang==='fr'?'Premier choix : Doublement immédiat':'First choice: Immediate doubling');await expect(nresult).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');await expect(result).toContainText(lang==='fr'?'Premier choix : Le scénario A':'First choice: Scenario A');
  const other=lang==='fr'?'en':'fr';if(width<=1100)await page.locator('[data-mirror-action="menu"]').click();await page.locator('[data-mirror-language="'+other+'"]').click();if(width<=1100)await page.keyboard.press('Escape');
- await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
+ await expect(page.locator('html')).toHaveAttribute('lang',other);await expect(choice('both')).toBeChecked();await expect(nchoice('neither')).toBeChecked();await expect(nresult).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');await expect(result).toContainText(other==='fr'?'Exact : 5,7':'Correct: 5.7');
+ await expect(prodPick('no')).toBeChecked();await expect(productionPanel).toContainText(other==='fr'?'Premier choix : Oui':'First choice: Yes');await tableFits();await productionPanel.locator('[data-cr-production-reset]').click();await expect(prodFigure).toHaveCount(0);
+ await expect(kp('gradual')).toBeChecked();await expect(kineticDelay).toContainText(other==='fr'?'Premier choix : Doublement immédiat':'First choice: Immediate doubling');await kineticDelay.locator('[data-cr-kinetic-reset]').click();await expect(kf).toHaveCount(0);
  await pick('later').check();await expect(precision).toHaveCount(0);await pick('independent').check();await expect(fig).toHaveCount(0);
  await transfer.locator('[data-cr-clearance-reset]').click();await page.reload();await expect(transfer.locator('[data-cr-clearance-choice]:checked')).toHaveCount(0);await expect(figure).toHaveCount(0);
 });
